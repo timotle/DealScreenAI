@@ -6,7 +6,7 @@ const out = f => new URL('../' + f, import.meta.url)
 const ifNode = (name, pos) => ({ name, type: 'n8n-nodes-base.if', typeVersion: 2.2, position: pos, parameters: { conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 }, conditions: [{ id: name.replace(/\W/g, ''), leftValue: '={{ $json.ok }}', rightValue: true, operator: { type: 'boolean', operation: 'true', singleValue: true } }], combinator: 'and' }, options: {} } })
 const codeNode = (name, src, pos) => ({ name, type: 'n8n-nodes-base.code', typeVersion: 2, position: pos, parameters: { jsCode: src } })
 const webhook = (name, path, id) => ({ name, type: 'n8n-nodes-base.webhook', typeVersion: 2, position: [0, 0], webhookId: id, parameters: { httpMethod: 'POST', path, responseMode: 'responseNode', options: { allowedOrigins: '*' } } })
-const respond = pos => ({ name: 'Respond', type: 'n8n-nodes-base.respondToWebhook', typeVersion: 1.1, position: pos, parameters: { respondWith: 'json', responseBody: '={{ JSON.stringify($json) }}', options: { responseCode: '={{ $json.status || ($json.ok ? 200 : 500) }}' } } })
+const respond = pos => ({ name: 'Respond', type: 'n8n-nodes-base.respondToWebhook', typeVersion: 1.1, position: pos, parameters: { respondWith: 'json', responseBody: '={{ JSON.stringify($json) }}', options: { responseCode: "={{ typeof $json.status === 'number' ? $json.status : ($json.ok ? 200 : 500) }}" } } })
 const c = (to, index = 0) => ({ node: to, type: 'main', index })
 
 const chat = {

@@ -43,7 +43,7 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify($json) }}",
         "options": {
-          "responseCode": "={{ $json.status || ($json.ok ? 200 : 500) }}"
+          "responseCode": "={{ typeof $json.status === 'number' ? $json.status : ($json.ok ? 200 : 500) }}"
         }
       }
     }
