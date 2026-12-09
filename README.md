@@ -26,13 +26,17 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 - **Risks and opportunities**, ranked High, Medium or Low, each with a supporting quote and page.
 - **Executive summary**, investment thesis, a Buy, Consider or Pass recommendation, and diligence questions for the broker.
 - **Evidence tab**, plus export to **PDF** or **JSON**.
+- **Large and scanned PDFs:** the browser reads the PDF text itself (pdf.js), so only text is uploaded and OMs up to 100 MB work. Pages with no text layer are read with OCR (tesseract.js) in the browser.
+- **Ask the OM:** follow-up questions answered only from the memorandum. Code checks every quote against its line and flags numbers the quotes don't support. Each answer is labelled Verified, Partly verified, Not in OM or Unverified.
+- **Compare deals:** up to 6 analyzed OMs side by side, with the best verified value in each row marked. Kept in the browser.
+- **Team pipeline:** save report summaries to a shared board by team code, move deals through New, Screening, Diligence, Offer and Passed, and add notes.
 
 ## How it works
 
 ![Architecture](docs/img/architecture.png)
 
-1. The **Lovable app** (React + TypeScript) uploads the PDF to an n8n webhook.
-2. The **n8n workflow** extracts the text page by page and splits it into numbered lines tagged with page numbers (`[L12 p3]`).
+1. The **Lovable app** (React + TypeScript) reads the PDF text in the browser (OCR for scanned pages) and sends the page text to an n8n webhook. If the browser can't read the file, it uploads the PDF itself (up to 15 MB).
+2. The **n8n workflow** splits the text into numbered lines tagged with page numbers (`[L12 p3]`).
 3. **OpenAI** (Responses API, strict JSON schema) returns each value together with the line it came from.
 4. A **Code node validates every value**. A number is accepted only if it is printed on its cited line. Cap rate, DSCR, price per unit and IRR are calculated in code from verified inputs only.
 5. The validated report goes back to the app as JSON.
@@ -58,8 +62,11 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 ## Repository layout
 
 ```
-n8n/dealscreen-analyze.workflow.json   Importable n8n workflow (no credentials inside)
-n8n/code/                              Source of the Code nodes + assemble.mjs, which rebuilds the workflow JSON
+n8n/dealscreen-analyze.workflow.json   Main analysis workflow (no credentials inside)
+n8n/dealscreen-chat.workflow.json      Ask the OM workflow
+n8n/dealscreen-pipeline.workflow.json  Team pipeline workflow
+n8n/code/                              Source of the Code nodes; assemble.mjs and assemble-extras.mjs rebuild the workflow JSON
+n8n/test/run.mjs                       Offline tests for the Code nodes (node n8n/test/run.mjs)
 lovable/lovable-prompt.md              Prompt that builds the frontend in a new Lovable project
 lovable/lovable-prompt-large-pdf.md    Follow-up prompt: read PDF text in the browser so 20+ MB OMs work
 samples/                               Two synthetic OMs + ground-truth JSON for testing
@@ -72,13 +79,14 @@ You need your own accounts. The live app is tied to the author's trial accounts.
 
 1. **OpenAI:** create an API key at https://platform.openai.com/api-keys. Setting a monthly budget on the project is a good idea.
 2. **n8n:** create an n8n account (Cloud or self-hosted).
-   - Import `n8n/dealscreen-analyze.workflow.json` (Workflows > Import from file).
-   - Open the **OpenAI analysis** node and create an **OpenAI** credential with your key.
-   - **Publish** (activate) the workflow, then copy the production webhook URL. It ends in `/webhook/dealscreen-analyze`.
+   - Import the three workflow files in `n8n/` (Workflows > Import from file).
+   - In the **OpenAI analysis** node (and **OpenAI answer** in the chat workflow), create or pick an **OpenAI** credential with your key.
+   - **Publish** (activate) each workflow, then copy the production webhook URLs. They end in `/webhook/dealscreen-analyze`, `/webhook/dealscreen-chat` and `/webhook/dealscreen-pipeline`.
    - The model is set in `n8n/code/prepare.js` (`MODEL`). Change it there or in the Prepare excerpts node if your account uses a different model.
 3. **Lovable:** create a Lovable account and a new project.
    - Paste the prompt from `lovable/lovable-prompt.md`.
    - **Replace the `ANALYZE_URL` in the prompt with your own webhook URL** before you send it.
+   - The roadmap features (browser PDF reading, OCR, chat, compare, pipeline) live in the app code: set `ANALYZE_URL` in `src/lib/deal-analysis.ts` and `CHAT_URL` / `PIPELINE_URL` in `src/lib/roadmap.ts` to your own webhooks.
    - Publish the project.
 4. Test with `samples/cedar-junction.pdf` and `samples/stonegate-commons.pdf`, and compare the results with `samples/synthetic-ground-truth.json`.
 
@@ -93,7 +101,10 @@ Content-Type: multipart/form-data   (field "data" = the PDF)
 Content-Type: application/json      { "fileName": "om.pdf", "pages": ["page 1 text", "page 2 text", ...] }
 ```
 
-On success the response is `200` with the report JSON (`schemaVersion: "dealscreen-ai.v2"`). On error it is `{ ok: false, error }` with one of these statuses: 400 (no file), 413 (text too large), 415 (not a PDF), 422 (unreadable or scanned PDF), 429 (daily cap or OpenAI quota) or 502 (AI error).
+Ask the OM: `POST /webhook/dealscreen-chat` with `{ "question": "...", "pages": [...], "fileName": "om.pdf", "history": [...] }`.
+Team pipeline: `POST /webhook/dealscreen-pipeline` with `{ "action": "list" | "save" | "update" | "delete", "teamCode": "...", ... }`.
+
+On success the analysis response is `200` with the report JSON (`schemaVersion: "dealscreen-ai.v2"`). On error it is `{ ok: false, error }` with one of these statuses: 400 (no file), 413 (text too large), 415 (not a PDF), 422 (unreadable or scanned PDF), 429 (daily cap or OpenAI quota) or 502 (AI error).
 
 ## Test results
 
@@ -107,8 +118,9 @@ Each OM took about 7 to 12 seconds. A Cedar Junction run used about 1.6k input a
 
 ## Limits and guardrails
 
-- **Upload limit:** 15 MB in the current app. Image-heavy OMs can be larger than that even though only their text is used. The n8n workflow already accepts browser-extracted text, and `lovable/lovable-prompt-large-pdf.md` updates the app to send text instead of the file.
-- **Scanned PDFs** (no text layer) aren't supported yet.
+- **File size:** up to 100 MB, because only the text is uploaded. A file the browser can't read falls back to a direct upload, capped at 15 MB.
+- **Scanned PDFs:** OCR runs in the browser, up to 40 image-only pages, a few seconds per page. OCR text can contain errors, and the report flags which pages were read this way.
+- **Team pipeline storage** uses n8n workflow static data, and a shared team code is the only access control. It fits a demo or a small team. Use a real database with sign-in before storing sensitive deals.
 - **Long OMs:** text beyond about 60,000 characters is trimmed to the most relevant lines, and the report flags this.
 - **Cost controls:** 60k-character input cap, 6k output tokens and 50 runs per day per workflow.
 - **Security:** the OpenAI key lives only in n8n credentials and never in the frontend. Requests use `store: false`.
@@ -116,10 +128,9 @@ Each OM took about 7 to 12 seconds. A Cedar Junction run used about 1.6k input a
 
 ## What's next
 
-- Chat with the OM: follow-up questions answered with citations
-- Compare several deals side by side
-- OCR for scanned PDFs
-- Shared deal pipeline for the team
+- Sign-in and a database for the team pipeline
+- Export a comparison of several deals to Excel
+- Show the cited PDF page next to each quote
 
 ## Screenshots
 
@@ -128,5 +139,7 @@ Each OM took about 7 to 12 seconds. A Cedar Junction run used about 1.6k input a
 | ![Upload](docs/img/01_landing.jpg) | ![Financials](docs/img/08_fin_table.jpg) |
 | ![Risks](docs/img/11_risks_list.jpg) | ![Calculated metrics](docs/img/14_sg_metrics.jpg) |
 | ![n8n execution](docs/img/n8n_execution.jpg) | ![Validation code node](docs/img/n8n_code_node.jpg) |
+| ![Ask the OM](docs/img/ask_the_om.png) | ![Compare deals](docs/img/compare_deals.png) |
+| ![Team pipeline](docs/img/team_pipeline.png) | |
 
 The two sample OMs are fictional and were created for testing. The real offering memorandum used for validation is confidential and isn't included in this repository.
