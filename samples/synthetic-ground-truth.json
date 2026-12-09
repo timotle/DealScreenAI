@@ -1,0 +1,72 @@
+{
+  "dataset": "synthetic-om-v1",
+  "documents": [
+    {
+      "file": "cedar-junction.pdf",
+      "pageCount": 4,
+      "fields": [
+        {"id":"propertyName","value":"Cedar Junction","unit":"text","source":"Explicit","pages":[1]},
+        {"id":"units","value":164,"unit":"count","source":"Explicit","pages":[2]},
+        {"id":"yearBuilt","value":2018,"unit":"year","source":"Explicit","pages":[2]},
+        {"id":"avgUnitSize","value":884,"unit":"sf","source":"Explicit","pages":[2]},
+        {"id":"residentialArea","value":144976,"unit":"sf","source":"Explicit","pages":[2]},
+        {"id":"retailArea","value":8240,"unit":"sf","source":"Explicit","pages":[2]},
+        {"id":"parkingSpaces","value":190,"unit":"count","source":"Explicit","pages":[2]},
+        {"id":"occupancy","value":94,"unit":"percent","source":"Explicit","pages":[2]},
+        {"id":"parkingUtilization","value":72,"unit":"percent","source":"Explicit","pages":[2]},
+        {"id":"averageRent","value":2198,"unit":"usd","source":"Explicit","pages":[2]},
+        {"id":"rentPerSf","value":2.49,"unit":"usdPerSf","source":"Explicit","pages":[2]},
+        {"id":"askingPrice","value":null,"unit":"usd","source":"Unpriced","pages":[2]},
+        {"id":"historicalGrossRent","value":4102000,"unit":"usd","source":"Explicit","pages":[3]},
+        {"id":"historicalIncome","value":4255000,"unit":"usd","source":"Explicit","pages":[3]},
+        {"id":"historicalExpenses","value":1755000,"unit":"usd","source":"Explicit","pages":[3]},
+        {"id":"noi","value":2500000,"unit":"usd","source":"Explicit","pages":[3]},
+        {"id":"projectedIncome","value":4920200,"unit":"usd","source":"Explicit","pages":[3]},
+        {"id":"projectedExpenses","value":1890200,"unit":"usd","source":"Explicit","pages":[3]},
+        {"id":"projectedNoi","value":3030000,"unit":"usd","source":"Explicit","pages":[3]},
+        {"id":"historicalRetailNoi","value":154000,"unit":"usd","source":"Explicit","pages":[3]},
+        {"id":"projectedRetailNoi","value":284000,"unit":"usd","source":"Explicit","pages":[3]},
+        {"id":"vacancy","value":5,"unit":"percent","source":"Explicit","pages":[3]},
+        {"id":"capRate","value":null,"unit":"percent","source":"Not Found","pages":[]},
+        {"id":"irr","value":null,"unit":"percent","source":"Not Found","pages":[]},
+        {"id":"dscr","value":null,"unit":"ratio","source":"External Reference","pages":[4]},
+        {"id":"pricePerUnit","value":null,"unit":"usd","source":"Not Found","pages":[]}
+      ],
+      "findings": [
+        {"name":"Unpriced offering","match":"unpriced|pricing|price","page":2},
+        {"name":"Underwriting gap","match":"underwriting|pro forma|projected","page":3},
+        {"name":"Retail rent abatement","match":"abatement|concession","page":4},
+        {"name":"Capital expenditure needs","match":"capex|capital|renovation|modernization","page":4},
+        {"name":"Nearby supply","match":"development|competition|supply","page":4},
+        {"name":"Parking opportunity","match":"parking","page":2}
+      ]
+    },
+    {
+      "file": "stonegate-commons.pdf",
+      "pageCount": 3,
+      "fields": [
+        {"id":"propertyName","value":"Stonegate Commons","unit":"text","source":"Explicit","pages":[1]},
+        {"id":"units","value":96,"unit":"count","source":"Explicit","pages":[1]},
+        {"id":"yearBuilt","value":2007,"unit":"year","source":"Explicit","pages":[1]},
+        {"id":"askingPrice","value":18000000,"unit":"usd","source":"Explicit","pages":[1]},
+        {"id":"occupancy","value":97.5,"unit":"percent","source":"Explicit","pages":[1]},
+        {"id":"parkingUtilization","value":83,"unit":"percent","source":"Explicit","pages":[1]},
+        {"id":"historicalGrossRent","value":1994000,"unit":"usd","source":"Explicit","pages":[2]},
+        {"id":"historicalIncome","value":2080000,"unit":"usd","source":"Explicit","pages":[2]},
+        {"id":"historicalExpenses","value":910000,"unit":"usd","source":"Explicit","pages":[2]},
+        {"id":"noi","value":1170000,"unit":"usd","source":"Explicit","pages":[2]},
+        {"id":"projectedIncome","value":2250000,"unit":"usd","source":"Explicit","pages":[2]},
+        {"id":"projectedExpenses","value":975000,"unit":"usd","source":"Explicit","pages":[2]},
+        {"id":"projectedNoi","value":1275000,"unit":"usd","source":"Explicit","pages":[2]},
+        {"id":"vacancy","value":4,"unit":"percent","source":"Explicit","pages":[2]},
+        {"id":"capRate","value":6.5,"unit":"percent","source":"Calculated","pages":[1,2]},
+        {"id":"dscr","value":1.5,"unit":"ratio","source":"Calculated","pages":[2,3]},
+        {"id":"pricePerUnit","value":187500,"unit":"usd","source":"Calculated","pages":[1]},
+        {"id":"irr","value":11,"unit":"percent","source":"Calculated","pages":[3]},
+        {"id":"historicalRetailNoi","value":null,"unit":"usd","source":"Not Found","pages":[]},
+        {"id":"projectedRetailNoi","value":null,"unit":"usd","source":"Not Found","pages":[]}
+      ],
+      "findings": []
+    }
+  ]
+}
