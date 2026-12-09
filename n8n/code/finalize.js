@@ -22,6 +22,10 @@ const numsIn = (s) => {
   }
   return found;
 };
+// Some OMs print headings letter-spaced ("U N P R I C E D"); also check those lines with the spaces removed.
+const spaced = s => { const t = String(s).trim().split(/\s+/); return t.length >= 6 && t.filter(x => x.length === 1).length / t.length >= 0.7; };
+const flat = s => spaced(s) ? String(s).replace(/\s+/g, '') : String(s);
+const both = s => String(s) + ' \n ' + flat(s);
 const toNum = (v) => typeof v === 'number' ? v : (() => { const s = String(v).replace(/[$,%x×\s]/gi, ''); return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : null; })();
 const close = (a, b) => Math.abs(a - b) <= Math.max(0.011, Math.abs(b) * 0.005);
 
@@ -31,13 +35,13 @@ for (const f of out.fields || []) {
   let ok = false; let value = f.value;
   if (src) {
     if (f.id === 'askingPrice' && typeof value === 'string' && /unpriced|not priced|market|tbd|to be determined/i.test(value)) {
-      ok = /unpriced|not priced|no (asking|list) price|without an asking|market[- ]driven|call for offers|tbd|to be determined/i.test(src.text); value = 'Unpriced';
+      ok = /unpriced|not priced|no (asking|list) price|without an asking|market[- ]driven|call for offers|tbd|to be determined/i.test(both(src.text)); value = 'Unpriced';
     } else if (['propertyName','location','assetType'].includes(f.id)) {
       const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
       ok = norm(value).length > 1 && norm(src.text).includes(norm(value).slice(0, 40));
     } else {
       const n = toNum(value);
-      if (n !== null) { ok = numsIn(src.text).some(x => close(Math.abs(n), Math.abs(x))); value = n; }
+      if (n !== null) { ok = numsIn(both(src.text)).some(x => close(Math.abs(n), Math.abs(x))); value = n; }
     }
   }
   // Text fields cited on the wrong line: re-anchor to the first line that actually contains the value
@@ -63,7 +67,7 @@ const priceNum = typeof price === 'number' ? price : null;
 const noi = typeof accepted.noi?.value === 'number' ? accepted.noi.value : null;
 const units = typeof accepted.units?.value === 'number' ? accepted.units.value : null;
 const debt = typeof accepted.annualDebtService?.value === 'number' ? accepted.annualDebtService.value : null;
-const blocked = (id, label, reason) => ({ id, label, value: unpriced ? 'Unpriced' : 'Not Found', raw: null, sourceType: 'Missing', status: unpriced ? 'Unpriced' : 'Not Found', period: 'Underwriting', evidence: [], note: reason });
+const blocked = (id, label, reason) => ({ id, label, value: unpriced ? 'Unpriced' : 'Not Found', raw: null, sourceType: 'Missing', status: unpriced ? 'Unpriced' : 'Not Found', period: 'Underwriting', evidence: unpriced ? ev('askingPrice') : [], note: reason });
 
 const metrics = [];
 metrics.push(explicit('noi', 'NOI (trailing)', fmtUSD, 'No trailing / T-12 NOI is printed in the OM.', 'Trailing / historical'));
@@ -92,7 +96,11 @@ else metrics.push(accepted.irr ? explicit('irr', 'IRR', fmtPct, '', 'Projected /
 // DSCR
 if (accepted.dscr) metrics.push(explicit('dscr', 'DSCR', n => (Math.round(n * 100) / 100) + 'x', '', 'Underwriting'));
 else if (noi && debt) metrics.push({ id: 'dscr', label: 'DSCR', value: (Math.round(noi / debt * 100) / 100) + 'x', raw: noi / debt, sourceType: 'Calculated', status: 'Verified', period: 'Underwriting', evidence: [...ev('noi'), ...ev('annualDebtService')], note: 'Trailing NOI ÷ annual debt service' });
-else metrics.push({ id: 'dscr', label: 'DSCR', value: 'Not Found', raw: null, sourceType: 'Missing', status: 'Not Found', period: 'Underwriting', evidence: [], note: 'No financing assumptions (annual debt service) are provided in the OM.' });
+else {
+  const freeLine = prep.lines.find(l => /free\s*and\s*clear/i.test(flat(l.text)));
+  if (freeLine) metrics.push({ id: 'dscr', label: 'DSCR', value: 'Debt-free', raw: null, sourceType: 'Missing', status: 'Not Found', period: 'Underwriting', evidence: [{ page: freeLine.page, quote: freeLine.text }], note: 'The OM offers the property free and clear of existing debt and gives no loan terms, so DSCR depends on the buyer\'s own financing.' });
+  else metrics.push({ id: 'dscr', label: 'DSCR', value: 'Not Found', raw: null, sourceType: 'Missing', status: 'Not Found', period: 'Underwriting', evidence: [], note: 'No financing assumptions (annual debt service) are provided in the OM.' });
+}
 metrics.push(explicit('occupancy', 'Occupancy', fmtPct, 'No residential occupancy figure is printed.', 'Current'));
 // Price per unit
 if (accepted.pricePerUnit) metrics.push(explicit('pricePerUnit', 'Price per unit', fmtUSD, '', 'Underwriting'));
