@@ -1,0 +1,78 @@
+{
+  "name": "DealScreen AI – Team pipeline",
+  "nodes": [
+    {
+      "name": "Pipeline request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "4b8e2a17-6c3d-4f9a-b1e5-7d0c3a92f6b8",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dealscreen-pipeline",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      }
+    },
+    {
+      "name": "Pipeline",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// n8n Code node: \"Pipeline\" (DealScreen shared deal pipeline)\n// Input (JSON body): { action: 'list'|'save'|'update'|'delete', teamCode: string, deal?, id?, stage?, note? }\n// Storage: workflow static data (persists across production runs). Only report summaries are stored,\n// never the OM text. A team shares deals by using the same team code (6-40 characters).\nconst STAGES = ['New', 'Screening', 'Diligence', 'Offer', 'Passed'];\nconst MAX_DEALS_PER_TEAM = 200, MAX_TEAMS = 100;\nconst b = $input.first().json.body || {};\nconst reply = (status, json) => [{ json: { status, ...json } }];\nconst team = String(b.teamCode || '').trim();\nif (!/^[A-Za-z0-9_-]{6,40}$/.test(team)) return reply(400, { ok: false, error: 'Team code must be 6-40 letters, numbers, - or _.' });\n\nconst store = $getWorkflowStaticData('global');\nstore.teams = store.teams || {};\nif (!store.teams[team]) {\n  if (Object.keys(store.teams).length >= MAX_TEAMS) return reply(429, { ok: false, error: 'Team limit reached.' });\n  store.teams[team] = [];\n}\nconst deals = store.teams[team];\nconst clip = (s, n) => String(s == null ? '' : s).slice(0, n);\nconst now = new Date().toISOString();\n\nswitch (b.action) {\n  case 'list': break;\n  case 'save': {\n    const d = b.deal || {};\n    const p = d.property || {};\n    if (!p.name) return reply(400, { ok: false, error: 'deal.property.name is required.' });\n    if (deals.length >= MAX_DEALS_PER_TEAM) return reply(429, { ok: false, error: 'This team pipeline is full (200 deals).' });\n    deals.unshift({\n      id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36),\n      savedAt: now, updatedAt: now, savedBy: clip(b.savedBy, 60), stage: 'New', notes: [],\n      fileName: clip(d.meta?.fileName, 200),\n      property: { name: clip(p.name, 120), location: clip(p.location, 160), assetType: clip(p.assetType, 80), units: clip(p.units, 20), yearBuilt: clip(p.yearBuilt, 10), askingPrice: clip(p.askingPrice, 40) },\n      recommendation: clip(d.recommendation, 20), recommendationRationale: clip(d.recommendationRationale, 600),\n      coreMetrics: (d.coreMetrics || []).slice(0, 6).map(m => ({ id: clip(m.id, 30), label: clip(m.label, 40), value: clip(m.value, 40), sourceType: clip(m.sourceType, 20), raw: typeof m.raw === 'number' ? m.raw : null })),\n      topRisks: (d.risks || []).slice(0, 5).map(r => ({ title: clip(r.title, 160), severity: clip(r.severity, 10) })),\n    });\n    break;\n  }\n  case 'update': {\n    const d = deals.find(x => x.id === b.id);\n    if (!d) return reply(404, { ok: false, error: 'Deal not found.' });\n    if (b.stage !== undefined) { if (!STAGES.includes(b.stage)) return reply(400, { ok: false, error: 'Unknown stage.' }); d.stage = b.stage; }\n    if (b.note) { d.notes.push({ at: now, by: clip(b.savedBy, 60), text: clip(b.note, 1000) }); d.notes = d.notes.slice(-30); }\n    d.updatedAt = now;\n    break;\n  }\n  case 'delete': {\n    const i = deals.findIndex(x => x.id === b.id);\n    if (i < 0) return reply(404, { ok: false, error: 'Deal not found.' });\n    deals.splice(i, 1);\n    break;\n  }\n  default: return reply(400, { ok: false, error: 'action must be list, save, update or delete.' });\n}\nreturn reply(200, { ok: true, schemaVersion: 'dealscreen-pipeline.v1', stages: STAGES, deals });\n"
+      }
+    },
+    {
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": "={{ $json.status || ($json.ok ? 200 : 500) }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Pipeline request": {
+      "main": [
+        [
+          {
+            "node": "Pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pipeline": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

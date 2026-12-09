@@ -1,0 +1,56 @@
+// n8n Code node: "Pipeline" (DealScreen shared deal pipeline)
+// Input (JSON body): { action: 'list'|'save'|'update'|'delete', teamCode: string, deal?, id?, stage?, note? }
+// Storage: workflow static data (persists across production runs). Only report summaries are stored,
+// never the OM text. A team shares deals by using the same team code (6-40 characters).
+const STAGES = ['New', 'Screening', 'Diligence', 'Offer', 'Passed'];
+const MAX_DEALS_PER_TEAM = 200, MAX_TEAMS = 100;
+const b = $input.first().json.body || {};
+const reply = (status, json) => [{ json: { status, ...json } }];
+const team = String(b.teamCode || '').trim();
+if (!/^[A-Za-z0-9_-]{6,40}$/.test(team)) return reply(400, { ok: false, error: 'Team code must be 6-40 letters, numbers, - or _.' });
+
+const store = $getWorkflowStaticData('global');
+store.teams = store.teams || {};
+if (!store.teams[team]) {
+  if (Object.keys(store.teams).length >= MAX_TEAMS) return reply(429, { ok: false, error: 'Team limit reached.' });
+  store.teams[team] = [];
+}
+const deals = store.teams[team];
+const clip = (s, n) => String(s == null ? '' : s).slice(0, n);
+const now = new Date().toISOString();
+
+switch (b.action) {
+  case 'list': break;
+  case 'save': {
+    const d = b.deal || {};
+    const p = d.property || {};
+    if (!p.name) return reply(400, { ok: false, error: 'deal.property.name is required.' });
+    if (deals.length >= MAX_DEALS_PER_TEAM) return reply(429, { ok: false, error: 'This team pipeline is full (200 deals).' });
+    deals.unshift({
+      id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36),
+      savedAt: now, updatedAt: now, savedBy: clip(b.savedBy, 60), stage: 'New', notes: [],
+      fileName: clip(d.meta?.fileName, 200),
+      property: { name: clip(p.name, 120), location: clip(p.location, 160), assetType: clip(p.assetType, 80), units: clip(p.units, 20), yearBuilt: clip(p.yearBuilt, 10), askingPrice: clip(p.askingPrice, 40) },
+      recommendation: clip(d.recommendation, 20), recommendationRationale: clip(d.recommendationRationale, 600),
+      coreMetrics: (d.coreMetrics || []).slice(0, 6).map(m => ({ id: clip(m.id, 30), label: clip(m.label, 40), value: clip(m.value, 40), sourceType: clip(m.sourceType, 20), raw: typeof m.raw === 'number' ? m.raw : null })),
+      topRisks: (d.risks || []).slice(0, 5).map(r => ({ title: clip(r.title, 160), severity: clip(r.severity, 10) })),
+    });
+    break;
+  }
+  case 'update': {
+    const d = deals.find(x => x.id === b.id);
+    if (!d) return reply(404, { ok: false, error: 'Deal not found.' });
+    if (b.stage !== undefined) { if (!STAGES.includes(b.stage)) return reply(400, { ok: false, error: 'Unknown stage.' }); d.stage = b.stage; }
+    if (b.note) { d.notes.push({ at: now, by: clip(b.savedBy, 60), text: clip(b.note, 1000) }); d.notes = d.notes.slice(-30); }
+    d.updatedAt = now;
+    break;
+  }
+  case 'delete': {
+    const i = deals.findIndex(x => x.id === b.id);
+    if (i < 0) return reply(404, { ok: false, error: 'Deal not found.' });
+    deals.splice(i, 1);
+    break;
+  }
+  default: return reply(400, { ok: false, error: 'action must be list, save, update or delete.' });
+}
+return reply(200, { ok: true, schemaVersion: 'dealscreen-pipeline.v1', stages: STAGES, deals });
