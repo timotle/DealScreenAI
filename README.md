@@ -1,6 +1,6 @@
 # DealScreen AI
 
-Upload a commercial real estate **offering memorandum (OM)** as a PDF and get an evidence-backed screening report in about 10 seconds. The report has six core metrics, risks, opportunities and diligence questions, and every number links to the OM page it came from.
+Upload a commercial real estate **offering memorandum (OM)** as a PDF and get an evidence-backed screening report in about 10 to 15 seconds. The report has six core metrics, risks, opportunities and diligence questions, and every number links to the OM page it came from.
 
 Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the required stack: **Lovable** (frontend), **n8n** (backend workflow) and the **OpenAI API** (analysis).
 
@@ -8,8 +8,8 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 |---|---|
 | Live app | https://offering-oracle-scout.lovable.app |
 | Slides | [Google Slides deck](https://docs.google.com/presentation/d/1eaoMWmBzbuSt5mxno-EvatY5eoqNN-QoWgAlQNczXnI/edit?usp=sharing) (PowerPoint copy: [`docs/DealScreen-AI-slides.pptx`](docs/DealScreen-AI-slides.pptx)) |
-| Demo video | [`docs/dealscreen-demo-only.mp4`](docs/dealscreen-demo-only.mp4) (3:00, silent with captions) |
-| Full video (slides + demo) | [`docs/dealscreen-demo-full.mp4`](docs/dealscreen-demo-full.mp4) (5:00) |
+| Demo video | [`docs/dealscreen-demo-only.mp4`](docs/dealscreen-demo-only.mp4) (3:21, silent with captions) |
+| Full video (slides + demo) | [`docs/dealscreen-demo-full.mp4`](docs/dealscreen-demo-full.mp4) (5:03) |
 | Feature walkthrough | [`docs/walkthrough/dealscreen-feature-walkthrough.mp4`](docs/walkthrough/dealscreen-feature-walkthrough.mp4) (3:44, captioned) and slides [`docs/walkthrough/DealScreen-AI-feature-walkthrough.pptx`](docs/walkthrough/DealScreen-AI-feature-walkthrough.pptx) |
 
 > [!WARNING]
@@ -74,6 +74,7 @@ lovable/lovable-prompt-large-pdf.md    Follow-up prompt: read PDF text in the br
 samples/                               Two synthetic OMs + ground-truth JSON for testing
 docs/                                  Demo videos, slides (.pptx), screenshots, architecture diagram
 docs/walkthrough/                      Feature walkthrough video and slides
+.github/workflows/ci.yml               CI: workflow JSON, sync check and Code node tests
 ```
 
 ## Run your own copy
@@ -117,7 +118,14 @@ On success the analysis response is `200` with the report JSON (`schemaVersion: 
 | Stonegate Commons (synthetic, priced) | 3 | 6/6 correct. NOI $1,170,000, cap rate 6.5%, IRR 11% (from 4 cash flows), DSCR 1.5x, occupancy 97.5%, price/unit $187,500 |
 | Real 54-page kickoff-kit OM (confidential, not in this repo) | 54 | 13/13 checked facts match the verified data sheet. 7 of 9 register risks found. Correctly reported as unpriced and debt-free, with page citations |
 
-Each OM took about 7 to 12 seconds. A Cedar Junction run used about 1.6k input and 1.2k output tokens.
+Timing: in the n8n logs, analysis runs take 5 to 14 seconds (median about 10.5 s, measured on 24 production runs). End to end in the live app, from clicking Analyze Deal to the finished report, Cedar Junction took about 12 seconds. A Cedar Junction run used about 1.6k input and 1.2k output tokens.
+
+## Tests and CI
+
+Every pull request and every push to `main` runs GitHub Actions in both repositories. No test calls the real n8n or OpenAI, so CI needs no secrets.
+
+- **This repo:** the workflow JSON files must parse, their Code nodes must match `n8n/code/` (`node n8n/test/sync.mjs`), and the Code node tests must pass (`node n8n/test/run.mjs`).
+- **App repo:** unit tests, integration tests against an in-memory fake of the three webhooks, and Playwright end-to-end tests in Chromium (upload to report, citations, evidence search, Ask the OM, compare, team pipeline), then coverage, type check, build and lint.
 
 ## Limits and guardrails
 
@@ -125,8 +133,8 @@ Each OM took about 7 to 12 seconds. A Cedar Junction run used about 1.6k input a
 - **Scanned PDFs:** OCR runs in the browser, up to 40 image-only pages, a few seconds per page. OCR text can contain errors, and the report flags which pages were read this way.
 - **Team pipeline storage** uses n8n workflow static data, and a shared team code is the only access control. It fits a demo or a small team. Use a real database with sign-in before storing sensitive deals.
 - **Long OMs:** text beyond about 60,000 characters is trimmed to the most relevant lines, and the report flags this.
-- **Cost controls:** 60k-character input cap, 6k output tokens and 50 runs per day per workflow.
-- **Security:** the OpenAI key lives only in n8n credentials and never in the frontend. Requests use `store: false`.
+- **Cost controls:** 60k-character input cap and 6k output tokens per analysis; daily caps of 50 analyses and 150 Ask the OM questions.
+- **Security:** the OpenAI key lives only in n8n credentials and never in the frontend. Requests use `store: false`. The webhooks are public, so anyone who finds them could use up the daily caps; set a monthly budget on the OpenAI project.
 - **Accuracy:** risk lists can vary slightly between runs. Numbers are always checked against their cited lines.
 
 ## What's next
