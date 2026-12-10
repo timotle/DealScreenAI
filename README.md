@@ -10,13 +10,14 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 | Slides | [Google Slides deck](https://docs.google.com/presentation/d/1eaoMWmBzbuSt5mxno-EvatY5eoqNN-QoWgAlQNczXnI/edit?usp=sharing) (PowerPoint copy: [`docs/DealScreen-AI-slides.pptx`](docs/DealScreen-AI-slides.pptx)) |
 | Demo video | [`docs/dealscreen-demo-only.mp4`](docs/dealscreen-demo-only.mp4) (3:00, silent with captions) |
 | Full video (slides + demo) | [`docs/dealscreen-demo-full.mp4`](docs/dealscreen-demo-full.mp4) (5:00) |
+| Feature walkthrough | [`docs/walkthrough/dealscreen-feature-walkthrough.mp4`](docs/walkthrough/dealscreen-feature-walkthrough.mp4) (3:44, captioned) and slides [`docs/walkthrough/DealScreen-AI-feature-walkthrough.pptx`](docs/walkthrough/DealScreen-AI-feature-walkthrough.pptx) |
 
 > [!WARNING]
 > **The live app will stop working when the n8n Cloud trial ends (around December 22, 2026).** The Lovable app sends every analysis to an n8n webhook on a trial account. After the trial expires, that webhook goes offline and every upload fails.
 >
 > To run DealScreen yourself, create your own accounts (n8n, OpenAI and Lovable), import the workflow from this repo, and point the app at your own webhook. See [Run your own copy](#run-your-own-copy).
 
-![Core metrics with page citations](docs/img/05_metrics.jpg)
+![Core metrics with page citations](docs/img/app/core_metrics.jpg)
 
 ## What it does
 
@@ -25,11 +26,11 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 - **Property facts:** name, location, asset type, units, year built, asking price, pro forma NOI, average rent, parking, retail area and rent growth.
 - **Risks and opportunities**, ranked High, Medium or Low, each with a supporting quote and page.
 - **Executive summary**, investment thesis, a Buy, Consider or Pass recommendation, and diligence questions for the broker.
-- **Evidence tab**, plus export to **PDF** or **JSON**.
+- **Evidence tab:** click any page button on a metric to jump to its highlighted quote. Search the evidence by keyword and filter by type (core metric, fact, risk or opportunity). Export the report to **PDF** or **JSON**.
 - **Large and scanned PDFs:** the browser reads the PDF text itself (pdf.js), so only text is uploaded and OMs up to 100 MB work. Pages with no text layer are read with OCR (tesseract.js) in the browser.
 - **Ask the OM:** follow-up questions answered only from the memorandum. Code checks every quote against its line and flags numbers the quotes don't support. Each answer is labelled Verified, Partly verified, Not in OM or Unverified.
-- **Compare deals:** up to 6 analyzed OMs side by side, with the best verified value in each row marked. Kept in the browser.
-- **Team pipeline:** save report summaries to a shared board by team code, move deals through New, Screening, Diligence, Offer and Passed, and add notes.
+- **Compare deals:** up to 6 analyzed OMs side by side, with the best verified value in each row marked. Kept in the browser. Re-analyzing the same OM replaces its older copy.
+- **Team pipeline:** create or join a shared board with a team code, and the app confirms when it is set up. Save report summaries to it, move deals through New, Screening, Diligence, Offer and Passed, and add notes. The same deal can only be saved once per team, and switching team codes opens a different board.
 
 ## How it works
 
@@ -71,6 +72,7 @@ lovable/lovable-prompt.md              Prompt that builds the frontend in a new 
 lovable/lovable-prompt-large-pdf.md    Follow-up prompt: read PDF text in the browser so 20+ MB OMs work
 samples/                               Two synthetic OMs + ground-truth JSON for testing
 docs/                                  Demo videos, slides (.pptx), screenshots, architecture diagram
+docs/walkthrough/                      Feature walkthrough video and slides
 ```
 
 ## Run your own copy
@@ -112,7 +114,7 @@ On success the analysis response is `200` with the report JSON (`schemaVersion: 
 |---|---|---|
 | Cedar Junction (synthetic, unpriced) | 4 | 6/6 core metrics correct. NOI $2,500,000 (p.3), occupancy 94% (p.2), cap rate and price/unit Unpriced, IRR Not Found, DSCR External Reference (p.4) |
 | Stonegate Commons (synthetic, priced) | 3 | 6/6 correct. NOI $1,170,000, cap rate 6.5%, IRR 11% (from 4 cash flows), DSCR 1.5x, occupancy 97.5%, price/unit $187,500 |
-| Real 54-page kickoff-kit OM (confidential, not in this repo) | 54 | 13/13 checked facts match the verified data sheet. 7 of 9 register risks found |
+| Real 54-page kickoff-kit OM (confidential, not in this repo) | 54 | 13/13 checked facts match the verified data sheet. 7 of 9 register risks found. Correctly reported as unpriced and debt-free, with page citations |
 
 Each OM took about 7 to 12 seconds. A Cedar Junction run used about 1.6k input and 1.2k output tokens.
 
@@ -136,10 +138,12 @@ Each OM took about 7 to 12 seconds. A Cedar Junction run used about 1.6k input a
 
 | | |
 |---|---|
-| ![Upload](docs/img/01_landing.jpg) | ![Financials](docs/img/08_fin_table.jpg) |
-| ![Risks](docs/img/11_risks_list.jpg) | ![Calculated metrics](docs/img/14_sg_metrics.jpg) |
+| ![Upload](docs/img/app/upload.jpg) | ![Core metrics](docs/img/app/core_metrics.jpg) |
+| ![Evidence highlight](docs/img/app/evidence_highlight.jpg) | ![Evidence search](docs/img/app/evidence_search.jpg) |
+| ![Financials](docs/img/app/financials.jpg) | ![Risks](docs/img/app/risks.jpg) |
+| ![Calculated metrics](docs/img/app/calculated_metrics.jpg) | ![Ask the OM](docs/img/app/ask_the_om.jpg) |
+| ![Compare deals](docs/img/app/compare_deals.jpg) | ![Pipeline set up](docs/img/app/pipeline_set_up.jpg) |
+| ![Team pipeline](docs/img/app/team_pipeline.jpg) | ![No duplicates](docs/img/app/no_duplicates.jpg) |
 | ![n8n execution](docs/img/n8n_execution.jpg) | ![Validation code node](docs/img/n8n_code_node.jpg) |
-| ![Ask the OM](docs/img/ask_the_om.png) | ![Compare deals](docs/img/compare_deals.png) |
-| ![Team pipeline](docs/img/team_pipeline.png) | |
 
 The two sample OMs are fictional and were created for testing. The real offering memorandum used for validation is confidential and isn't included in this repository.
