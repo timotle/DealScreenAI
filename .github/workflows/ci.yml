@@ -1,0 +1,27 @@
+name: CI
+
+# Runs on every pull request and on every push to main. Merge only when this is green.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  n8n-workflows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Workflow JSON is valid
+        run: for f in n8n/*.workflow.json; do node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" && echo "ok - $f"; done
+
+      - name: Workflow nodes match n8n/code
+        run: node n8n/test/sync.mjs
+
+      - name: Code node tests (no n8n or OpenAI calls)
+        run: node n8n/test/run.mjs

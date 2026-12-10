@@ -68,6 +68,7 @@ n8n/dealscreen-chat.workflow.json      Ask the OM workflow
 n8n/dealscreen-pipeline.workflow.json  Team pipeline workflow
 n8n/code/                              Source of the Code nodes; assemble.mjs and assemble-extras.mjs rebuild the workflow JSON
 n8n/test/run.mjs                       Offline tests for the Code nodes (node n8n/test/run.mjs)
+n8n/test/sync.mjs                      Checks the workflow JSON still matches n8n/code/ (runs in CI)
 lovable/lovable-prompt.md              Prompt that builds the frontend in a new Lovable project
 lovable/lovable-prompt-large-pdf.md    Follow-up prompt: read PDF text in the browser so 20+ MB OMs work
 samples/                               Two synthetic OMs + ground-truth JSON for testing
