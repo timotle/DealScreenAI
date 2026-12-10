@@ -22,6 +22,7 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 ## What it does
 
 - **Six core metrics:** NOI, cap rate, IRR, DSCR, occupancy and price per unit. Each is tagged **Explicit** (printed in the OM), **Calculated** (computed in code from verified OM values) or **Missing**.
+- **Deal snapshot:** under the executive summary, an occupancy donut and bars for cap rate, DSCR (with the 1.25x lender minimum marked) and IRR. Only verified values are drawn.
 - **Honest gaps:** when the OM doesn't contain a value, the report says **Not Found**, **Unpriced**, or **External Reference** (the OM says the value is in the data room). It never guesses.
 - **Property facts:** name, location, asset type, units, year built, asking price, pro forma NOI, average rent, parking, retail area and rent growth.
 - **Risks and opportunities**, ranked High, Medium or Low, each with a supporting quote and page.
