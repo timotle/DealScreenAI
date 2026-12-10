@@ -44,7 +44,7 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 
 **Key design choice: the model extracts and cites, and code verifies.** The AI never gets the last word on a number.
 
-![n8n workflow](docs/img/n8n_canvas.jpg)
+![n8n workflow](docs/img/n8n_canvas.png)
 
 ### n8n workflow nodes
 
@@ -59,6 +59,10 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 | OpenAI analysis | `POST /v1/responses`, `store: false`, max 6,000 output tokens (quota error returns 429, other AI errors 502) |
 | Validate and build report | The trust layer: evidence checks, calculated metrics, missing-information labels |
 | Respond | JSON with the right HTTP status |
+
+### Ask the OM workflow
+
+![Ask the OM n8n workflow](docs/img/n8n_chat_canvas.png)
 
 ## Repository layout
 
