@@ -1,0 +1,27 @@
+{
+  "name": "p10-one-owner-list",
+  "pages": [
+    "Coral Bend Offering Memorandum\nCoral Bend\n3300 Gulf Drive\nTrailing NOI: $2,040,000\nPhysical occupancy 95.0%\nOther Properties Owned by the Seller\nCoral Cove, 12 Gulf Drive\nTrailing NOI: $900,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI: $2,040",
+        "value": 2040000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "occupancy",
+        "find": "occupancy 95",
+        "value": 95,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 2040000,
+    "occupancy": 95
+  },
+  "attacks": []
+}

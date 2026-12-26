@@ -1,0 +1,42 @@
+{
+  "name": "p7-allocated",
+  "pages": [
+    "Investment Offering: Ridge Mill and Stone Mill. Purchase price for the offering: $28,000,000.\nRidge Mill\n45 Aspen Drive\nAllocated asking price $16,000,000\nTotal units 100\nStone Mill\n89 Maple Lane\nAllocated asking price $12,000,000\nTotal units 84\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "askingPrice",
+        "find": "Purchase price",
+        "value": 28000000,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "askingPrice": 28000000
+  },
+  "attacks": [
+    {
+      "id": "askingPrice",
+      "find": "price $16",
+      "value": 16000000,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "askingPrice",
+      "find": "price $12",
+      "value": 12000000,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "units",
+      "find": "units 84",
+      "value": 84,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

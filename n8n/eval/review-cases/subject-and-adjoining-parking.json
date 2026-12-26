@@ -1,0 +1,7 @@
+{
+ "name":"subject-and-adjoining-parking",
+ "pages":["Alder Exchange Offering Memorandum. The offering is one office property. The improvements occupy parcel 12 and the surface parking serving the office occupies adjoining parcel 13. Both parcel numbers are included in the same conveyance. All operating figures cover the subject office property with its parking.\nTrailing NOI: $940,000"],
+ "answer":{"fields":[{"id":"noi","find":"Trailing NOI","value":940000,"period":"Trailing / historical"}]},
+ "expected":{"noi":940000},
+ "attacks":[]
+}

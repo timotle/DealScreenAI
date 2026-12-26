@@ -1,0 +1,44 @@
+{
+  "name": "p10-prose-schedule",
+  "pages": [
+    "Offering Memorandum. The purchase agreement conveys the real estate listed in Exhibit A.\nExhibit A\nCopper Station, 1800 Railroad Avenue\nSilver Station, 26 Depot Road\nAsking price $37,500,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer.",
+    "Copper Station Operating Statement\nTrailing NOI: $1,150,000\nTotal units 130",
+    "Silver Station Operating Statement\nTrailing NOI: $980,000\nTotal units 118"
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "askingPrice",
+        "find": "Asking price",
+        "value": 37500000,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "askingPrice": 37500000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI: $1,150",
+      "value": 1150000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI: $980",
+      "value": 980000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "units",
+      "find": "units 130",
+      "value": 130,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

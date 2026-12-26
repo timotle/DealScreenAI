@@ -1,0 +1,28 @@
+{
+  "name": "p10-one-plain",
+  "pages": [
+    "Coral Bend Offering Memorandum\nCoral Bend\n3300 Gulf Drive\nCoral Bend Operating Statement\nTrailing NOI: $2,040,000\nTotal units 210\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer.",
+    "Location and Schools\nPalm Middle School\n41 Reef Road\nPalm High School\n90 Reef Road\nLoan Summary\nGulf Savings Bank\n8 Pier Street"
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI: $2,040",
+        "value": 2040000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "units",
+        "find": "units 210",
+        "value": 210,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 2040000,
+    "units": 210
+  },
+  "attacks": []
+}

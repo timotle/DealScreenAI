@@ -1,0 +1,27 @@
+{
+  "name": "p7-one-tax-comps",
+  "pages": [
+    "Ashby Lofts Offering Memorandum\nAshby Lofts\n410 Depot Street\nTotal units 88\nT-12 NOI $1,110,000\nSurvey of Properties\nCarver Lofts\n12 Elm Street\nTotal units 140\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "units",
+        "find": "units 88",
+        "value": 88,
+        "period": "Current"
+      },
+      {
+        "id": "noi",
+        "find": "NOI $1,110",
+        "value": 1110000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "units": 88,
+    "noi": 1110000
+  },
+  "attacks": []
+}

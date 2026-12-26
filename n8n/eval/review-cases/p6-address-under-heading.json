@@ -1,0 +1,33 @@
+{
+  "name": "p6-address-under-heading",
+  "pages": [
+    "Confidential Offering Memorandum\nLinden Flats\n1400 Grant Avenue\nPhysical occupancy 91.0%\nTrailing NOI $640,000\nSpruce Flats\n302 Lake Street\nPhysical occupancy 97.0%\nTrailing NOI $700,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": []
+  },
+  "expected": {},
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $640",
+      "value": 640000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $700",
+      "value": 700000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "occupancy",
+      "find": "occupancy 97",
+      "value": 97,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

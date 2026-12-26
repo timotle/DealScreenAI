@@ -1,0 +1,42 @@
+{
+  "name": "p9-homes",
+  "pages": [
+    "Investment Offering: Elk Run Townhomes and Fox Run Townhomes. Asking price $24,000,000.\nElk Run Townhomes\nTotal units 58\nT-12 NOI $690,000\nFox Run Townhomes\nTotal units 66\nT-12 NOI $745,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "askingPrice",
+        "find": "Asking price",
+        "value": 24000000,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "askingPrice": 24000000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $690",
+      "value": 690000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $745",
+      "value": 745000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "units",
+      "find": "units 66",
+      "value": 66,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

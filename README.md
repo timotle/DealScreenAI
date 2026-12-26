@@ -151,7 +151,7 @@ The fairest score is the first run on OMs written by someone who had not seen th
 
 Each set was then used to improve the rules, so today's score on all 22 (all 288 kept, all 222 caught) only guards against regressions. Expect a lower score on a new OM layout. Known misses go in `n8n/eval/known-gaps.json`.
 
-`n8n/eval/review-cases/` holds 57 short cases from code review, mostly offerings that sell several properties at once (`node n8n/eval/run.mjs --cases n8n/eval/review-cases`). A figure for one property is never shown as the figure for the whole deal: without a printed portfolio total, the report says "By property" and cites each one.
+`n8n/eval/review-cases/` holds 99 short cases from code review, mostly offerings that sell several properties at once (`node n8n/eval/run.mjs --cases n8n/eval/review-cases`). A figure for one property is never shown as the figure for the whole deal: without a printed portfolio total, the report says "By property" and cites each one.
 
 ## Tests and CI
 

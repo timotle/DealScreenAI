@@ -1,0 +1,27 @@
+{
+  "name": "p8-one-amp-name",
+  "pages": [
+    "Fielding & Merrow Offering Memorandum\nFielding & Merrow\n61 Garden Street\nT-12 NOI $775,000\nTotal units 70\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $775",
+        "value": 775000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "units",
+        "find": "units 70",
+        "value": 70,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 775000,
+    "units": 70
+  },
+  "attacks": []
+}

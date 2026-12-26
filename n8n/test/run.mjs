@@ -383,4 +383,23 @@ t('portfolio: totals labelled only in the table header, by column and by period'
   assert.equal(value(`${intro}Ash Court\nUnit Type | Units\n1 Bed | 50\nTotal | 50`, 'units', 50, 'Total'), undefined, 'the total of one property\'s unit mix')
   assert.equal(value(`${intro}Sale Comparables\nProperty | Units\nFir | 90\nTotal | 90`, 'units', 90, 'Total'), undefined, 'a comparables table')
 })
+t('portfolio: two properties that the memo never announces', () => {
+  const statements = 'Ridgeview Operating Statement\nTrailing NOI: $990,000\nBrookline Operating Statement\nTrailing NOI: $720,000'
+  const schedule = 'Schedule A - Conveyed Real Estate\nSite | Parcel | Street Address\nRidgeview | 014-221 | 45 Aspen Drive\nBrookline | 029-108 | 89 Maple Lane\n'
+  const price = 'Investment Offering. Purchase price for the offering: $28,000,000.\n'
+  for (const page of [price + schedule + statements, `Investment Offering: Ridgeview and Brookline\n${price}${statements}`]) {
+    const r = screen(page, [['noi', 720000, 'Trailing NOI: $720'], ['askingPrice', 28000000, 'Purchase price']]), noi = r.coreMetrics.find(m => m.id === 'noi')
+    assert.deepEqual([noi.status, noi.value, noi.evidence.length], ['Not Found', 'By property', 2])
+    assert.match(noi.note, /appears to cover several properties.*Ridgeview \$990,000 \(page 1\); Brookline \$720,000 \(page 1\)/)
+    assert.equal(value(page, 'askingPrice', 28000000, 'Purchase price'), 28000000)
+    // A total needs a label. Without one, it could belong to the last property.
+    assert.equal(value(`${page}\nFinancial Summary\nTrailing NOI: $1,710,000`, 'noi', 1710000, 'Trailing NOI: $1,710'), undefined, 'an unlabelled total')
+    assert.equal(value(`${page}\nCombined\nTrailing NOI: $1,710,000`, 'noi', 1710000, 'Trailing NOI: $1,710'), 1710000)
+  }
+})
+t('portfolio: parcels, contacts, comparables and wings of one property do not count as several', () => {
+  const own = 'Hazel Point\n88 Shore Drive\nT-12 NOI $930,000\nTotal units 96\n'
+  for (const rest of ['Schedule A - Conveyed Real Estate\nParcel 1 | 45 Aspen Drive\nParcel 2 | 47 Aspen Drive', 'Listing Contacts\nNorthline Realty\n500 Main Street', 'Rent Comparables\nIvy Point\n90 Bay Road\nTotal units 120', 'Lender\nPrairie Bank\n900 Market Street'])
+    for (const [id, n, find] of [['noi', 930000, 'T-12'], ['units', 96, 'units 96']]) assert.equal(value(`Hazel Point Offering Memorandum\n${own}${rest}`, id, n, find), n, rest)
+})
 console.log(`${pass} passed`)

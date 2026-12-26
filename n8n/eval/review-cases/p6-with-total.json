@@ -1,0 +1,35 @@
+{
+  "name": "p6-with-total",
+  "pages": [
+    "Investment Offering: Quarry Inn and Meadow Inn\nQuarry Inn Operating Statement\nT-12 NOI $1,250,000\nMeadow Inn Operating Statement\nT-12 NOI $1,480,000\nCombined Operating Statement\nT-12 NOI $2,730,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $2,730",
+        "value": 2730000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 2730000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $1,250",
+      "value": 1250000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $1,480",
+      "value": 1480000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "p7-prose-sections",
+  "pages": [
+    "Offering Memorandum\nHolly Park and Laurel Park\nHolly Park is a 120-unit community at 15 Pine Street.\nTrailing twelve month NOI is $1,020,000.\nLaurel Park is a 96-unit community at 700 Fair Road.\nTrailing twelve month NOI is $810,000.\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": []
+  },
+  "expected": {},
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI is $1,020",
+      "value": 1020000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI is $810",
+      "value": 810000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

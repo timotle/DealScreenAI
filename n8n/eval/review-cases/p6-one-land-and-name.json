@@ -1,0 +1,27 @@
+{
+  "name": "p6-one-land-and-name",
+  "pages": [
+    "Marlow Center Offering Memorandum\nMarlow Center and Marlow Garden Wing\nMarlow Center\nT-12 NOI $1,330,000\nTotal units 130\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,330",
+        "value": 1330000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "units",
+        "find": "units 130",
+        "value": 130,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1330000,
+    "units": 130
+  },
+  "attacks": []
+}

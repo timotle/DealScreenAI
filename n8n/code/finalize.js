@@ -176,6 +176,9 @@ function twoLineHeader(i) {
 /** Which column a number in a table row belongs to, or null when the layout does not say. */
 function columnOf(src, tokens, k) {
   if (src.inTable || tokens.length > 30) return null; // checkInTable already knows the column
+  // The 12 in "T-12 NOI $970,000" is not a column.
+  const it = tokens[k], real = tokens.filter(t => t === it || Math.abs(t.value) !== 12 || !/\bt-?\s?$/i.test(src.text.slice(0, t.index)));
+  if (real.length < tokens.length) return columnOf(src, real, real.indexOf(it));
   const at = indexOf.get(src.id);
   const fit = cells => {
     if (!cells.some(c => ['hist', 'proj', 'later'].includes(c.cls))) return null;
@@ -247,7 +250,7 @@ const jointSale = x => {
   const names = TWO_NAMES.exec(x);
   return SEVERAL.test(x) || (!!names && !PART.test(names[0]));
 };
-const portfolioLine = prep.lines.find((l, i) => {
+let portfolioLine = prep.lines.find((l, i) => {
   const next = prep.lines[i + 1], third = prep.lines[i + 2];
   let text = l.text;
   if (next && wraps(l.text, next.text)) { text += ' ' + next.text; if (third && wraps(next.text, third.text)) text += ' ' + third.text; }
@@ -256,10 +259,11 @@ const portfolioLine = prep.lines.find((l, i) => {
 });
 const WHOLE = new RegExp(`\\b(portfolio|combined|consolidated|aggregate|(?:both|all|${COUNT}) (?:[a-z-]+ ){0,2}?(?:${PLACES}))\\b`, 'i');
 const NOT_WHOLE = /\b(each|every|per property|by property|one of|no|not|without)\b/i;
+const ADDRESS = /\b\d{1,5}(?:-\d+)? (?:(?:[NSEW]\.?|[A-Z][\w'’.]*|\d+(?:st|nd|rd|th)) ){1,4}?(?:Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Boulevard|Blvd|Way|Lane|Ln|Court|Ct|Place|Pl|Highway|Hwy|Parkway|Pkwy|Circle|Cir|Terrace|Trail|Pike|Loop)\b/;
 const GENERIC = /\b(property|asset|financial|operating|investment|executive|offering|income|expenses?|cash flow|debt|loan|rent roll|unit mix|statements?|summary|highlights?|overview|details?|snapshot|information|schedule|results?|analysis|performance|metrics|terms|pricing|returns?|memorandum|annual|historical|key|facts|and|the|of|page|confidential|continued)\b/gi;
 /** The name in a heading: "North Court Operating Statement" -> "North Court". Empty for "Operating Statement". */
 const nameIn = text => { const t = text.replace(/:\s*$/, ''); return /^(property|asset)\s+(#?\d+|[a-z]|one|two|three)\b/i.test(t) ? t : letters(t.replace(GENERIC, ' ').replace(new RegExp(MONTH, 'gi'), ' ')) >= 3 ? t.replace(/\s+(financial|operating|investment|property|rent|income|cash|offering)\b.*$/i, '').trim() : ''; };
-const QUALIFIER = /\b(actual|trailing|t-?\d+|ttm|twelve|months?|in-?place|current|currently|existing|pro ?-?forma|projected|budget(ed)?|forecast|stabilized|underwritten|year|net|gross|total|asking|purchase|list|offering|price|physical|economic|average|avg|number|no|going-?in|market|blended|weighted|by|per|at|as|for|in|with|a|an|is|was)\b/gi;
+const QUALIFIER = /\b(allocated|allocation|actual|trailing|t-?\d+|ttm|twelve|months?|in-?place|current|currently|existing|pro ?-?forma|projected|budget(ed)?|forecast|stabilized|underwritten|year|net|gross|total|asking|purchase|list|offering|price|physical|economic|average|avg|number|no|going-?in|market|blended|weighted|by|per|at|as|for|in|with|a|an|is|was)\b/gi;
 /** Whose row it is: "Maple Court T-12 NOI $420,000" -> { name }, "Total 216 $935,000" -> { whole }. */
 function rowOwner(text) {
   const ends = [text.search(/[\d$]/), ...Object.values(RULES).map(x => text.search(x.own))].filter(i => i >= 0);
@@ -269,6 +273,8 @@ function rowOwner(text) {
   return /^[A-Z]/.test(before) && !WHOLE.test(before) && !isProse(text) && letters(name) >= 3 ? { name: before.replace(/\s+(t-?|trailing|actual|in-place|current|total)$/i, '') } : null;
 }
 const isLabelled = text => Object.values(RULES).some(x => x.own.test(text));
+/** "Fernwood Apartments" is a name, although "apartments" is also a word for units. "Studio Apartments" is not. */
+const isLabel = text => { const x = text.replace(/\s+(apartments?|apartment homes|residences|homes|townhomes|suites)$/i, ''); return isLabelled(x === text || /\b(studio|bed(room)?s?|renovated|available|vacant|model|total|number|affordable|market)\b/i.test(x) || !nameIn(x) ? text : x); };
 /** The year in "Actual 2025 NOI" and the 12 in "T-12 NOI". */
 const notAmount = t => t.kind === 'plain' && !t.scaled && !/,/.test(t.text) && Math.abs(t.value) < 2101;
 /** { whole: true } for a figure of the whole deal, { name } for one property, {} when the layout does not say. */
@@ -283,13 +289,11 @@ function scopeOf(src, tokens = numberTokens(src.text), k = 0) {
     const l = prep.lines[i];
     if (l.page !== src.page) break;
     // The title of the memo, often repeated on every page, says nothing about the figures under it.
-    if (l === portfolioLine || (TITLE.test(l.text) && !/\b(total|combined|consolidated|entire)\b/i.test(l.text))) continue;
-    if (isProse(l.text)) {
-      // "North Court is a 120-unit community" starts a section as well as a heading does.
-      const subject = /^((?:[A-Z][\w'&.-]*\s+){1,5})(?:is|was|has|offers|features|contains|includes|consists|comprises|generated|produced|sits)\b/.exec(l.text);
-      if (subject && !WHOLE.test(subject[1]) && !/^(the|this|these|it)\s+(offering|transaction|sale|portfolio|package)?\s*$/i.test(subject[1])) name = subject[1].trim();
-      continue;
-    }
+    if ((l === portfolioLine && !unstated.length) || (l.text.includes('|') && ADDRESS.test(l.text)) || unstated.filter(n => l.text.includes(n)).length > 1 || (TITLE.test(l.text) && !/\b(total|combined|consolidated|entire)\b/i.test(l.text))) continue;
+    // "North Court is a 120-unit community" starts a section as well as a heading does.
+    const subject = /^((?:[A-Z][\w'&.-]*\s+){1,5})(?:is|was|has|offers|features|contains|includes|consists|comprises|generated|produced|sits)\b/.exec(l.text)?.[1].trim();
+    if (subject && nameIn(subject) && !isLabel(subject) && !WHOLE.test(subject) && !/^(the|this|these|it)(\s+(offering|transaction|sale|portfolio|package))?$/i.test(subject)) { name = subject; continue; }
+    if (isProse(l.text) || subject) continue;
     if (numberTokens(l.text).some(t => t.kind !== 'plain' || t.scaled || /,/.test(t.text)) || /:\s*\S/.test(l.text)) continue;
     // "North Court | South Court | Portfolio Total": one column per property.
     if (amounts.length > 1 && /\s/.test(l.text.trim()) && !cellsOf(l.text).cells.length) {
@@ -299,7 +303,10 @@ function scopeOf(src, tokens = numberTokens(src.text), k = 0) {
     if (/^(grand )?totals?\W*$/i.test(l.text)) { whole = true; continue; }
     const parts = l.text.split(/\s*[|–—]\s*|\s+-\s+/).filter(Boolean);
     const own = parts.filter(x => !WHOLE.test(x)).map(nameIn).find(Boolean);
-    if (own && !isLabelled(own) && !cellsOf(own).cells.length) name = own;
+    // The address under a property's name is not another name.
+    const up = own && ADDRESS.test(own) ? neighbour(l, -1) : '';
+    if (up && !isProse(up) && !numberTokens(up).length && nameIn(up) && !isLabel(up) && !WHOLE.test(up)) continue;
+    if (own && !isLabel(own) && !cellsOf(own).cells.length) name = own;
     else if (parts.some(x => WHOLE.test(x) && !NOT_WHOLE.test(x))) whole = true;
   }
   const named = [...sectionNames].filter(n => sentence.toLowerCase().includes(n.toLowerCase()));
@@ -308,7 +315,8 @@ function scopeOf(src, tokens = numberTokens(src.text), k = 0) {
   return name ? { name } : whole ? { whole: true } : {};
 }
 const sectionNames = new Set();
-if (portfolioLine) for (const l of prep.lines) if (numberTokens(l.text).length) { const { name } = scopeOf(l); if (name && name.length > 3) sectionNames.add(name); }
+/** Properties of a memo that sells several without saying so; filled in below. */
+const unstated = [];
 const ONE_PROPERTY = 'The OM covers several properties, and this figure is not given for the whole portfolio';
 
 const NOT_PRINTED = 'Value not found on the cited line';
@@ -499,6 +507,103 @@ function checkInTable(id, value, src) {
   return { ok: false, reason };
 }
 
+// ---------- Several properties that the memo never announces ----------
+// Two names, each with its own figures or listed as conveyed, and tied to this sale by their addresses or by the title.
+// This is a weaker sign than a sentence that says so, so only figures under one of these names are held back.
+const NOT_SUBJECT = /\b(comparab\w*|comps|survey|compet\w*|track record|sponsor|case stud\w*|experience|recent (sales|transactions|acquisitions)|other (properties|holdings|assets)|nearby|neighbou?r\w*|contacts?|brokers?|advisors?|market)\b/i;
+const NOT_A_NAME = /\b(case|scenario|underwriting|lender|mortgage|loan|year|month|assum\w*|market|tenants?|leasing|management|component|wing|garage|pro ?forma)\b/i;
+const ONE_ASSET = /\b(one|single|sole|integrated) (?!tenant|family|story|purchase)(?:[a-z-]+ ){0,2}?(property|asset|community)\b(?! (portfolio|package))/i;
+/** Is this line in a section about someone else's properties, or a contact list? */
+const aboutOthers = i => {
+  for (let j = i; j >= Math.max(0, i - 40) && prep.lines[j].page === prep.lines[i].page; j--) {
+    const x = prep.lines[j].text;
+    if (isProse(x)) continue;
+    if (NOT_SUBJECT.test(x)) return true;
+    if (j < i && /\b(operating statement|financial|income|conveyed|schedule [a-z\d]|properties|offering)\b/i.test(x)) return false;
+  }
+  return false;
+};
+const plainName = n => { const x = nameIn(String(n || '').replace(/[|:,;(–—-]+\s*$/, '').replace(/^\W*\d+[.)]\s*/, '').replace(/['’]s?\s*$/, '').trim()); return x && /^[A-Z]/.test(x) && letters(x) > 3 && !PART.test(x) && !NOT_A_NAME.test(x) && !cellsOf(x).cells.length ? x : ''; };
+const sameName = (a, b) => { const [x, y] = [a, b].map(n => n.toLowerCase().replace(/['’]s?$/, '')); return x === y || x.startsWith(y + ' ') || y.startsWith(x + ' '); };
+/** The label is on the line itself or on one next to it. */
+const nearLabel = (id, i) => [i - 1, i, i + 1].some(j => prep.lines[j] && RULES[id].own.test(prep.lines[j].text));
+if (!portfolioLine && !prep.lines.some(l => ONE_ASSET.test(l.text) && !OTHERS.test(l.text))) {
+  // Who has figures of their own, per metric.
+  const owners = ['noi', 'projectedNoi', 'units', 'occupancy', 'capRate'].map(id => {
+    const names = [];
+    prep.lines.forEach((l, i) => nearLabel(id, i) && numberTokens(l.text).forEach((t, k, all) => {
+      if (!RULES[id].kinds.includes(t.kind) || (RULES[id].money && notAmount(t))) return;
+      if (aboutOthers(i) || !checkNumber(id, RULES[id].money ? moneyValue(t, l) : t.value, l).ok) return;
+      const name = plainName(scopeOf(l, all, k).name);
+      if (name && !names.some(n => sameName(n, name))) names.push(name);
+    }));
+    return names;
+  });
+  const withFigures = owners.flat();
+  // Names with an address: "Ridgeview | 014-221 | 45 Aspen Drive", or a heading with the address under it.
+  const places = [];
+  prep.lines.forEach((l, i) => {
+    const a = ADDRESS.exec(l.text);
+    if (!a || isProse(l.text) || aboutOthers(i)) return;
+    const before = l.text.includes('|') ? pipes(l.text).find(c => letters(c) > 3 && !ADDRESS.test(c)) : l.text.slice(0, a.index).replace(/\s+[\d-]+\s*$/, '');
+    const above = [1, 2].map(n => neighbour(l, -n)).find(x => x && !isProse(x) && !numberTokens(x).length);
+    const name = plainName(before.replace(/\s+(is|was|has|offers|features|contains|includes|sits)\b.*$/, '')) || (letters(before) < 3 ? plainName(above) : '');
+    if (!name || places.some(p => sameName(p.name, name))) return;
+    const conveyed = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].some(n => /\bconvey\w*|\bpurchase agreement\b|\b(schedule|list|summary) of (the )?(properties|real estate|sites)|\bproperties (included|offered)|\bincluded in the (sale|offering)|\breal property\b/i.test(neighbour(l, -n)));
+    places.push({ name, address: a[0].toLowerCase(), conveyed, line: l });
+  });
+  const listed = places.filter(p => places.every(q => q === p || q.address !== p.address));
+  const has = (names, n) => names.some(x => sameName(x, n));
+  // In a list of what is conveyed, one property with figures is enough. Otherwise two have to print the same metric.
+  const conveyed = listed.filter(p => p.conveyed);
+  let found = conveyed.length > 1 && conveyed.some(p => has(withFigures, p.name)) ? conveyed : [];
+  for (const names of owners) if (!found.length) { const both = listed.filter(p => has(names, p.name)); if (both.length > 1) found = both; }
+  // "Ridgeview and Brookline" in the opening pages, both with figures.
+  // One of them is enough when the other is at least a heading: its figures may start on the next page.
+  // That heading needs two words, because "Gable House and Garden" can be one property.
+  const headings = prep.lines.filter((l, i) => !isProse(l.text) && !numberTokens(l.text).length && !isLabel(l.text) && /\w \w/.test(l.text) && plainName(l.text) === l.text.trim() && !aboutOthers(i)).map(l => l.text.trim());
+  const candidates = headings.reduce((all, n) => (has(all, n) ? all : [...all, n]), [...withFigures.filter((n, i) => withFigures.findIndex(x => sameName(x, n)) === i)]);
+  if (!found.length && withFigures.length) for (const l of prep.lines) {
+    const names = l.page <= 2 && /\band\b|&/i.test(l.text) ? candidates.filter(n => l.text.toLowerCase().includes(n.toLowerCase())) : [];
+    if (names.length < 2) continue;
+    // "Investment Offering: Summit Row and Valley Row. Asking price $17,400,000."
+    const title = l.text.split(/[.!?]\s/).filter(x => !NOT_SUBJECT.test(x) && !numberTokens(x).some(t => !notAmount(t))).join('. ');
+    const esc = n => n.replace(/[^\w\s]/g, '\\$&');
+    const pair = (a, b, joint) => new RegExp(`\\b${esc(a)}(?: [A-Z][\\w'’]*){0,2}${joint}${esc(b)}\\b`, 'i').test(title);
+    let tied = names.filter(a => names.some(b => a !== b && (pair(a, b, ',? (?:and|&) ') || pair(b, a, ',? (?:and|&) '))));
+    if (tied.length > 1 && tied.some(n => has(withFigures, n))) { for (let n = names.length; n; n--) tied = names.filter(a => tied.includes(a) || tied.some(b => pair(a, b, ', '))); found = tied.map(name => ({ name, line: l })); break; }
+  }
+  if (found.length) { portfolioLine = found[0].line; for (const p of found) unstated.push(p.name); }
+}
+if (portfolioLine) {
+  for (const l of prep.lines) if (numberTokens(l.text).length) { const { name } = scopeOf(l); if (name && name.length > 3 && (!unstated.length || unstated.some(n => sameName(n, name)))) sectionNames.add(name); }
+  for (const n of unstated) sectionNames.add(n);
+}
+/** The one unannounced property a figure belongs to, or null. Its heading can be on an earlier page. */
+function unstatedOwner(src, scope) {
+  if (scope.whole) return null;
+  if (scope.name) return unstated.find(n => sameName(n, scope.name)) || null;
+  for (let i = indexOf.get(src.id) - 1; i >= 0; i--) {
+    const x = prep.lines[i].text;
+    if (isProse(x) || ADDRESS.test(x) || numberTokens(x).some(t => !notAmount(t))) continue;
+    if (WHOLE.test(x) || aboutOthers(i)) return null;
+    const names = unstated.filter(n => x.toLowerCase().includes(n.toLowerCase()));
+    if (names.length === 1 && sameName(plainName(x) || x, names[0])) return names[0];
+    if (names.length > 1) return null;
+  }
+  return null;
+}
+/** May this figure be shown as the figure of the whole deal? */
+function forWholeDeal(id, src, scope) {
+  if (id === 'askingPrice' && /\ballocat/i.test(src.text)) return false;
+  if (scope.whole) return true;
+  // "Purchase price for the offering", next to a price for each property.
+  if (id === 'askingPrice' && !scope.name && /\b(for|of) the (entire |whole )?(offering|transaction|sale|package)\b|\btotal (asking|purchase) price\b/i.test(src.text)) return true;
+  if (unstated.length) return !unstatedOwner(src, scope);
+  // A deal has one asking price, so a price that is printed only once is the deal's price.
+  return id === 'askingPrice' && !scope.name && figuresOf('askingPrice').length === 1;
+}
+
 /** The whole text must be printed on the line, and very short text must be a word of its own. */
 const printsText = (line, value) => {
   const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -509,7 +614,9 @@ const printsText = (line, value) => {
 const figuresOf = id => prep.lines.flatMap(l => numberTokens(l.text).flatMap((t, k, all) => {
   if (RULES[id].money && notAmount(t)) return [];
   const v = RULES[id].money ? moneyValue(t, l) : t.value, c = checkInTable(id, v, l);
-  return c.ok ? [{ ...(c.scope || scopeOf(l, all, k)), value: c.value, page: l.page, quote: l.text }] : [];
+  let scope = c.ok && (c.scope || scopeOf(l, all, k));
+  if (c.ok && unstated.length && !scope.whole) { const name = unstatedOwner(l, scope); if (!name) return []; scope = { name }; }
+  return c.ok ? [{ ...scope, value: c.value, page: l.page, quote: l.text }] : [];
 }));
 const TEXT_FIELDS = ['propertyName', 'location', 'assetType'];
 const ocr = new Set(prep.ocrPages || []);
@@ -533,9 +640,7 @@ for (const f of out.fields || []) {
         ok = r.ok; if (ok) { value = r.value; level = r.level; scaledFromThousands = r.scaledFromThousands; step = r.step || 0; per = r.per; } else reason = r.reason;
         if (ok && portfolioLine) {
           const tokens = numberTokens(src.text), scope = r.scope || scopeOf(src, tokens, tokens.findIndex(t => sameNumber(Math.abs(RULES[f.id].money ? moneyValue(t, src) : t.value), Math.abs(value))));
-          // A deal has one asking price, so a price that is printed only once is the deal's price.
-          const onlyPrice = f.id === 'askingPrice' && !scope.name && figuresOf('askingPrice').length === 1;
-          if (!scope.whole && !onlyPrice) { ok = false; reason = ONE_PROPERTY; } else if (level === 'High') level = 'Medium';
+          if (!forWholeDeal(f.id, src, scope)) { ok = false; reason = ONE_PROPERTY; } else if (level === 'High') level = 'Medium';
         }
       }
     }
@@ -588,7 +693,7 @@ for (const cf of series) {
   const src = lines.get(cf.line);
   const bad = reason => rejected.push({ field: 'equityCashFlow', value: cf.value, line: cf.line, reason });
   if (!src) { bad('Cited line does not exist'); continue; }
-  if (portfolioLine && !scopeOf(src).whole) { bad(ONE_PROPERTY); continue; }
+  if (portfolioLine && !forWholeDeal('cashFlows', src, scopeOf(src))) { bad(ONE_PROPERTY); continue; }
   if (mixedRows) { bad('The yearly amounts come from different rows of a table'); continue; }
   const text = digitsForWords(src.text);
   // "Year 3 Cash Flow: $6,660,000": drop the year label, then compare the amounts.
@@ -654,7 +759,7 @@ if (portfolioLine) for (const m of metrics) {
     continue;
   }
   byProperty.push({ label: m.label, parts });
-  Object.assign(m, { value: 'By property', evidence: parts.map(x => ({ page: x.page, quote: x.quote })), byProperty: true, note: `The OM covers several properties and prints no figure for the whole portfolio. By property: ${parts.map(x => `${x.name || 'property not named'} ${show(x.value)} (page ${x.page})`).join('; ')}.` });
+  Object.assign(m, { value: 'By property', evidence: parts.map(x => ({ page: x.page, quote: x.quote })), byProperty: true, note: `The OM ${unstated.length ? 'appears to cover' : 'covers'} several properties and prints no figure for the whole portfolio. By property: ${parts.map(x => `${x.name || 'property not named'} ${show(x.value)} (page ${x.page})`).join('; ')}.` });
 }
 
 // External references: a missing metric the OM says is provided elsewhere (data room, on request, etc.)
@@ -670,7 +775,7 @@ for (const m of metrics) {
 // Pass: the numbers agree. Review: explainable, but the reader should know. Conflict: the OM contradicts itself.
 const checks = [];
 const addCheck = (id, label, status, detail, evidence) => checks.push({ id, label, status, detail, evidence: [...new Map(evidence.map(e => [`${e.page}|${e.quote}`, e])).values()] });
-if (byProperty.length) addCheck('portfolio', 'Portfolio figures', 'Review', `The OM covers several properties. It prints ${byProperty.map(x => x.label).join(', ')} by property only, so no portfolio figure is shown. Ask for a consolidated statement.`, [{ page: portfolioLine.page, quote: portfolioLine.text }, ...byProperty.flatMap(x => x.parts.map(y => ({ page: y.page, quote: y.quote })))]);
+if (byProperty.length) addCheck('portfolio', 'Portfolio figures', 'Review', `The OM ${unstated.length ? 'appears to cover' : 'covers'} several properties. It prints ${byProperty.map(x => x.label).join(', ')} by property only, so no portfolio figure is shown. Ask for a consolidated statement.`, [{ page: portfolioLine.page, quote: portfolioLine.text }, ...byProperty.flatMap(x => x.parts.map(y => ({ page: y.page, quote: y.quote })))]);
 const proj = typeof accepted.projectedNoi?.value === 'number' ? accepted.projectedNoi.value : null;
 const num = id => (typeof accepted[id]?.value === 'number' ? accepted[id].value : null);
 const mult = n => (Math.round(n * 100) / 100) + 'x';

@@ -1,0 +1,26 @@
+{
+  "name": "p7-rows",
+  "pages": [
+    "Investment Offering: Tidewater Apartments & Bayside Apartments\nTidewater Apartments T-12 NOI $905,000\nBayside Apartments T-12 NOI $760,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": []
+  },
+  "expected": {},
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "Tidewater Apartments T",
+      "value": 905000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "Bayside Apartments T",
+      "value": 760000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

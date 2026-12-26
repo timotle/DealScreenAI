@@ -1,0 +1,45 @@
+{
+  "name": "p8-possessive",
+  "pages": [
+    "Investment Offering: Summit Row and Valley Row. Asking price $17,400,000.\nSummit Row\nTotal units 60\nValley Row\nTotal units 72\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer.",
+    "Summit Row's trailing NOI is $540,000.\nValley Row's trailing NOI is $655,000."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "askingPrice",
+        "find": "Asking price",
+        "value": 17400000,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "askingPrice": 17400000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "Summit Row",
+      "value": 540000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope",
+      "page": 2
+    },
+    {
+      "id": "noi",
+      "find": "Valley Row",
+      "value": 655000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope",
+      "page": 2
+    },
+    {
+      "id": "units",
+      "find": "units 60",
+      "value": 60,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

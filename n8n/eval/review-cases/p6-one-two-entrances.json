@@ -1,0 +1,27 @@
+{
+  "name": "p6-one-two-entrances",
+  "pages": [
+    "Marlow Center Offering Memorandum\nMarlow Center\n10 First Street and 25 Second Street\nBuilding A\nTotal units 40\nBuilding B\nTotal units 44\nProperty Total\nTotal units 84\nT-12 NOI $1,020,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,020",
+        "value": 1020000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "units",
+        "find": "units 84",
+        "value": 84,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1020000,
+    "units": 84
+  },
+  "attacks": []
+}

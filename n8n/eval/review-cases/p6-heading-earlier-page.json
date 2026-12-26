@@ -1,0 +1,38 @@
+{
+  "name": "p6-heading-earlier-page",
+  "pages": [
+    "Offering Memorandum\nBirch Hall and Cedar Hall\nPurchase price $19,500,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer.",
+    "Birch Hall\n18 Park Avenue\nT-12 NOI $560,000",
+    "Cedar Hall\n640 Mill Road",
+    "Operating Statement\nT-12 NOI $815,000"
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "askingPrice",
+        "find": "price $19",
+        "value": 19500000,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "askingPrice": 19500000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $560",
+      "value": 560000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $815",
+      "value": 815000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

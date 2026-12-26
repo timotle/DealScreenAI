@@ -1,0 +1,27 @@
+{
+  "name": "p9-one-land-seller",
+  "pages": [
+    "Gable House Offering Memorandum\nGable House\n7 Quarry Road\nT-12 NOI $830,000\nPhysical occupancy 95.0%\nLender and Servicer\nPrairie Bank\n900 Market Street\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $830",
+        "value": 830000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "occupancy",
+        "find": "occupancy 95",
+        "value": 95,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 830000,
+    "occupancy": 95
+  },
+  "attacks": []
+}

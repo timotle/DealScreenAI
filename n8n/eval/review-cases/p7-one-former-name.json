@@ -1,0 +1,27 @@
+{
+  "name": "p7-one-former-name",
+  "pages": [
+    "Ashby Lofts Offering Memorandum\nAshby Lofts\n410 Depot Street\nT-12 NOI $1,110,000\nTotal units 88\nOwnership\nKeller Holdings\n22 Bank Street\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,110",
+        "value": 1110000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "units",
+        "find": "units 88",
+        "value": 88,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1110000,
+    "units": 88
+  },
+  "attacks": []
+}

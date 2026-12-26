@@ -1,0 +1,20 @@
+{
+  "name": "p7-one-lofts-shops",
+  "pages": [
+    "Ashby Lofts Offering Memorandum\nResidential and Retail\nResidential\nNOI $900,000\nRetail\nNOI $200,000\nProperty Total\nT-12 NOI $1,100,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "T-12 NOI",
+        "value": 1100000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1100000
+  },
+  "attacks": []
+}

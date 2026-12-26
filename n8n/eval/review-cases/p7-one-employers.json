@@ -1,0 +1,27 @@
+{
+  "name": "p7-one-employers",
+  "pages": [
+    "Ashby Lofts Offering Memorandum\nAshby Lofts\nT-12 NOI $1,110,000\nPhysical occupancy 94.0%\nMajor Employers\nMercy Hospital, 300 Hill Road\nTri County College, 12 College Drive\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,110",
+        "value": 1110000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "occupancy",
+        "find": "occupancy 94",
+        "value": 94,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1110000,
+    "occupancy": 94
+  },
+  "attacks": []
+}

@@ -1,0 +1,44 @@
+{
+  "name": "p9-site-table",
+  "pages": [
+    "Investment Offering. Total purchase price $52,000,000.\nProperties Included\nName | City | Address\nBeacon Yard | Akron | 500 Foundry Street\nAnvil Yard | Canton | 1290 Harbor Avenue\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer.",
+    "Beacon Yard Financial Summary\nIn-place NOI $1,900,000\nIn-place occupancy 97.0%",
+    "Anvil Yard Financial Summary\nIn-place NOI $1,400,000\nIn-place occupancy 91.0%"
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "askingPrice",
+        "find": "purchase price",
+        "value": 52000000,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "askingPrice": 52000000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $1,900",
+      "value": 1900000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $1,400",
+      "value": 1400000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "occupancy",
+      "find": "occupancy 97",
+      "value": 97,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

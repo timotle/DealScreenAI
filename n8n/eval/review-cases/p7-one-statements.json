@@ -1,0 +1,27 @@
+{
+  "name": "p7-one-statements",
+  "pages": [
+    "Ashby Lofts Offering Memorandum\nHistorical Operations and Projected Operations\nHistorical Operations\nT-12 NOI $1,110,000\nProjected Operations\nPro forma NOI $1,250,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "T-12 NOI",
+        "value": 1110000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "projectedNoi",
+        "find": "Pro forma NOI",
+        "value": 1250000,
+        "period": "Pro forma"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1110000,
+    "projectedNoi": 1250000
+  },
+  "attacks": []
+}

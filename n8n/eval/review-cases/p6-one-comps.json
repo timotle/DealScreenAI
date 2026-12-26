@@ -1,0 +1,35 @@
+{
+  "name": "p6-one-comps",
+  "pages": [
+    "Hazel Point Offering Memorandum\nHazel Point\n88 Shore Drive\nPhysical occupancy 95.0%\nTotal units 96\nT-12 NOI $1,190,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer.",
+    "Rent Comparables\nIvy Point\n90 Shore Drive\nPhysical occupancy 93.0%\nTotal units 120\nReef Point\n12 Bay Road\nPhysical occupancy 96.0%\nTotal units 80"
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,190",
+        "value": 1190000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "units",
+        "find": "units 96",
+        "value": 96,
+        "period": "Current"
+      },
+      {
+        "id": "occupancy",
+        "find": "occupancy 95",
+        "value": 95,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1190000,
+    "units": 96,
+    "occupancy": 95
+  },
+  "attacks": []
+}

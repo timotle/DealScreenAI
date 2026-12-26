@@ -1,0 +1,20 @@
+{
+  "name": "p6-one-city",
+  "pages": [
+    "Marlow Center Offering Memorandum\nMarlow Center | Dayton and Troy, Ohio\nMarlow Center\nPhysical occupancy 92.0%\nDayton\nPhysical occupancy 94.0%\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "occupancy",
+        "find": "occupancy 92",
+        "value": 92,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "occupancy": 92
+  },
+  "attacks": []
+}

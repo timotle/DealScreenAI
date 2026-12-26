@@ -1,0 +1,35 @@
+{
+  "name": "p8-exhibit-dash",
+  "pages": [
+    "Offering Memorandum\nThe following real estate is included in the sale:\nHarvest Glen - 2100 South Mill Road\nOrchard Glen - 415 East Mill Road\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer.",
+    "Harvest Glen Income and Expenses\nT-12 NOI $1,480,000\nPhysical occupancy 92.0%",
+    "Orchard Glen Income and Expenses\nT-12 NOI $1,265,000\nPhysical occupancy 96.0%"
+  ],
+  "answer": {
+    "fields": []
+  },
+  "expected": {},
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $1,480",
+      "value": 1480000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $1,265",
+      "value": 1265000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "occupancy",
+      "find": "occupancy 92",
+      "value": 92,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "name": "p7-legal-list",
+  "pages": [
+    "Offering Summary\nTotal purchase price $44,000,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer.",
+    "Legal Description of Real Property\nThe Willows\n1200 North Grant Street\nThe Poplars\n88 West Canal Road",
+    "The Willows Financial Overview\nIn-place NOI $1,310,000\nPhysical occupancy 93.0%",
+    "The Poplars Financial Overview\nIn-place NOI $1,205,000\nPhysical occupancy 95.0%"
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "askingPrice",
+        "find": "price $44",
+        "value": 44000000,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "askingPrice": 44000000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $1,310",
+      "value": 1310000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $1,205",
+      "value": 1205000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "occupancy",
+      "find": "occupancy 95",
+      "value": 95,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

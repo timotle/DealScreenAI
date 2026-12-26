@@ -1,0 +1,27 @@
+{
+  "name": "p7-one-floorplans",
+  "pages": [
+    "Ashby Lofts Offering Memorandum\nThe Aspen and The Birch\nThe Aspen\nTotal units 40\nThe Birch\nTotal units 48\nAshby Lofts Summary\nTotal units 88\nT-12 NOI $1,110,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "units",
+        "find": "units 88",
+        "value": 88,
+        "period": "Current"
+      },
+      {
+        "id": "noi",
+        "find": "NOI $1,110",
+        "value": 1110000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "units": 88,
+    "noi": 1110000
+  },
+  "attacks": []
+}

@@ -1,0 +1,33 @@
+{
+  "name": "p6-title-three",
+  "pages": [
+    "Offering Memorandum\nCobalt Court, Amber Court and Jade Court\nCobalt Court\nT-12 NOI $410,000\nAmber Court\nT-12 NOI $520,000\nJade Court\nT-12 NOI $630,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": []
+  },
+  "expected": {},
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $410",
+      "value": 410000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $520",
+      "value": 520000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $630",
+      "value": 630000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

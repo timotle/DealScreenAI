@@ -1,0 +1,27 @@
+{
+  "name": "p6-one-scenarios",
+  "pages": [
+    "Marlow Center Offering Memorandum\nBroker Underwriting and Seller Underwriting\nSeller Underwriting\nT-12 NOI $1,020,000\nBroker Underwriting\nPro forma NOI $1,140,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "T-12 NOI",
+        "value": 1020000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "projectedNoi",
+        "find": "Pro forma NOI",
+        "value": 1140000,
+        "period": "Pro forma"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1020000,
+    "projectedNoi": 1140000
+  },
+  "attacks": []
+}

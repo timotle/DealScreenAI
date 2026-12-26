@@ -1,0 +1,27 @@
+{
+  "name": "p6-one-broker-address",
+  "pages": [
+    "Hazel Point Offering Memorandum\nHazel Point\n88 Shore Drive\nT-12 NOI $1,190,000\nTotal units 96\nListing Contacts\nNorthline Realty\n500 Main Street\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,190",
+        "value": 1190000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "units",
+        "find": "units 96",
+        "value": 96,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1190000,
+    "units": 96
+  },
+  "attacks": []
+}

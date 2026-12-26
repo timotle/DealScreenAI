@@ -1,0 +1,20 @@
+{
+  "name": "p6-one-parcels",
+  "pages": [
+    "Marlow Center Offering Memorandum\nSchedule A - Conveyed Real Estate\nParcel | Tax ID | Street Address\nParcel 1 | 014-221 | 45 Aspen Drive\nParcel 2 | 014-222 | 47 Aspen Drive\nMarlow Center Operating Statement\nT-12 NOI $1,330,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,330",
+        "value": 1330000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1330000
+  },
+  "attacks": []
+}

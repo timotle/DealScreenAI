@@ -1,0 +1,27 @@
+{
+  "name": "p8-one-explicit",
+  "pages": [
+    "Fielding House Offering Memorandum. The offering is a single asset with two wings, Fielding Hall and Merrow Hall.\nFielding Hall\n61 Garden Street\nTotal units 30\nMerrow Hall\n63 Garden Street\nTotal units 40\nProperty Total\nTotal units 70\nT-12 NOI $775,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "units",
+        "find": "units 70",
+        "value": 70,
+        "period": "Current"
+      },
+      {
+        "id": "noi",
+        "find": "NOI $775",
+        "value": 775000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "units": 70,
+    "noi": 775000
+  },
+  "attacks": []
+}

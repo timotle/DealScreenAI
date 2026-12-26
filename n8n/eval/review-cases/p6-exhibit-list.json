@@ -1,0 +1,51 @@
+{
+  "name": "p6-exhibit-list",
+  "pages": [
+    "Investment Offering. Pricing guidance of $31,000,000 for the offering.\nExhibit B - Properties Included\n1. Fernwood Apartments, 210 Oak Street\n2. Glenmoor Apartments, 77 River Road\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer.",
+    "Fernwood Apartments\nTotal units 90\nT-12 NOI $880,000",
+    "Glenmoor Apartments\nTotal units 112\nT-12 NOI $1,030,000"
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "askingPrice",
+        "find": "guidance of",
+        "value": 31000000,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "askingPrice": 31000000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $880",
+      "value": 880000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $1,030",
+      "value": 1030000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "units",
+      "find": "units 90",
+      "value": 90,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "units",
+      "find": "units 112",
+      "value": 112,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "name": "p8-four",
+  "pages": [
+    "Offering Memorandum\nNorth Dock, South Dock, East Dock and West Dock\nNorth Dock\nTrailing NOI $300,000\nSouth Dock\nTrailing NOI $310,000\nEast Dock\nTrailing NOI $320,000\nWest Dock\nTrailing NOI $330,000\nTotal\nTrailing NOI $1,260,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,260",
+        "value": 1260000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1260000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $300",
+      "value": 300000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $320",
+      "value": 320000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $330",
+      "value": 330000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

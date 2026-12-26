@@ -23,3 +23,7 @@
 ## Joint sales and header-labelled totals (branch `megacook/portfolio-tables`, on top of `megacook/portfolio-scope`)
 - "The seller will convey both communities together" now counts as a portfolio without the word (`jointSale`).
 - In a table with one row per property, the total row takes its label and period from the header (`checkInTable`). Totals of a unit mix or a comparables table are not used.
+
+## Several properties that the memo never announces (branch `megacook/unstated-portfolio`, on top of `megacook/portfolio-tables`)
+- Two names count as several properties when their addresses or the offering title tie them to the sale and they have figures of their own ("Several properties that the memo never announces" in `n8n/code/finalize.js`).
+- This is weaker evidence than a sentence that says so, so only figures that belong to one of those names are held back.

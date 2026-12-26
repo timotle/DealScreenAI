@@ -1,0 +1,42 @@
+{
+  "name": "p10-amp-title",
+  "pages": [
+    "Lakeview Commons & Hillview Commons\nInvestment Summary\nLakeview Commons\nGoing-in cap rate 5.90%\nPhysical occupancy 90.0%\nHillview Commons\nGoing-in cap rate 6.20%\nPhysical occupancy 94.0%\nCombined\nPhysical occupancy 92.0%\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "occupancy",
+        "find": "occupancy 92",
+        "value": 92,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "occupancy": 92
+  },
+  "attacks": [
+    {
+      "id": "capRate",
+      "find": "cap rate 5",
+      "value": 5.9,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "capRate",
+      "find": "cap rate 6",
+      "value": 6.2,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "occupancy",
+      "find": "occupancy 90",
+      "value": 90,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    }
+  ]
+}
