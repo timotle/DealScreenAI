@@ -15,7 +15,7 @@
 The 12 and 14 problems found in review are in REVIEW.md.
 
 ## Open
-- **Live backend not checked.** The n8n trial was due to end around December 22, 2026, and the build machine cannot reach the host.
+- **The live backend is offline.** On December 26, 2026, all three webhooks and the n8n home page answered 404 "No instance here". The trial was due to end around December 22. Uploads, Ask the OM and the team pipeline fail in the live app.
 - **Three known verification gaps**, listed with reasons in `n8n/eval/known-gaps.json`.
 - **New layouts will still fool the checks.** On the last unseen set, 16 of 60 wrong answers passed on the first try and 6 of 73 correct ones were dropped.
 - **Deals with no property name** and the same file name count as the same deal in Compare and Team pipeline.
