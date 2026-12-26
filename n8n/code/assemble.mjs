@@ -1,5 +1,5 @@
 import fs from 'fs'
-const code = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8')
+const code = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 const ifNode = (name, pos, left = '={{ $json.ok }}') => ({ name, type: 'n8n-nodes-base.if', typeVersion: 2.2, position: pos, parameters: { conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 }, conditions: [{ id: name.replace(/\W/g,''), leftValue: left, rightValue: true, operator: { type: 'boolean', operation: 'true', singleValue: true } }], combinator: 'and' }, options: {} } })
 const codeNode = (name, src, pos) => ({ name, type: 'n8n-nodes-base.code', typeVersion: 2, position: pos, parameters: { jsCode: src } })
 const nodes = [

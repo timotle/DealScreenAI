@@ -362,16 +362,19 @@ const metrics = [];
 metrics.push(explicit('noi', 'NOI (trailing)', fmtUSD, 'No trailing / T-12 NOI is printed in the OM.', 'Trailing / historical'));
 // Cap rate
 if (accepted.capRate) metrics.push(explicit('capRate', 'Cap rate', fmtPct, '', 'Underwriting'));
-else if (noi && priceNum) metrics.push({ id: 'capRate', label: 'Cap rate', value: fmtPct(noi / priceNum * 100), raw: noi / priceNum * 100, sourceType: 'Calculated', status: 'Verified', period: 'Underwriting', evidence: [...ev('noi'), ...ev('askingPrice')], note: 'Trailing NOI ÷ asking price', ...confidenceOf('noi', 'askingPrice') });
+else if (noi !== null && priceNum) metrics.push({ id: 'capRate', label: 'Cap rate', value: fmtPct(noi / priceNum * 100), raw: noi / priceNum * 100, sourceType: 'Calculated', status: 'Verified', period: 'Underwriting', evidence: [...ev('noi'), ...ev('askingPrice')], note: 'Trailing NOI ÷ asking price', ...confidenceOf('noi', 'askingPrice') });
 else metrics.push(blocked('capRate', 'Cap rate', unpriced ? 'The offering is unpriced, so cap rate cannot be calculated.' : 'Requires trailing NOI and an asking price.'));
 // IRR: explicit, else calculated from verified equity cash flows
 const flows = [];
 const series = out.equityCashFlows || [];
 const oneRow = series.length > 1 && new Set(series.map(c => c.line)).size === 1;
+// Several years read from one row, but not all of them: for example operating cash flow without the sale.
+const mixedRows = !oneRow && new Set(series.map(c => c.line)).size < series.length;
 for (const cf of series) {
   const src = lines.get(cf.line);
   const bad = reason => rejected.push({ field: 'equityCashFlow', value: cf.value, line: cf.line, reason });
   if (!src) { bad('Cited line does not exist'); continue; }
+  if (mixedRows) { bad('The yearly amounts come from different rows of a table'); continue; }
   const text = digitsForWords(src.text);
   // "Year 3 Cash Flow: $6,660,000": drop the year label, then compare the amounts.
   const labels = [...text.matchAll(/\b(?:year|yr)\.?\s*(\d{1,2})\b/gi)].map(m => Number(m[1]));
@@ -412,7 +415,7 @@ if (!accepted.irr && irrCalc !== null) metrics.push({ id: 'irr', label: 'IRR', v
 else metrics.push(accepted.irr ? explicit('irr', 'IRR', fmtPct, '', 'Projected / pro forma') : { id: 'irr', label: 'IRR', value: 'Not Found', raw: null, sourceType: 'Missing', status: 'Not Found', period: 'Underwriting', evidence: [], note: flowProblem ? `IRR was not calculated because ${flowProblem}.` : 'No IRR is printed. IRR needs a purchase price, hold period, cash flows and exit assumptions.' });
 // DSCR
 if (accepted.dscr) metrics.push(explicit('dscr', 'DSCR', n => (Math.round(n * 100) / 100) + 'x', '', 'Underwriting'));
-else if (noi && debt) metrics.push({ id: 'dscr', label: 'DSCR', value: (Math.round(noi / debt * 100) / 100) + 'x', raw: noi / debt, sourceType: 'Calculated', status: 'Verified', period: 'Underwriting', evidence: [...ev('noi'), ...ev('annualDebtService')], note: 'Trailing NOI ÷ annual debt service', ...confidenceOf('noi', 'annualDebtService') });
+else if (noi !== null && debt) metrics.push({ id: 'dscr', label: 'DSCR', value: (Math.round(noi / debt * 100) / 100) + 'x', raw: noi / debt, sourceType: 'Calculated', status: 'Verified', period: 'Underwriting', evidence: [...ev('noi'), ...ev('annualDebtService')], note: 'Trailing NOI ÷ annual debt service', ...confidenceOf('noi', 'annualDebtService') });
 else {
   const freeLine = prep.lines.find(l => /free\s*and\s*clear/i.test(flat(l.text)));
   if (freeLine) metrics.push({ id: 'dscr', label: 'DSCR', value: 'Debt-free', raw: null, sourceType: 'Missing', status: 'Not Found', period: 'Underwriting', evidence: [{ page: freeLine.page, quote: freeLine.text }], note: 'The OM offers the property free and clear of existing debt and gives no loan terms, so DSCR depends on the buyer\'s own financing.' });

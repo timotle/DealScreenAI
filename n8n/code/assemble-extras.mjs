@@ -1,7 +1,7 @@
 // Builds the two roadmap workflows: chat with the OM, and the shared deal pipeline.
 // Usage: node n8n/code/assemble-extras.mjs
 import fs from 'fs'
-const code = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8')
+const code = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 const out = f => new URL('../' + f, import.meta.url)
 const ifNode = (name, pos) => ({ name, type: 'n8n-nodes-base.if', typeVersion: 2.2, position: pos, parameters: { conditions: { options: { caseSensitive: true, leftValue: '', typeValidation: 'loose', version: 2 }, conditions: [{ id: name.replace(/\W/g, ''), leftValue: '={{ $json.ok }}', rightValue: true, operator: { type: 'boolean', operation: 'true', singleValue: true } }], combinator: 'and' }, options: {} } })
 const codeNode = (name, src, pos) => ({ name, type: 'n8n-nodes-base.code', typeVersion: 2, position: pos, parameters: { jsCode: src } })

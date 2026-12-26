@@ -13,3 +13,5 @@
 11. **New report fields are optional.** The live app reads new reports and the new app reads old ones, so the two repositories can go live in either order.
 12. **Security updates stay within current version ranges.** A blanket update was tried and reverted because it changed nearly every package.
 13. **No new dependencies.**
+14. **One verification branch.** Codex and Claude both rewrote `finalize.js`, `chat-finalize.js` and `pipeline.js`. `megacook/verification` is the base, because it checks labels and periods, and Codex's fixes were added to it.
+15. **A repeat save answers 409 with the current stage.** Codex's version answers 200 and changes nothing. Both keep the stage and notes. 409 lets the app say where the deal already is.

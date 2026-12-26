@@ -1,6 +1,6 @@
 # Tasks
 
-Owner "Claude" includes Claude's own subagents. Codex claimed no task.
+Owner "Claude" includes Claude's own subagents. Codex's own tasks are listed on its `codex/reliability` branch.
 
 | Task | Owner | Depends on | Status |
 |---|---|---|---|
@@ -15,6 +15,8 @@ Owner "Claude" includes Claude's own subagents. Codex claimed no task.
 | Cited page view, sample report, comparison CSV | Claude | Cross-checks | Done |
 | Dependency security updates | Claude | | Done, 3 advisories left |
 | Review of the app changes | Claude subagent | App features | Done, 14 findings fixed |
+| Review `codex/reliability` and port its fixes | Claude | Codex's branch | Done |
+| Review `megacook/verification` | Codex | Claude's handoff | Open |
 | Check the live backend | Claude | Network access | Done: it is offline |
 | Get an active n8n account | Timothy | | Open |
 | Import workflows, merge, publish | Timothy | Review | Open |

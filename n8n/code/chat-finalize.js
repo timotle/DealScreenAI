@@ -1,6 +1,6 @@
 // n8n Code node: "Verify answer" (DealScreen chat with the OM)
 // Keeps only citations whose quote really appears on the cited line, and flags numbers in the
-// answer that no verified citation (or the question itself) contains.
+// answer that no verified citation contains. A number in the question is not evidence.
 const prep = $('Prepare chat').first().json;
 const res = $input.first().json;
 const lines = new Map(prep.lines.map(l => [l.id, l]));
@@ -8,6 +8,8 @@ let out;
 try {
   const text = res.output_text || (res.output || []).flatMap(o => o.content || []).find(c => c.type === 'output_text')?.text;
   out = JSON.parse(text);
+  if (!out || typeof out.found !== 'boolean' || typeof out.answer !== 'string' || !Array.isArray(out.citations)) throw new Error('not an answer');
+  out.citations = out.citations.filter(c => c && typeof c === 'object');
 } catch (e) {
   return [{ json: { ok: false, status: 502, error: 'The AI response could not be read. Please try again.' } }];
 }
@@ -24,7 +26,7 @@ const seen = new Set();
 const unique = citations.filter(c => { const k = c.page + '|' + c.quote; if (seen.has(k)) return false; seen.add(k); return true; });
 
 // Numbers must match in value and kind; rounding is allowed only to the precision the answer prints.
-const support = [...unique.map(c => c.quote), prep.question].flatMap(t => [...numberTokens(t, true), ...smallCounts(t)]);
+const support = unique.map(c => c.quote).flatMap(t => [...numberTokens(t, true), ...smallCounts(t)]);
 const unverifiedNumbers = [...new Set(proseNumbers(out.answer).filter(t => !supportedBy(t, support)).map(t => t.value))];
 
 let status = 'Verified';

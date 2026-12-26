@@ -21,7 +21,7 @@ function digitsForWords(raw) {
 /** Every number printed in a line: { value, base, kind: 'usd'|'pct'|'x'|'plain', per, scaled, index, end, step } (positions are in digitsForWords(text)) */
 function numberTokens(text, withDates = false) {
   const s = digitsForWords(String(text == null ? '' : text));
-  const re = /(\()?([-−–])?\s?(\$)?\s?([-−])?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)(?:\s?(million|billion|thousand)\b|(mm|bn|[mbk])\b|\s(mm|bn)\b)?(\s?%|\s?percent\b|\s?[x×](?![a-z0-9])|\s?times\b)?/gi;
+  const re = /(\()?([-−–])?\s?(\$)?\s?([-−])?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)(?![\d]|,\d)(?:\s?(million|billion|thousand)\b|(mm|bn|[mbk])\b|\s(mm|bn)\b)?(\s?%|\s?percent\b|\s?[x×](?![a-z0-9])|\s?times\b)?/gi;
   const out = [];
   let m;
   while ((m = re.exec(s))) {
@@ -44,7 +44,8 @@ function numberTokens(text, withDates = false) {
     // "94-96%": the first number of a range takes the unit of the second.
     if (kind === 'plain' && /^\s?[-–]\s?\d+(\.\d+)?\s?%/.test(after)) kind = 'pct';
     // A dash directly after a digit is a range, not a minus sign.
-    const dash = m[2] && !/\d\s?$/.test(s.slice(0, m.index)) && (m[2] !== '–' || m[3]);
+    // A dash with spaces around it ("NOI - $1,170,000") separates a label from its value.
+    const dash = m[2] && !/\d\s?$/.test(s.slice(0, m.index)) && (m[2] !== '–' || m[3]) && !/^\s*[-−–]\s/.test(m[0]);
     const negative = !!(m[4] || dash || (m[1] && kind !== 'pct' && /^\s?\)/.test(after)));
     const decimals = (m[5].split('.')[1] || '').length;
     out.push({ value: (negative ? -1 : 1) * base * mult, base, kind, scaled: mult !== 1, per: (new RegExp('^\\)?\\s*(?:\\/|per\\s+(?:occupied\\s+|rental\\s+)?|an?\\s+)\\s*' + PER, 'i').exec(after) || /^\s*for each (?:of the \d+ )?(unit|apartment|home|townhome|door)/i.exec(after) || [])[1]?.toLowerCase() || null, index: start, end, step: mult / Math.pow(10, decimals), text: m[0].trim() });

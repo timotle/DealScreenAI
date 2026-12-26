@@ -1,7 +1,7 @@
 // Checks that the workflow JSON files (what gets imported into n8n) still contain the
 // exact code in n8n/code/. Fails if someone edits one without the other.
 import fs from 'fs'
-const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8')
+const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 const expected = {
   analyze: { 'Check upload': 'check.js', 'Prepare excerpts': 'prepare.js', 'Validate and build report': ['numbers.js', 'finalize.js'] },
   chat: { 'Prepare chat': 'chat-prepare.js', 'Verify answer': ['numbers.js', 'chat-finalize.js'] },

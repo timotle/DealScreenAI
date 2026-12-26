@@ -5,7 +5,7 @@ DealScreen now checks what a number means, not only that it is printed. On 18 fi
 
 The app gained an Underwriting tab, checks of the OM against itself, a page view that highlights the cited line, a sample report and CSV downloads.
 
-Nothing is live. The work is on two branches, and the running n8n workflows are unchanged. **The live backend is offline.** On December 26 the n8n address answered "No instance here", so uploads, Ask the OM and the team pipeline do not work in the live app. The trial was due to end around December 22. Codex did not take part.
+Nothing is live. The work is on two branches, and the running n8n workflows are unchanged. **The live backend is offline.** On December 26 the n8n address answered "No instance here", so uploads, Ask the OM and the team pipeline do not work in the live app. The trial was due to end around December 22. Codex worked separately on `codex/reliability`; its best fixes are now in this branch.
 
 ## Completed features
 1. **Stricter verification.** A number must have the right kind, label and period. Changes, targets, market averages and per-unit figures are rejected.
@@ -16,10 +16,18 @@ Nothing is live. The work is on two branches, and the running n8n workflows are 
 6. **Reliability.** Clear offline messages, safer browser storage, no duplicate deals on the server, and 29 of 32 known package vulnerabilities fixed.
 
 ## Claude's contributions
-All of the code, tests, test OMs and documents on the two branches. Claude's subagents wrote the unseen test sets and did the two reviews.
+The code, tests, test OMs and documents on the two branches, apart from the Codex parts listed below. Claude's subagents wrote the unseen test sets and did the two reviews.
 
 ## Codex's contributions
-None. It could not be started from this environment, and no Codex branch or note was found. HANDOFF.md lists good starting points for it.
+Codex worked in its own checkout, on the local branch `codex/reliability`, without seeing this work. Claude read that diff only after its own work was finished. These parts of Codex's work are now in `megacook/verification`, with tests:
+- In Ask the OM, a number in the question no longer counts as proof.
+- Lines cut at 500 characters are reported as shortened text.
+- Bad page data, very long text and malformed AI answers give a clear error.
+- Number fragments such as "$1,2345" are rejected, and an NOI of zero gives a cap rate and DSCR of zero.
+- A repeat save with other spacing is still the same deal.
+- The workflow files build the same way on Windows.
+
+Codex also reported trailing and forecast NOI on one line as an open top-priority problem. This branch already solved it, and it now has its own test.
 
 ## Architecture improvements
 - Number reading is shared by the report and Ask the OM (`n8n/code/numbers.js`), with one table of rules per field.
@@ -29,7 +37,9 @@ None. It could not be started from this environment, and no Codex branch or note
 - No new dependencies were added.
 
 ## Cross-agent review findings
-There was no Claude and Codex review. Separate Claude subagents confirmed 12 problems in the verification code and 14 in the app, and all 26 were fixed. The most serious app finding was that the price solver could say no price exists when one does. Details are in REVIEW.md.
+**Claude's review of Codex:** 10 findings, in REVIEW.md. The main one is that Codex's version still accepts a forecast NOI as trailing. On unseen set 3 it caught 4 of 60 wrong answers and kept 70 of 73 correct ones, against 44 and 67 for the first try of the stricter version. Codex has not reviewed Claude's work yet.
+
+**Reviews inside Claude's work:** Separate Claude subagents confirmed 12 problems in the verification code and 14 in the app, and all 26 were fixed. The most serious app finding was that the price solver could say no price exists when one does. Details are in REVIEW.md.
 
 ## Verified performance benchmarks
 First try on OMs written without access to the code:
@@ -52,7 +62,7 @@ First try on OMs written without access to the code:
 
 | Check | Before | After |
 |---|---|---|
-| n8n code tests | 8 of 8 | 38 of 38 |
+| n8n code tests | 8 of 8 | 46 of 46 |
 | Verification benchmark | None | Passes with 3 listed gaps |
 | App unit and integration tests | 42 of 42 | 60 of 60 |
 | App browser tests | 9 of 9 | 19 of 19 |
@@ -96,11 +106,11 @@ node n8n/eval/run.mjs
 1. Settle the n8n account first. The live app cannot analyze anything without it.
 2. Run 5 to 10 real OMs through the live model and record how often it is right. That number does not exist yet.
 3. Add sign-in and a database for the team pipeline.
-4. Have Codex or a person review the rules with their own OMs.
+4. Have Codex review `megacook/verification` with its own OMs. Its handoff notes say where to start.
 
 ## Resume bullet points
 Each one is backed by a result above. Say "with AI coding agents" where you describe how it was built.
 - Built DealScreen AI, a commercial real estate screening tool (React, TypeScript, n8n, OpenAI API) that turns offering memorandums into reports where every figure cites its source page.
 - Designed a rule-based verification layer that caught 76% of 180 planted errors in 18 unseen synthetic offering memorandums, up from 13%.
 - Added a browser-based underwriting model (levered IRR, DSCR, scenarios, sensitivity tables, target-price solver), checked against an independent simulation of 2,500 random deals.
-- Set up automated testing with 117 passing tests and a 22-document regression benchmark, and cut known dependency vulnerabilities from 32 to 3.
+- Set up automated testing with 125 passing tests and a 22-document regression benchmark, and cut known dependency vulnerabilities from 32 to 3.

@@ -93,9 +93,50 @@ t('chat-finalize: rounding in the answer is fine, to the precision it prints', (
   assert.equal(r.status, 'Verified')
 })
 
+const cases = Object.fromEntries(loadCases().map(c => [c.name, c]))
+// The next six come from Codex's review tests on codex/reliability.
+t('chat-finalize: a number in the question is not evidence', () => {
+  const question = 'Is NOI $2,000,000?'
+  const r = runNode('chat-finalize.js', { json: { output_text: JSON.stringify({ found: true, answer: 'NOI is $2,000,000.', citations: [{ line: noiLine.id, quote: 'NOI' }] }) } }, { nodes: { 'Prepare chat': { json: { ...prep, question } } } })[0].json
+  assert.equal(r.status, 'Partly verified'); assert.deepEqual(r.unverifiedNumbers, [2000000])
+})
+t('chat-finalize: a malformed AI answer gives an error, not a crash', () => {
+  assert.equal(fin({ found: true, answer: 'NOI', citations: 'none' }).status, 502)
+  assert.equal(fin({ found: true, answer: 'NOI', citations: [null] }).status, 'Unverified')
+})
+t('chat-prepare: only text pages of a sensible size are accepted', () => {
+  const ask = pages => runNode('chat-prepare.js', { json: { body: { question: 'NOI?', pages } } }, { staticData: {} })[0].json.status
+  assert.equal(ask([{ a: 1 }]), 400); assert.equal(ask(['word '.repeat(620000)]), 413)
+})
+t('a very long line that is cut is reported as shortened text', () => {
+  const pages = ['NOI ' + 'a'.repeat(600)]
+  assert.equal(prepare({ name: 'long', pages }).truncated, true)
+  assert.equal(runNode('chat-prepare.js', { json: { body: { question: 'What is NOI?', pages } } }, { staticData: {} })[0].json.truncated, true)
+})
+const oneLine = (text, fields) => { const c = { name: 'one', pages: ['A fictional asset created only for software testing. '.repeat(5) + '\n' + text] }; return finalize(c, prepare(c), { fields }) }
+const NOI = (value, find) => ({ id: 'noi', value, find, period: 'Trailing / historical' })
+const noiOf = r => r.coreMetrics.find(m => m.id === 'noi').raw
+t('numbers: fragments and signs', () => {
+  assert.equal(noiOf(oneLine('NOI $1,2345', [NOI(1234, 'NOI')])), null)
+  assert.equal(noiOf(oneLine('NOI $1,170,000', [NOI(-1170000, 'NOI')])), null)
+  assert.equal(noiOf(oneLine('NOI ($1.2M)', [NOI(-1200000, 'NOI')])), -1200000)
+  for (const dash of ['-', '–']) assert.equal(noiOf(oneLine(`NOI ${dash} $1,170,000`, [NOI(1170000, 'NOI')])), 1170000)
+})
+t('an NOI of zero gives a cap rate and DSCR of zero, not a missing value', () => {
+  const r = oneLine('Asking Price $18,000,000\nTrailing NOI $0\nAnnual Debt Service $780,000', [NOI(0, 'NOI'), { id: 'askingPrice', value: 18000000, find: 'Asking', period: 'Current' }, { id: 'annualDebtService', value: 780000, find: 'Annual Debt', period: 'Current' }])
+  assert.deepEqual(r.coreMetrics.filter(m => ['capRate', 'dscr'].includes(m.id)).map(m => m.raw), [0, 0])
+})
+t('NOI columns: trailing and forecast values on one line are told apart (Codex\'s open P0)', () => {
+  const c = cases['stonegate-commons'], p = prepare(c), row = p.lines.find(l => /1,170,000.*1,275,000/.test(l.text)).id
+  const answer = (id, value, period) => finalize(c, p, { fields: [{ id, value, line: row, period }] })
+  assert.equal(noiOf(answer('noi', 1275000, 'Trailing / historical')), null)
+  assert.equal(noiOf(answer('noi', 1170000, 'Trailing / historical')), 1170000)
+  assert.equal(shown(answer('projectedNoi', 1170000, 'Projected / pro forma'), 'projectedNoi'), undefined)
+  assert.equal(shown(answer('projectedNoi', 1275000, 'Projected / pro forma'), 'projectedNoi'), 1275000)
+})
+
 // ---------- Verification of the analysis ----------
 const knownGaps = JSON.parse(fs.readFileSync(new URL('../eval/known-gaps.json', import.meta.url), 'utf8'))
-const cases = Object.fromEntries(loadCases().map(c => [c.name, c]))
 const report = (name, change = a => a, prepChange = p => p) => { const c = cases[name]; return finalize(c, prepChange(prepare(c)), change(structuredClone(c.answer))) }
 t('verification benchmark: only the known gaps are left', () => {
   const { correct, attacks } = evaluate(loadCases())
@@ -215,5 +256,14 @@ t('pipeline: bad save requests take no team slot and do not crash', () => {
   assert.equal(r.deals.length, 1)
   assert.equal(send({ action: 'delete', teamCode: 'real-team', id: r.deals[0].id }).deals.length, 0)
   assert.equal(Object.keys(data.teams).length, 0)
+})
+t('pipeline: a retry with other spacing or capitals is still the same deal, and keeps its stage and notes', () => {
+  const store = {}, call = body => runNode('pipeline.js', { json: { body: { teamCode: 'retry-team', ...body } } }, { staticData: store })[0].json
+  const id = call({ action: 'save', deal: { property: { name: 'Harbor Commons' }, meta: { fileName: 'Harbor.pdf' } } }).deals[0].id
+  call({ action: 'update', id, stage: 'Diligence', note: 'Check rent roll' })
+  assert.equal(call({ action: 'save', deal: { property: { name: ' HARBOR  COMMONS ' }, meta: { fileName: 'harbor.PDF' } } }).status, 409)
+  const [d, ...others] = call({ action: 'list' }).deals
+  assert.equal(others.length, 0); assert.equal(d.stage, 'Diligence'); assert.equal(d.notes[0].text, 'Check rent roll')
+  assert.equal(call({ action: 'save', deal: { property: { name: '  ' } } }).status, 400)
 })
 console.log(`${pass} passed`)

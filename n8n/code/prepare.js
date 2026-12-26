@@ -12,10 +12,12 @@ else pageTexts = [];
 const pageCount = item.json.numpages || pageTexts.length;
 const fileName = $('Check upload').first().json.fileName;
 
+const MAX_LINE = 500;
+let clipped = false;
 const entries = [];
 pageTexts.forEach((text, i) => {
   String(text || '').split(/\r?\n/).map(l => l.replace(/\s+/g, ' ').trim()).filter(l => l.length > 1)
-    .forEach((line, index) => entries.push({ page: Array.isArray(raw) || raw.includes?.('\f') ? i + 1 : null, index, line: line.slice(0, 500) }));
+    .forEach((line, index) => { if (line.length > MAX_LINE) clipped = true; entries.push({ page: Array.isArray(raw) || raw.includes?.('\f') ? i + 1 : null, index, line: line.slice(0, MAX_LINE) }); });
 });
 if (!entries.length || entries.reduce((n, e) => n + e.line.length, 0) < 200) {
   return [{ json: { ok: false, status: 422, error: 'This PDF has no readable text. Scanned image PDFs are not supported yet; upload a searchable PDF.' } }];
@@ -71,4 +73,4 @@ const request = {
   input: [{ role: 'developer', content: instructions }, { role: 'user', content: `OM file: ${fileName}\n\n${source}` }],
   text: { format: { type: 'json_schema', name: 'om_screen', strict: true, schema } },
 };
-return [{ json: { ok: true, request, lines, pageCount, fileName, promptVersion: PROMPT_VERSION, ocrPages: item.json.ocrPages || [], truncated: selected.length < entries.length, startedAt: $('Check upload').first().json.startedAt } }];
+return [{ json: { ok: true, request, lines, pageCount, fileName, promptVersion: PROMPT_VERSION, ocrPages: item.json.ocrPages || [], truncated: clipped || selected.length < entries.length, startedAt: $('Check upload').first().json.startedAt } }];

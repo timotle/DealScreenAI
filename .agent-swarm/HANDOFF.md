@@ -2,7 +2,7 @@
 
 ## To whoever continues (Codex, Claude or a person)
 - Start from `megacook/verification` here and `megacook/app` in offering-oracle-scout. Do not push to `main` there: Lovable syncs it.
-- No message, branch or note from Codex was found in either repository. Nothing here claims otherwise.
+- Codex worked in parallel on a local branch, `codex/reliability`. Its useful parts were ported here, so merge this branch and not both: they rewrite the same files.
 - Edit `n8n/code/`, never the workflow JSON. Then run `assemble.mjs`, `assemble-extras.mjs`, `sync.mjs`, `run.mjs` and `n8n/eval/run.mjs`.
 - After a change that affects report content, rebuild the app's sample reports with `node n8n/eval/sample-reports.mjs ../offering-oracle-scout`.
 

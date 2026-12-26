@@ -23,9 +23,9 @@ switch (b.action) {
   case 'save': {
     const d = b.deal || {};
     const p = d.property || {};
-    if (!p.name) return reply(400, { ok: false, error: 'deal.property.name is required.' });
+    if (typeof p.name !== 'string' || !p.name.trim()) return reply(400, { ok: false, error: 'deal.property.name is required.' });
     // Same file and property name = same deal, whoever saves it.
-    const key = x => `${clip(x.fileName, 200)}|${clip(x.name, 120)}`.trim().toLowerCase();
+    const key = x => [clip(x.fileName, 200), clip(x.name, 120)].map(v => v.replace(/\s+/g, ' ').trim().toLowerCase()).join('|');
     const twin = deals.find(x => key({ fileName: x.fileName, name: x.property.name }) === key({ fileName: d.meta?.fileName, name: p.name }));
     if (twin) return reply(409, { ok: false, error: `${twin.property.name} is already in this pipeline (${twin.stage}).` });
     if (deals.length >= MAX_DEALS_PER_TEAM) return reply(429, { ok: false, error: 'This team pipeline is full (200 deals).' });
