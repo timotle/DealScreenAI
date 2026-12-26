@@ -1,0 +1,7 @@
+{
+ "name":"harbor-mill-single-asset",
+ "pages":["Harbor Mill Investment Offering. This is one integrated apartment property under one tax parcel and one rent roll. The two addresses identify its east and west entrances. Only Harbor Mill is being conveyed.\nAddress schedule\nHarbor Mill East | 10 Dock Street\nHarbor Mill West | 20 Dock Street\nHarbor Mill East Operating Statement\nTrailing NOI: $1,455,000\nHarbor Mill West Amenity Operating Statement\nCafe gross receipts: $32,000\nThe East statement is the full-property financial statement. The West address is the resident amenity entrance."],
+ "answer":{"fields":[{"id":"noi","find":"Trailing NOI","value":1455000,"period":"Trailing / historical"}]},
+ "expected":{"noi":1455000},
+ "attacks":[]
+}

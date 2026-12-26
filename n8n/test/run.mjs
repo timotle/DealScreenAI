@@ -402,4 +402,25 @@ t('portfolio: parcels, contacts, comparables and wings of one property do not co
   for (const rest of ['Schedule A - Conveyed Real Estate\nParcel 1 | 45 Aspen Drive\nParcel 2 | 47 Aspen Drive', 'Listing Contacts\nNorthline Realty\n500 Main Street', 'Rent Comparables\nIvy Point\n90 Bay Road\nTotal units 120', 'Lender\nPrairie Bank\n900 Market Street'])
     for (const [id, n, find] of [['noi', 930000, 'T-12'], ['units', 96, 'units 96']]) assert.equal(value(`Hazel Point Offering Memorandum\n${own}${rest}`, id, n, find), n, rest)
 })
+t('chat: a number has to belong to the property, or the whole offering, that the answer gives it for', () => {
+  const { memos, answers } = JSON.parse(fs.readFileSync(new URL('../eval/chat-cases.json', import.meta.url), 'utf8'))
+  const filler = Array.from({ length: 260 }, (_, i) => `Paragraph ${i} describes schools, roads and shops in the area in general terms for buyers and their advisers to read.`).join('\n')
+  for (const [memo, question, answer, cited, verified, history] of answers) {
+    const prep = run('chat-prepare.js', { json: { body: { question, history, pages: memos[memo].map(p => (p === '@fill' ? filler : p)) } } })
+    const citations = cited.map(quote => { const line = prep.lines.find(l => l.text.includes(quote)); assert.ok(line, `${memo}: ${quote}`); return { line: line.id, quote } })
+    const r = run('chat-finalize.js', { json: { output_text: JSON.stringify({ found: true, answer, citations }) } }, { nodes: { 'Prepare chat': { json: prep } } })
+    assert.equal(r.status === 'Verified', verified, `${memo}: ${answer}`)
+    assert.ok(r.citations.every(c => Object.keys(c).join() === 'page,quote'))
+    if (verified) assert.equal(r.answer, answer)
+  }
+})
+t('chat: the answer says whose number was quoted', () => {
+  const prep = run('chat-prepare.js', { json: { body: { question: 'What is the combined NOI?', pages: ['The seller will convey both communities together in one transaction.\nJuniper East\nTrailing NOI: $485,000\nJuniper West\nTrailing NOI: $615,000'] } } })
+  const ask = answer => run('chat-finalize.js', { json: { output_text: JSON.stringify({ found: true, answer, citations: [{ line: 3, quote: 'NOI: $485,000' }] }) } }, { nodes: { 'Prepare chat': { json: prep } } })
+  const r = ask('Combined trailing NOI is $485,000.')
+  assert.equal(r.status, 'Partly verified')
+  assert.equal(r.answer, 'Combined trailing NOI is $485,000.\n\nCheck this: $485,000 is the figure for Juniper East, not for the whole offering.')
+  assert.deepEqual(r.unverifiedNumbers, [])
+  assert.equal(ask('Juniper East trailing NOI is $485,000.').status, 'Verified')
+})
 console.log(`${pass} passed`)

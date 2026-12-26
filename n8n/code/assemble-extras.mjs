@@ -18,7 +18,7 @@ const chat = {
     { name: 'OpenAI answer', type: 'n8n-nodes-base.httpRequest', typeVersion: 4.2, position: [660, -100], onError: 'continueErrorOutput',
       parameters: { method: 'POST', url: 'https://api.openai.com/v1/responses', authentication: 'predefinedCredentialType', nodeCredentialType: 'openAiApi',
         sendBody: true, specifyBody: 'json', jsonBody: '={{ JSON.stringify($json.request) }}', options: { timeout: 120000 } } },
-    codeNode('Verify answer', code('./numbers.js') + '\n' + code('./chat-finalize.js'), [880, -120]),
+    codeNode('Verify answer', code('./numbers.js') + '\n' + code('./scope.js') + '\n' + code('./chat-finalize.js'), [880, -120]),
     codeNode('AI error', "const msg = JSON.stringify($input.first().json.error || {});\nconst status = /429|quota|rate/i.test(msg) ? 429 : 502;\nreturn [{ json: { ok: false, status, error: status === 429 ? 'The OpenAI quota or rate limit was reached. Try again later.' : 'The AI answer failed. Please try again.' } }];", [880, 60]),
     respond([1100, 0]),
   ],

@@ -27,3 +27,7 @@
 ## Several properties that the memo never announces (branch `megacook/unstated-portfolio`, on top of `megacook/portfolio-tables`)
 - Two names count as several properties when their addresses or the offering title tie them to the sale and they have figures of their own ("Several properties that the memo never announces" in `n8n/code/finalize.js`).
 - This is weaker evidence than a sentence that says so, so only figures that belong to one of those names are held back.
+
+## Whose number is it, in Ask the OM (branch `megacook/chat-scope`, on top of `megacook/unstated-portfolio`)
+- The code that reads the OM moved from `finalize.js` to `n8n/code/scope.js`, which the chat now uses too.
+- When the OM sells several properties, the chat compares whose number the answer says it is with whose number the quoted line is. A mismatch makes the answer "Partly verified" and adds one line that names the right property.

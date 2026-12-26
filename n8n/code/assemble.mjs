@@ -15,7 +15,7 @@ const nodes = [
   { name: 'OpenAI analysis', type: 'n8n-nodes-base.httpRequest', typeVersion: 4.2, position: [1540, -220], onError: 'continueErrorOutput',
     parameters: { method: 'POST', url: 'https://api.openai.com/v1/responses', authentication: 'predefinedCredentialType', nodeCredentialType: 'openAiApi',
       sendBody: true, specifyBody: 'json', jsonBody: '={{ JSON.stringify($json.request) }}', options: { timeout: 180000 } } },
-  codeNode('Validate and build report', code('./numbers.js') + '\n' + code('./finalize.js'), [1760, -240]),
+  codeNode('Validate and build report', code('./numbers.js') + '\n' + code('./scope.js') + '\n' + code('./finalize.js'), [1760, -240]),
   codeNode('PDF read error', "return [{ json: { ok: false, status: 422, error: 'This PDF could not be read. It may be encrypted, damaged or scanned.' } }];", [1100, 80]),
   codeNode('AI error', "const e = $input.first().json.error || {};\nconst msg = JSON.stringify(e);\nconst status = /429|quota|rate/i.test(msg) ? 429 : 502;\nreturn [{ json: { ok: false, status, error: status === 429 ? 'The OpenAI quota or rate limit was reached. Try again later.' : 'The AI analysis failed. Please try again.' } }];", [1760, -60]),
   { name: 'Respond', type: 'n8n-nodes-base.respondToWebhook', typeVersion: 1.1, position: [2020, 0],

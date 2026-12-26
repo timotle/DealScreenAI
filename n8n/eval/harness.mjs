@@ -6,11 +6,10 @@ import { fileURLToPath } from 'url'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 export const CODE_DIR = path.resolve(here, '../code')
-/** Source of a Code node, including the shared number helpers when that version of the code has them. */
+/** Source of a Code node, including the shared helpers when that version of the code has them. */
 export function nodeSource(file, dir = CODE_DIR) {
-  const shared = path.join(dir, 'numbers.js')
-  const needsShared = /finalize\.js$/.test(file) && fs.existsSync(shared)
-  return (needsShared ? fs.readFileSync(shared, 'utf8') + '\n' : '') + fs.readFileSync(path.join(dir, file), 'utf8')
+  const shared = /finalize\.js$/.test(file) ? ['numbers.js', 'scope.js'].map(f => path.join(dir, f)).filter(f => fs.existsSync(f)) : []
+  return shared.map(f => fs.readFileSync(f, 'utf8') + '\n').join('') + fs.readFileSync(path.join(dir, file), 'utf8')
 }
 export function runNode(file, input, { nodes = {}, staticData = {}, dir = CODE_DIR } = {}) {
   const fn = new Function('$input', '$getWorkflowStaticData', '$', `return (function(){${nodeSource(file, dir)}\n})()`)

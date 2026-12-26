@@ -76,7 +76,7 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 n8n/dealscreen-analyze.workflow.json   Main analysis workflow (no credentials inside)
 n8n/dealscreen-chat.workflow.json      Ask the OM workflow
 n8n/dealscreen-pipeline.workflow.json  Team pipeline workflow
-n8n/code/                              Source of the Code nodes; assemble.mjs and assemble-extras.mjs rebuild the workflow JSON
+n8n/code/                              Source of the Code nodes; assemble.mjs and assemble-extras.mjs rebuild the workflow JSON. numbers.js and scope.js are shared by the analysis and the chat
 n8n/eval/                              Verification benchmark: 22 fictional OMs with correct answers and wrong ones (node n8n/eval/run.mjs)
 n8n/test/run.mjs                       Offline tests for the Code nodes (node n8n/test/run.mjs)
 n8n/test/sync.mjs                      Checks the workflow JSON still matches n8n/code/ (runs in CI)
@@ -151,7 +151,7 @@ The fairest score is the first run on OMs written by someone who had not seen th
 
 Each set was then used to improve the rules, so today's score on all 22 (all 288 kept, all 222 caught) only guards against regressions. Expect a lower score on a new OM layout. Known misses go in `n8n/eval/known-gaps.json`.
 
-`n8n/eval/review-cases/` holds 99 short cases from code review, mostly offerings that sell several properties at once (`node n8n/eval/run.mjs --cases n8n/eval/review-cases`). A figure for one property is never shown as the figure for the whole deal: without a printed portfolio total, the report says "By property" and cites each one.
+`n8n/eval/review-cases/` holds 101 short cases from code review, mostly offerings that sell several properties at once (`node n8n/eval/run.mjs --cases n8n/eval/review-cases`). A figure for one property is never shown as the figure for the whole deal: without a printed portfolio total, the report says "By property" and cites each one. The chat checks the same thing: `n8n/eval/chat-cases.json` holds questions with correct and wrong scripted answers.
 
 ## Tests and CI
 

@@ -43,7 +43,10 @@ else {
   for (const { k, s } of ranked) { if (budget < 200) break; add(k); if (s > 0) { add(k - 1); add(k + 1); } }
   selectedIdx = [...keep].sort((a, b) => a - b);
 }
-const lines = selectedIdx.map((k, i) => ({ id: i + 1, page: entries[k].page, text: entries[k].line }));
+const lines = selectedIdx.map((k, i) => ({ id: i + 1, page: entries[k].page, text: entries[k].line, n: k }));
+// Whose number it is depends on headings that may not be among the selected lines.
+let room = 400000;
+const outline = entries.map((e, k) => ({ id: k, page: e.page, text: e.line, n: k })).filter(e => (room -= e.text.length) > 0 || selectedIdx.includes(e.id));
 const source = lines.map(l => `[L${l.id} p${l.page}] ${l.text}`).join('\n');
 
 const history = (Array.isArray(body.history) ? body.history : []).slice(-6)
@@ -64,10 +67,11 @@ Rules:
 1. Answer only from the OM lines. If the OM does not contain the answer, set found=false and say briefly what is missing; do not guess or use outside knowledge.
 2. Every fact or number in the answer must be supported by a citation: give the line number and a short exact quote (copied word for word) from that line.
 3. Report numbers as printed, with their signs and units. If the question needs arithmetic, cite the inputs instead of calculating.
-4. Keep the answer to 1-4 sentences. Plain text, no markdown.`;
+4. If the OM covers several properties, name the property each number is for. Never give one property's number as the number for the whole offering; if no combined number is printed, say so.
+5. Keep the answer to 1-4 sentences. Plain text, no markdown.`;
 const request = {
   model: MODEL, store: false, max_output_tokens: 1500, reasoning: { effort: 'low' },
   input: [{ role: 'developer', content: instructions }, { role: 'user', content: `OM file: ${String(body.fileName || 'om.pdf').slice(0, 200)}\n\n${source}` }, ...history, { role: 'user', content: question }],
   text: { format: { type: 'json_schema', name: 'om_answer', strict: true, schema } },
 };
-return [{ json: { ok: true, request, lines, question, startedAt: Date.now(), truncated: clipped || selectedIdx.length < entries.length } }];
+return [{ json: { ok: true, request, lines, outline, asked: [question, ...history.filter(h => h.role === 'user').map(h => h.content).reverse()], question, startedAt: Date.now(), truncated: clipped || selectedIdx.length < entries.length } }];

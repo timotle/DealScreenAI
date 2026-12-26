@@ -1,0 +1,123 @@
+{
+  "about": "[memo, question, AI answer, cited lines, should it be Verified?, earlier turns]. @fill is a page of unrelated text.",
+  "memos": {
+    "schedule": [
+      "Investment Offering: Ridgeview and Brookline. Purchase price for the offering: $28,000,000. The purchase agreement identifies the conveyed parcels in Schedule A.\nSchedule A - Conveyed Real Estate\nSite | Parcel | Street Address\nRidgeview | 014-221 | 45 Aspen Drive\nBrookline | 029-108 | 89 Maple Lane\nRidgeview Operating Statement\nTrailing NOI: $990,000\nPhysical occupancy: 93.0%\nBrookline Operating Statement\nTrailing NOI: $720,000\nPhysical occupancy: 96.0%"
+    ],
+    "portfolio": [
+      "Two Mills Portfolio Offering Memorandum. The offering comprises two properties.\nProperty | Units | T-12 NOI\nEast Mill Apartments | 70 | $800,000\nWest Mill Apartments | 85 | $950,000\nPortfolio Total | 155 | $1,750,000",
+      "East Mill Apartments\nRoof replaced in 2019 at a cost of $240,000.\nAverage in-place rent $1,310",
+      "West Mill Apartments\nAverage in-place rent $1,455",
+      "Market Overview\nMetro occupancy averages 94.1%.",
+      "Financing\nThe portfolio loan has a fixed rate of 5.85%."
+    ],
+    "single": [
+      "Hazel Point Offering Memorandum. The sponsor owns twelve communities.\nHazel Point\n88 Shore Drive\nT-12 NOI $930,000\nTotal units 96\nPhysical occupancy 95.0%",
+      "Rent Comparables\nIvy Point\n90 Bay Road\nPhysical occupancy 93.0%"
+    ],
+    "hotels": [
+      "The seller will convey both hotels together in one transaction.\nHarbor Inn\n120 keys\nT-12 NOI $2,400,000\nGoing-in cap rate 7.25%\nSummit Inn\n95 keys\nT-12 NOI $1,900,000\nGoing-in cap rate 7.80%\nCombined\nT-12 NOI $4,300,000"
+    ],
+    "long": [
+      "Offering Memorandum\nIron Gate and Stone Gate\nPurchase price $41,000,000",
+      "@fill",
+      "Iron Gate\nStatement of Operations\nUtilities and services are paid by residents.\nUtilities and services are paid by residents.\nUtilities and services are paid by residents.\nUtilities and services are paid by residents.\nUtilities and services are paid by residents.\nUtilities and services are paid by residents.\nTrailing NOI $1,310,000",
+      "@fill",
+      "Stone Gate\nStatement of Operations\nTrailing NOI $1,150,000"
+    ],
+    "north": [
+      "Cascade Portfolio Offering Memorandum. The sale covers three properties.\nCascade North\nTotal units 100\nPhysical occupancy 91.0%\nCascade South\nTotal units 120\nPhysical occupancy 95.0%\nCascade West\nTotal units 80\nPhysical occupancy 97.0%\nPortfolio Summary\nTotal units 300\nPhysical occupancy 94.2%"
+    ],
+    "mixed": [
+      "Marlow Center Offering Memorandum. The offering is one mixed-use property.\nResidential\nNOI $900,000\nRetail\nNOI $200,000\nProperty Total\nT-12 NOI $1,100,000\nBuilding A\nTotal units 40\nBuilding B\nTotal units 44"
+    ],
+    "campus": [
+      "Investment Offering. Pricing guidance of $31,000,000 for the offering.\nExhibit B - Properties Included\n1. Fernwood Apartments, 210 Oak Street\n2. Glenmoor Apartments, 77 River Road\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer.",
+      "Fernwood Apartments\nTotal units 90\nT-12 NOI $880,000",
+      "Glenmoor Apartments\nTotal units 112\nT-12 NOI $1,030,000"
+    ],
+    "juniper": [
+      "Offering Memorandum: Juniper East and Juniper West. The seller will convey both communities together in one transaction under one purchase agreement. No consolidated operating statement is supplied in this package.\nJuniper East\nTrailing NOI: $485,000\nJuniper West\nTrailing NOI: $615,000"
+    ],
+    "grid": [
+      "Delta Portfolio Offering Memorandum. The offering comprises three properties.\nProperty | Year Built | Units | Occupancy | 2024 NOI | 2025 NOI | Pro Forma NOI\nAsh | 1984 | 50 | 91.0% | $400,000 | $430,000 | $480,000\nElm | 1991 | 60 | 94.0% | $500,000 | $540,000 | $590,000\nOak | 2002 | 70 | 97.0% | $610,000 | $650,000 | $700,000\nTotal / Wtd. Avg. | | 180 | 94.3% | $1,510,000 | $1,620,000 | $1,770,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+    ],
+    "parcels": [
+      "Alder Exchange Offering Memorandum. The offering is one office property. The improvements occupy parcel 12 and the surface parking serving the office occupies adjoining parcel 13. Both parcel numbers are included in the same conveyance. All operating figures cover the subject office property with its parking.\nTrailing NOI: $940,000"
+    ]
+  },
+  "answers": [
+    ["schedule", "What is the combined trailing NOI?", "The combined trailing NOI for the offering is $990,000.", ["Ridgeview Operating", "NOI: $990"], false],
+    ["schedule", "What is Ridgeview's NOI?", "Ridgeview trailing NOI is $990,000.", ["Ridgeview Operating", "NOI: $990"], true],
+    ["schedule", "What is Ridgeview's NOI?", "The trailing NOI is $990,000.", ["NOI: $990"], true],
+    ["schedule", "What is the combined NOI?", "The trailing NOI is $990,000.", ["NOI: $990"], false],
+    ["schedule", "What is the NOI?", "Trailing NOI is $990,000.", ["NOI: $990"], false],
+    ["schedule", "What is Brookline's NOI?", "Brookline has a trailing NOI of $990,000.", ["NOI: $990"], false],
+    ["schedule", "What is the NOI?", "Ridgeview and Brookline report trailing NOI of $990,000 and $720,000, respectively.", ["NOI: $990", "NOI: $720"], true],
+    ["schedule", "What is the NOI?", "Ridgeview and Brookline report trailing NOI of $720,000 and $990,000, respectively.", ["NOI: $990", "NOI: $720"], false],
+    ["schedule", "What is the NOI?", "Ridgeview and Brookline together have trailing NOI of $990,000.", ["NOI: $990"], false],
+    ["schedule", "What is the NOI?", "Trailing NOI is $990,000 at Ridgeview and $720,000 at Brookline.", ["NOI: $990", "NOI: $720"], true],
+    ["schedule", "What is the NOI?", "Trailing NOI is $720,000 at Ridgeview and $990,000 at Brookline.", ["NOI: $990", "NOI: $720"], false],
+    ["schedule", "What is the combined NOI?", "The OM does not print a combined NOI. Ridgeview's trailing NOI is $990,000 and Brookline's is $720,000.", ["NOI: $990", "NOI: $720"], true],
+    ["schedule", "What is the combined NOI?", "No combined NOI is printed; the statements show $990,000 (Ridgeview) and $720,000 (Brookline).", ["NOI: $990", "NOI: $720"], true],
+    ["schedule", "What is the combined NOI?", "Ridgeview's $990,000 is the combined NOI for the offering.", ["NOI: $990"], false],
+    ["schedule", "Tell me about Ridgeview.", "Ridgeview, one of two properties in the offering, has trailing NOI of $990,000. Its occupancy is 93.0%.", ["NOI: $990", "occupancy: 93"], true],
+    ["schedule", "What is the price?", "The purchase price for the offering is $28,000,000.", ["Purchase price"], true],
+    ["schedule", "What is the price?", "The purchase price is $28 million.", ["Purchase price"], true],
+    ["schedule", "What is the occupancy?", "The portfolio is 96.0% occupied.", ["occupancy: 96"], false],
+    ["schedule", "What is the NOI?", "The deal generates about $0.99 million of trailing NOI.", ["NOI: $990"], false],
+    ["portfolio", "What is the total NOI?", "Portfolio trailing NOI is $1,750,000 across 155 units.", ["Portfolio Total"], true],
+    ["portfolio", "What is the NOI?", "Trailing NOI is $1,750,000.", ["Portfolio Total"], true],
+    ["portfolio", "What is the total NOI?", "Portfolio trailing NOI is $950,000.", ["West Mill Apartments | 85"], false],
+    ["portfolio", "What is East Mill's NOI?", "East Mill's trailing NOI is $1,750,000.", ["Portfolio Total"], false],
+    ["portfolio", "How many units does each property have?", "East Mill has 70 units and West Mill has 85 units, for 155 in total.", ["East Mill Apartments | 70", "West Mill Apartments | 85", "Portfolio Total"], true],
+    ["portfolio", "What does the roof cost?", "The East Mill roof was replaced in 2019 at a cost of $240,000.", ["Roof replaced"], true],
+    ["portfolio", "What is the average rent?", "Average in-place rent across the portfolio is $1,455.", ["rent $1,455"], false],
+    ["portfolio", "What is the average rent?", "Average in-place rent is $1,310 at East Mill and $1,455 at West Mill.", ["rent $1,310", "rent $1,455"], true],
+    ["portfolio", "What is the metro occupancy?", "Metro occupancy averages 94.1%.", ["Metro occupancy"], true],
+    ["portfolio", "What is the loan rate?", "The loan has a fixed rate of 5.85%.", ["portfolio loan"], true],
+    ["single", "What is the NOI?", "The trailing NOI for the offering is $930,000.", ["NOI $930"], true],
+    ["single", "What is the NOI?", "Hazel Point's total trailing NOI is $930,000 on 96 units.", ["NOI $930", "units 96"], true],
+    ["single", "How does occupancy compare?", "The property is 95.0% occupied, versus 93.0% at Ivy Point.", ["occupancy 95", "occupancy 93"], true],
+    ["hotels", "What's the NOI?", "Combined T-12 NOI is $4,300,000: $2,400,000 from Harbor Inn and $1,900,000 from Summit Inn.", ["NOI $4,300", "NOI $2,400", "NOI $1,900"], true],
+    ["hotels", "What's the NOI?", "Combined T-12 NOI is $4,300,000, made up of Harbor Inn ($2,400,000) and Summit Inn ($1,900,000).", ["NOI $4,300", "NOI $2,400", "NOI $1,900"], true],
+    ["hotels", "What's the NOI?", "Harbor Inn: $2,400,000; Summit Inn: $1,900,000; combined: $4,300,000.", ["NOI $4,300", "NOI $2,400", "NOI $1,900"], true],
+    ["hotels", "What's the cap rate?", "The offering's going-in cap rate is 7.25%.", ["cap rate 7.25"], false],
+    ["hotels", "What's the cap rate?", "The cap rates are 7.25% and 7.80% for Harbor Inn and Summit Inn.", ["cap rate 7.25", "cap rate 7.80"], true],
+    ["hotels", "What's the cap rate?", "Both hotels have a 7.25% cap rate.", ["cap rate 7.25"], false],
+    ["hotels", "And its cap rate?", "It is 7.80%.", ["cap rate 7.80"], true, [{"role": "user", "content": "What is Summit Inn's NOI?"}, {"role": "assistant", "content": "Summit Inn's NOI is $1,900,000."}]],
+    ["hotels", "And its cap rate?", "It is 7.25%.", ["cap rate 7.25"], false, [{"role": "user", "content": "What is Summit Inn's NOI?"}, {"role": "assistant", "content": "Summit Inn's NOI is $1,900,000."}]],
+    ["hotels", "How do they compare?", "Harbor has the higher NOI at $2,400,000, while Summit earns $1,900,000.", ["NOI $2,400", "NOI $1,900"], true],
+    ["hotels", "How do they compare?", "Harbor Inn earns $500,000 more than Summit Inn.", ["NOI $2,400", "NOI $1,900"], false],
+    ["long", "What is the trailing NOI of the offering?", "The offering's trailing NOI is $1,310,000.", ["NOI $1,310"], false],
+    ["long", "What is the trailing NOI for Iron Gate?", "Iron Gate's trailing NOI is $1,310,000.", ["NOI $1,310"], true],
+    ["long", "What is the trailing NOI for Iron Gate?", "Iron Gate's trailing NOI is $1,150,000.", ["NOI $1,150"], false],
+    ["long", "What is the price?", "The purchase price is $41,000,000.", ["Purchase price"], true],
+    ["north", "How many units?", "There are 300 units across the three properties.", ["units 300"], true],
+    ["north", "How many units?", "The three properties have 100, 120 and 80 units.", ["units 100", "units 120", "units 80"], true],
+    ["north", "How many units?", "There are 120 units in the portfolio.", ["units 120"], false],
+    ["north", "How many units?", "Cascade North has 100 units, Cascade South 120 and Cascade West 80, totaling 300.", ["units 100", "units 120", "units 80", "units 300"], true],
+    ["north", "What is occupancy at Cascade West?", "Cascade West is 97.0% occupied, above the portfolio's 94.2%.", ["occupancy 97", "occupancy 94"], true],
+    ["north", "What is occupancy at Cascade West?", "Cascade West is 94.2% occupied.", ["occupancy 94"], false],
+    ["north", "Which has the lowest occupancy?", "The lowest is 91.0%, at Cascade North.", ["occupancy 91"], true],
+    ["mixed", "What is NOI?", "NOI is $1,100,000, of which $200,000 is retail.", ["NOI $1,100", "NOI $200"], true],
+    ["mixed", "How many units?", "Building A has 40 units and Building B has 44 units.", ["units 40", "units 44"], true],
+    ["campus", "What is the NOI?", "Fernwood's T-12 NOI is $880,000 and Glenmoor's is $1,030,000; no combined figure is printed.", ["NOI $880", "NOI $1,030"], true],
+    ["campus", "What is the total NOI?", "Total NOI is $880,000 for the two properties.", ["NOI $880"], false],
+    ["campus", "What is the total NOI?", "Total NOI is $1,910,000.", ["NOI $880", "NOI $1,030"], false],
+    ["campus", "How many units are there?", "There are 90 units.", ["units 90"], false],
+    ["campus", "How many units are at Glenmoor?", "112 units.", ["units 112"], true],
+    ["campus", "How many units are at Glenmoor?", "90 units.", ["units 90"], false],
+    ["campus", "What is the guidance?", "Pricing guidance for the offering is $31,000,000.", ["guidance"], true],
+    ["juniper", "What is the NOI of the communities?", "Juniper West's trailing NOI is $615,000, which is higher than Juniper East's $485,000.", ["NOI: $485", "NOI: $615"], true],
+    ["juniper", "What is the NOI of the communities?", "The two communities' trailing NOI is $615,000.", ["NOI: $615"], false],
+    ["juniper", "What is the NOI of the communities?", "At Juniper East, trailing NOI is $485,000. At Juniper West, it is $615,000.", ["NOI: $485", "NOI: $615"], true],
+    ["juniper", "What is the NOI of the communities?", "At Juniper East, trailing NOI is $615,000.", ["NOI: $615"], false],
+    ["grid", "What was 2025 NOI?", "Portfolio 2025 NOI was $1,620,000, up from $1,510,000 in 2024.", ["Property |", "Total /"], true],
+    ["grid", "What was 2025 NOI?", "Oak's 2025 NOI was $650,000 and its occupancy is 97.0%.", ["Property |", "Oak |"], true],
+    ["grid", "What was 2025 NOI?", "The portfolio's 2025 NOI was $650,000.", ["Oak |"], false],
+    ["grid", "When were they built?", "Ash was built in 1984, Elm in 1991 and Oak in 2002.", ["Ash |", "Elm |", "Oak |"], true],
+    ["grid", "What is occupancy?", "Occupancy ranges from 91.0% at Ash to 97.0% at Oak and averages 94.3% for the portfolio.", ["Ash |", "Oak |", "Total /"], true],
+    ["parcels", "What is the NOI?", "The trailing NOI for the entire offering is $940,000.", ["NOI: $940"], true]
+  ]
+}

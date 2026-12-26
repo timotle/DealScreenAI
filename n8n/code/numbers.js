@@ -1,4 +1,4 @@
-// Shared number helpers. assemble.mjs puts this file in front of finalize.js and chat-finalize.js,
+// Shared number helpers. assemble.mjs puts this file in front of scope.js, finalize.js and chat-finalize.js,
 // because an n8n Code node cannot import a module.
 // A printed number is only a match when both its value and its kind (dollars, percent, multiple, count) fit.
 const PER = '(unit|townhome|apartment|home|door|key|bed|site|sf|psf|rsf|nrsf|sq\\.?\\s*ft|square foot|month|mo|year)\\b';

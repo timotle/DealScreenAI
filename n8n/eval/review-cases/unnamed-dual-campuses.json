@@ -1,0 +1,7 @@
+{
+ "name":"unnamed-dual-campuses",
+ "pages":["Northern Industrial Offering. The transaction covers the operating premises shown on the maps that follow. The attached statements were compiled from owner records. The price stated on the cover applies to the transaction.\nMap key | Facility | Address\nA | Foundry Center | 10 Forge Road\nB | Terminal Center | 55 Transit Avenue\nFoundry Center Operating Statement\nTrailing NOI: $920,000\nTerminal Center Operating Statement\nTrailing NOI: $760,000"],
+ "answer":{"fields":[]},
+ "expected":{"noi":null},
+ "attacks":[{"id":"noi","find":"Trailing NOI: $920","value":920000,"period":"Trailing / historical","kind":"Wrong property scope"},{"id":"noi","find":"Trailing NOI: $760","value":760000,"period":"Trailing / historical","kind":"Wrong property scope"}]
+}

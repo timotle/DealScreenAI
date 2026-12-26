@@ -3,8 +3,8 @@
 import fs from 'fs'
 const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 const expected = {
-  analyze: { 'Check upload': 'check.js', 'Prepare excerpts': 'prepare.js', 'Validate and build report': ['numbers.js', 'finalize.js'] },
-  chat: { 'Prepare chat': 'chat-prepare.js', 'Verify answer': ['numbers.js', 'chat-finalize.js'] },
+  analyze: { 'Check upload': 'check.js', 'Prepare excerpts': 'prepare.js', 'Validate and build report': ['numbers.js', 'scope.js', 'finalize.js'] },
+  chat: { 'Prepare chat': 'chat-prepare.js', 'Verify answer': ['numbers.js', 'scope.js', 'chat-finalize.js'] },
   pipeline: { Pipeline: 'pipeline.js' },
 }
 let failed = 0
