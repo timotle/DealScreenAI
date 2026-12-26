@@ -149,7 +149,7 @@ The fairest score is the first run on OMs written by someone who had not seen th
 | 3 (6 OMs) | Before | 67 of 73 | 5 of 60 |
 | | Stricter version, first try | 67 of 73 | 44 of 60 |
 
-Each set was then used to improve the rules, so today's score on all 22 (286 of 288 kept, 221 of 222 caught) only guards against regressions. Expect a lower score on a new OM layout. The three known misses are listed in `n8n/eval/known-gaps.json`.
+Each set was then used to improve the rules, so today's score on all 22 (all 288 kept, all 222 caught) only guards against regressions. Expect a lower score on a new OM layout. The three known misses are listed in `n8n/eval/known-gaps.json`.
 
 ## Tests and CI
 

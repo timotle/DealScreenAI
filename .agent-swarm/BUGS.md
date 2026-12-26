@@ -16,7 +16,7 @@ The 12 and 14 problems found in review are in REVIEW.md.
 
 ## Open
 - **Update, December 26, 2026, 3:15 AM PT: resolved.** The three workflows are published on `timotleuw.app.n8n.cloud`, both branches are merged, and the app is published with the new address. Three sample memorandums and one Ask the OM question passed with the real model. Before that: on December 26, 2026, all three webhooks and the n8n home page answered 404 "No instance here". The trial was due to end around December 22. Uploads, Ask the OM and the team pipeline fail in the live app. The new instance, `timotleuw.app.n8n.cloud`, is running but had no DealScreen workflows when checked. Deals saved in the old team pipeline were stored in the old instance.
-- **Three known verification gaps**, listed with reasons in `n8n/eval/known-gaps.json`.
+- **Verification gaps.** `n8n/eval/known-gaps.json` is empty since round 2. That only means the 22 saved OMs pass; new layouts will still find gaps.
 - **New layouts will still fool the checks.** On the last unseen set, 16 of 60 wrong answers passed on the first try and 6 of 73 correct ones were dropped.
 - **Deals with no property name** and the same file name count as the same deal in Compare and Team pipeline.
 - **Team pipeline has no sign-in.** Anyone with the team code can read, change and delete its deals.

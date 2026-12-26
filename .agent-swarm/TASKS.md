@@ -20,6 +20,18 @@ Owner "Claude" includes Claude's own subagents. Codex's own tasks are listed on 
 | Check the live backend | Claude | Network access | Done: it is offline |
 | Get an active n8n account | Timothy | | Done, new address |
 | Point the app branch at the new address | Claude | New account | Done |
-| Import workflows, merge, publish | Timothy | Review | Open |
 
-Branches: `megacook/verification` in DealScreenAI, `megacook/app` in offering-oracle-scout. `main` is untouched in both.
+## Round 2, December 26, 2026
+
+| Task | Owner | Depends on | Status |
+|---|---|---|---|
+| Import workflows, merge, publish | Claude, approved by Timothy | | Done |
+| Fresh cases against the verification code | Codex | | Found a wrong-column bug |
+| Actual and budget columns with pipes | Codex | | Done, ported |
+| The same bug without pipes, years on a second line, unlabelled years | Claude | Codex's patch | Done on `megacook/round-2` |
+| Close the three known gaps | Claude | | Done on `megacook/round-2` |
+| Whole-sentence quotes, risks from cross-checks | Claude | | Done on both round-2 branches |
+| zod 4 | Claude | | Done on `megacook/app-round-2` |
+| Review `megacook/round-2` with fresh cases | Codex | Handoff | Open |
+
+Round 1 branches: `megacook/verification` in DealScreenAI, `megacook/app` in offering-oracle-scout. Both are merged to `main`.

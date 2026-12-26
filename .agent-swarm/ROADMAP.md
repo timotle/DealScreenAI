@@ -14,8 +14,8 @@ Rule used to choose work: five finished improvements rather than twenty started 
 ## Next, in order
 1. Import the three workflows into n8n and run the sample OMs and a few real ones through the live model.
 2. Sign-in and a database for the team pipeline.
-3. Close the known gaps in `n8n/eval/known-gaps.json`, and add a new unseen test set whenever the rules change.
-4. Move to zod 4 (one remaining high-severity advisory) and update the lint packages (two moderate ones).
+3. Run a new unseen test set whenever the rules change. The three gaps listed in round 1 were closed in round 2.
+4. Update the lint packages (two moderate advisories). zod 4 is done on `megacook/app-round-2`.
 
 ## Considered and left out
 - A second AI call to review the first. Arithmetic and page checks are cheaper, repeatable and testable.
