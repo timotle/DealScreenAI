@@ -85,6 +85,12 @@
     "value": 5,
     "find": "Underwritten Vacancy",
     "period": "Underwriting"
+   },
+   {
+    "id": "assetType",
+    "value": "Multifamily and neighborhood retail",
+    "find": "Multifamily and",
+    "period": "Current"
    }
   ]
  },

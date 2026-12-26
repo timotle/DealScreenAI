@@ -90,6 +90,18 @@
     "value": 212500,
     "find": "Asking Price",
     "period": "Current"
+   },
+   {
+    "id": "location",
+    "value": "Tacoma, WA",
+    "find": "Tacoma, WA",
+    "period": "Current"
+   },
+   {
+    "id": "assetType",
+    "value": "Mid-rise apartments",
+    "find": "Mid-rise apartments",
+    "period": "Current"
    }
   ]
  },

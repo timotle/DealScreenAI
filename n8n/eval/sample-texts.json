@@ -1,0 +1,166 @@
+{
+ "cedar-junction": {
+  "risks": [
+   {
+    "title": "Retail rent abatement",
+    "severity": "High",
+    "explanation": "The anchor retail tenant pays no base rent for 9 months, so trailing retail income overstates near-term cash flow.",
+    "find": "The anchor retail tenant receives 9 months of base rent abatement."
+   },
+   {
+    "title": "Retail tenant concentration",
+    "severity": "High",
+    "explanation": "One restaurant tenant pays 68% of retail base rent; its guaranty and lease expiry are critical.",
+    "find": "A single restaurant tenant represents 68% of the retail base rent. Review the guaranty and lease expiry"
+   },
+   {
+    "title": "Aggressive rent growth",
+    "severity": "Medium",
+    "explanation": "The pro forma assumes 7.0% rent growth that has not been earned in trailing rent.",
+    "find": "Broker underwriting assumes rent growth of 7.0% in Year 1. The projected rent growth has not been"
+   },
+   {
+    "title": "Unquantified capital plan",
+    "severity": "Medium",
+    "explanation": "Elevator modernization is planned but the seller has not estimated the cost.",
+    "find": "The capital expenditure plan includes elevator modernization. The seller has not quantified the"
+   },
+   {
+    "title": "New competing supply",
+    "severity": "Medium",
+    "explanation": "A proposed 220-unit development nearby could pressure rents and occupancy.",
+    "find": "A nearby development with 220 new apartment units is proposed. Its timing and rents are subject to"
+   },
+   {
+    "title": "Unpriced offering",
+    "severity": "Low",
+    "explanation": "No asking price, so cap rate, price per unit and returns cannot be underwritten from the OM.",
+    "find": "Offering Price: Unpriced"
+   }
+  ],
+  "opportunities": [
+   {
+    "title": "Retail income after the concession",
+    "severity": "Medium",
+    "explanation": "Retail NOI is projected to rise from $154,000 to $284,000 once the abatement expires.",
+    "find": "Retail NOI $154,000 $284,000"
+   },
+   {
+    "title": "Spare parking capacity",
+    "severity": "Low",
+    "explanation": "72% garage utilization leaves room for additional monthly permits.",
+    "find": "Measured parking utilization leaves capacity for additional monthly permits if demand and operating"
+   }
+  ],
+  "executiveSummary": "Cedar Junction is a 164-unit, 2018 apartment community with 8,240 SF of ground-floor retail in Portland, OR. Trailing NOI is $2,500,000 with 94% residential occupancy. The broker's Year 1 pro forma lifts NOI to $3,030,000, largely from the end of a retail rent concession and 7% rent growth. The offering is unpriced and financing terms are only in the data room.",
+  "investmentThesis": "A newer, well-occupied urban asset with retail income that should rise once the anchor tenant's abatement ends. The case depends on verifying the retail leases and on how much of the pro forma rent growth is achievable.",
+  "recommendation": "Consider",
+  "recommendationRationale": "Solid trailing operations and occupancy, but no price, no financing terms and a pro forma that leans on unearned rent growth. Worth a deeper look once pricing guidance is available.",
+  "diligenceQuestions": [
+   "What pricing guidance does the broker expect, and when?",
+   "Please share the anchor tenant's lease, abatement schedule and guaranty.",
+   "When does the restaurant tenant's lease expire?",
+   "What is the estimated cost and timing of the elevator modernization?",
+   "Please provide the financing assumptions and debt service from the data room.",
+   "What evidence supports 7.0% rent growth in Year 1?"
+  ]
+ },
+ "stonegate-commons": {
+  "risks": [
+   {
+    "title": "Forecast depends on renewals",
+    "severity": "Medium",
+    "explanation": "The Year 1 forecast assumes contracted lease renewals and stable payroll costs.",
+    "find": "The forecast assumes contracted lease renewals and stable payroll costs. No commercial or retail"
+   },
+   {
+    "title": "Exit-heavy return",
+    "severity": "Medium",
+    "explanation": "Year 3 cash flow of $6,660,000 includes the exit proceeds, so the 11% IRR depends on the sale.",
+    "find": "Year 3 Cash Flow: $6,660,000"
+   },
+   {
+    "title": "Tight vacancy assumption",
+    "severity": "Low",
+    "explanation": "Underwritten vacancy of 4% leaves little cushion if occupancy dips from 97.5%.",
+    "find": "Underwritten Vacancy: 4%"
+   }
+  ],
+  "opportunities": [
+   {
+    "title": "NOI growth in Year 1",
+    "severity": "Medium",
+    "explanation": "Forecast NOI rises to $1,275,000 from $1,170,000 trailing.",
+    "find": "NOI $1,170,000 $1,275,000"
+   },
+   {
+    "title": "Strong occupancy",
+    "severity": "Low",
+    "explanation": "97.5% physical occupancy supports stable cash flow.",
+    "find": "Physical Residential Occupancy: 97.5%"
+   }
+  ],
+  "executiveSummary": "Stonegate Commons is a 96-unit garden-style community in Madison, WI, built in 2007 and offered at $18,000,000. Trailing NOI is $1,170,000 with 97.5% occupancy, a 6.5% going-in cap rate and 1.5x debt coverage. The modeled equity cash flows give an 11% IRR over three years.",
+  "investmentThesis": "A stable, nearly full suburban apartment asset with healthy debt coverage. Most of the return comes from the Year 3 exit, so the thesis depends on the exit assumptions and on renewals holding up.",
+  "recommendation": "Consider",
+  "recommendationRationale": "Verified 6.5% cap rate and 1.5x DSCR support a closer look, but the forecast relies on lease renewals and an exit-heavy return.",
+  "diligenceQuestions": [
+   "Please share the rent roll and lease expiration schedule.",
+   "Which renewals in the forecast are already signed?",
+   "What exit cap rate supports the Year 3 cash flow?",
+   "Please confirm the loan terms behind the $780,000 debt service."
+  ]
+ },
+ "harbor-point": {
+  "risks": [
+   {
+    "title": "Reported occupancy does not agree",
+    "severity": "High",
+    "explanation": "The offering page shows 95.5% occupancy, but the property details show 91.0%. The rent roll has to settle which is right.",
+    "find": "Occupancy: 91.0%"
+   },
+   {
+    "title": "Pricing relies on the pro forma",
+    "severity": "High",
+    "explanation": "The 5.60% going-in cap rate uses Year 1 pro forma NOI, not the trailing $2,125,000.",
+    "find": "Going-In Cap Rate"
+   },
+   {
+    "title": "Debt coverage relies on the pro forma",
+    "severity": "Medium",
+    "explanation": "The 1.40x DSCR is a Year 1 figure. Annual debt service is $1,700,000.",
+    "find": "Year 1 DSCR"
+   },
+   {
+    "title": "Higher exit cap rate assumed",
+    "severity": "Low",
+    "explanation": "The model exits at 6.00%, above the going-in rate, which lowers the sale price.",
+    "find": "Exit Cap Rate"
+   }
+  ],
+  "opportunities": [
+   {
+    "title": "Projected income growth",
+    "severity": "Medium",
+    "explanation": "Effective gross income is projected to rise from $3,742,500 to $4,105,000.",
+    "find": "Effective Gross Income"
+   },
+   {
+    "title": "Recent renovation",
+    "severity": "Low",
+    "explanation": "The 1998 property was renovated in 2019.",
+    "find": "Renovated 2019"
+   }
+  ],
+  "executiveSummary": "Harbor Point Residences is a 200-unit mid-rise community in Tacoma, WA, built in 1998 and renovated in 2019. It is offered at $42.5 million, or $212,500 per unit. Trailing NOI is $2,125,000, and the broker projects $2,380,000 in Year 1.",
+  "investmentThesis": "A renovated, mid-size community with projected income growth. The price only looks like a 5.60% cap rate if the Year 1 projection is met, so the case depends on proving that growth.",
+  "recommendation": "Consider",
+  "recommendationRationale": "Reasonable size and condition, but the headline cap rate and DSCR both rest on projected income, and the OM prints two different occupancy figures.",
+  "diligenceQuestions": [
+   "Which occupancy figure is current, 95.5% or 91.0%? Please share the rent roll.",
+   "What drives the increase from trailing NOI to the Year 1 projection?",
+   "What are the loan terms behind the $1,700,000 annual debt service?",
+   "What was included in the 2019 renovation, and what was not?"
+  ]
+ }
+}

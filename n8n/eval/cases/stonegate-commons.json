@@ -66,6 +66,18 @@
     "value": 4,
     "find": "Underwritten Vacancy",
     "period": "Underwriting"
+   },
+   {
+    "id": "location",
+    "value": "Madison, WI",
+    "find": "Madison, WI",
+    "period": "Current"
+   },
+   {
+    "id": "assetType",
+    "value": "Garden-style apartments",
+    "find": "Garden-style",
+    "period": "Current"
    }
   ],
   "equityCashFlows": [
