@@ -18,7 +18,8 @@ Owner "Claude" includes Claude's own subagents. Codex's own tasks are listed on 
 | Review `codex/reliability` and port its fixes | Claude | Codex's branch | Done |
 | Review `megacook/verification` | Codex | Claude's handoff | Open |
 | Check the live backend | Claude | Network access | Done: it is offline |
-| Get an active n8n account | Timothy | | Open |
+| Get an active n8n account | Timothy | | Done, new address |
+| Point the app branch at the new address | Claude | New account | Done |
 | Import workflows, merge, publish | Timothy | Review | Open |
 
 Branches: `megacook/verification` in DealScreenAI, `megacook/app` in offering-oracle-scout. `main` is untouched in both.

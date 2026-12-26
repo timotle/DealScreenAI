@@ -12,6 +12,6 @@
 3. Plan sign-in and storage for the team pipeline.
 
 ## Only the owner can do
-1. Get an active n8n account. The old address answered "No instance here" on December 26, 2026.
-2. Import the three workflow files and pick the OpenAI credential again.
+1. In the new n8n account (`timotleuw.app.n8n.cloud`), import the three workflow files, add the OpenAI credential and publish them.
+2. Test with the sample OMs.
 3. Merge both branches and publish in Lovable.

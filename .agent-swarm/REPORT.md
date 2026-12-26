@@ -5,7 +5,7 @@ DealScreen now checks what a number means, not only that it is printed. On 18 fi
 
 The app gained an Underwriting tab, checks of the OM against itself, a page view that highlights the cited line, a sample report and CSV downloads.
 
-Nothing is live. The work is on two branches, and the running n8n workflows are unchanged. **The live backend is offline.** On December 26 the n8n address answered "No instance here", so uploads, Ask the OM and the team pipeline do not work in the live app. The trial was due to end around December 22. Codex worked separately on `codex/reliability`; its best fixes are now in this branch.
+Nothing is live. The work is on two branches, and the running n8n workflows are unchanged. **The live backend is offline.** On December 26 the n8n address answered "No instance here", so uploads, Ask the OM and the team pipeline do not work in the live app. A new account is running at `timotleuw.app.n8n.cloud`, but it had no DealScreen workflows when checked. Codex worked separately on `codex/reliability`; its best fixes are now in this branch.
 
 ## Completed features
 1. **Stricter verification.** A number must have the right kind, label and period. Changes, targets, market averages and per-unit figures are rejected.
@@ -73,7 +73,7 @@ First try on OMs written without access to the code:
 One existing test was edited, because the app now also sends the list of scanned pages. The two test reports were rebuilt with the new verification code. No existing test was removed.
 
 ## Remaining bugs and technical debt
-- The live backend is offline, as described above. Whether the old workflows and saved pipeline deals can be recovered depends on n8n.
+- The live backend is offline, as described above. The new n8n account starts empty, so deals saved in the old team pipeline are not in it.
 - The new workflows have not run in n8n or with the live model.
 - Unusual layouts will still get past the checks, and some correct values will be dropped.
 - The team pipeline has no sign-in, and the webhooks are public.
@@ -96,14 +96,14 @@ node n8n/eval/run.mjs
 ```
 
 **Go live**
-1. Reactivate the n8n account or open a new one.
-2. In n8n, import the three files from `n8n/`, pick the OpenAI credential, and publish them. If the old workflows come back with the account, turn the old analysis and chat versions off first, because they use the same addresses. The team pipeline keeps its deals inside the old workflow, so paste the new Pipeline code into it instead of replacing it.
-3. If the n8n address changed, put it in `src/lib/config.ts` or `VITE_N8N_BASE_URL` in the app.
+1. In the new n8n account (`timotleuw.app.n8n.cloud`), import the three files from `n8n/`.
+2. Add an OpenAI credential, and select it in "OpenAI analysis" and "OpenAI answer".
+3. Publish all three workflows. `megacook/app` already points at the new address.
 4. Analyze the three sample OMs and compare them with the expected values.
 5. Merge `megacook/app`, then publish in Lovable.
 
 ## Recommended next steps
-1. Settle the n8n account first. The live app cannot analyze anything without it.
+1. Import the workflows into the new n8n account. The live app cannot analyze anything until then.
 2. Run 5 to 10 real OMs through the live model and record how often it is right. That number does not exist yet.
 3. Add sign-in and a database for the team pipeline.
 4. Have Codex review `megacook/verification` with its own OMs. Its handoff notes say where to start.

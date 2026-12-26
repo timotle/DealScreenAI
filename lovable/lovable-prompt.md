@@ -1,7 +1,7 @@
 Rebuild the DealScreen AI results experience around a new backend response. Keep the existing upload page look (white, navy, blue) but replace the old dashboard and the old response parsing in src/lib/deal-analysis.ts.
 
 BACKEND
-- Endpoint constant in src/lib/deal-analysis.ts: ANALYZE_URL = "https://timotle.app.n8n.cloud/webhook/dealscreen-analyze"
+- Endpoint constant in src/lib/deal-analysis.ts: ANALYZE_URL = "https://timotleuw.app.n8n.cloud/webhook/dealscreen-analyze"
 - POST multipart/form-data with the PDF in a field named exactly "data". Timeout 180 seconds (use AbortController).
 - The response is JSON. On non-200, the body is { ok: false, error: string } — show that error message in a friendly error card with a "Try another file" button. Network failure or timeout gets its own friendly message.
 - No placeholder or mock data anywhere.
