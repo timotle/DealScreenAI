@@ -24,7 +24,7 @@ const seen = new Set();
 const unique = citations.filter(c => { const k = c.page + '|' + c.quote; if (seen.has(k)) return false; seen.add(k); return true; });
 
 // Numbers must match in value and kind; rounding is allowed only to the precision the answer prints.
-const support = [...unique.map(c => c.quote), prep.question].flatMap(t => numberTokens(t));
+const support = [...unique.map(c => c.quote), prep.question].flatMap(t => [...numberTokens(t, true), ...smallCounts(t)]);
 const unverifiedNumbers = [...new Set(proseNumbers(out.answer).filter(t => !supportedBy(t, support)).map(t => t.value))];
 
 let status = 'Verified';

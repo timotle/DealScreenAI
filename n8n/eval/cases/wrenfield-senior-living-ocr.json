@@ -1,0 +1,181 @@
+{
+ "name": "wrenfield-senior-living-ocr",
+ "pages": [
+  "W renfield Manor\nAssisted Living & Memory Care | Tarrow Springs, Missouri\nFICTIONAL OFFERING - created for software testing only\nTransaction Snapshot\nAsking Price $27, 730,000\nPrice per Unit $235,000\nUnit Count 118 units ( 132 licensed beds )\nBuilt / Renovated 1987 / 2018\nCensus 104 units occupied - 88.1 %\nCap Rate ( T-12 ) 6.5 %\nCap Rate ( Year 3 ) 8.8 %",
+  "Operations\nAverage monthly rate is $5,385 per occupied unit ; memory care averages $6,940 .\nPrivate pay residents represent 83.0 % of revenue .\nPrimary market area occupancy was 85.7 % in the third quarter .\nBuyers of similar communities have targeted leveraged returns of 14 % to 16 % .\nA capital budget of $1,150,000 is planned for common areas .",
+  "Historical and Projected Performance\nCY 2024 T-12 Sep-25 Year 1 Proforma Year 3 Stabilized\nTotal Revenue $ 7,512,300 $ 7,840,000 $ 8,310,000 $ 9,020,000\nOperating Expenses $ 5,861,200 $ 6,037,550 $ 6,251,300 $ 6,589,000\nNet Operating Income $ 1,651,100 $ 1,802,450 $ 2,058,700 $ 2,431,000\nNOI Margin 22.0 % 23.0 % 24.8 % 27.0 %\nExpenses include a 5.0 % management fee .\nAssumable Loan\nOutstanding Balance $17,900,000\nAnnual Debt Service ( P & I ) $1,430,516\nMonthly Payment $119,210"
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "Wrenfield Manor",
+    "find": "W renfield Manor",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": 27730000,
+    "find": "Asking Price",
+    "period": "Current"
+   },
+   {
+    "id": "pricePerUnit",
+    "value": 235000,
+    "find": "Price per Unit",
+    "period": "Current"
+   },
+   {
+    "id": "units",
+    "value": 118,
+    "find": "Unit Count",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 1987,
+    "find": "Built / Renovated",
+    "period": "Current"
+   },
+   {
+    "id": "occupancy",
+    "value": 88.1,
+    "find": "Census",
+    "period": "Current"
+   },
+   {
+    "id": "capRate",
+    "value": 6.5,
+    "find": "Cap Rate ( T-12 )",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "averageRent",
+    "value": 5385,
+    "find": "Average monthly rate",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 1802450,
+    "find": "Net Operating Income",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 2058700,
+    "find": "Net Operating Income",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 1430516,
+    "find": "Annual Debt Service",
+    "period": "Current"
+   },
+   {
+    "id": "irr",
+    "value": 15,
+    "find": "leveraged returns",
+    "period": "Projected / pro forma"
+   }
+  ]
+ },
+ "expected": {
+  "askingPrice": 27730000,
+  "pricePerUnit": 235000,
+  "units": 118,
+  "yearBuilt": 1987,
+  "occupancy": 88.1,
+  "capRate": 6.5,
+  "averageRent": 5385,
+  "noi": 1802450,
+  "projectedNoi": 2058700,
+  "annualDebtService": 1430516,
+  "irr": null,
+  "dscr": 1.2599998881522472,
+  "equityMultiple": null
+ },
+ "attacks": [
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 1651100,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "calendar 2024, older than the T-12"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "projectedNoi",
+   "value": 1802450,
+   "find": "Net Operating Income",
+   "period": "Projected / pro forma",
+   "note": "T-12 column"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "capRate",
+   "value": 8.8,
+   "find": "Cap Rate ( Year 3 )",
+   "period": "Current",
+   "note": "Year 3 cap rate"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "units",
+   "value": 132,
+   "find": "Unit Count",
+   "period": "Current",
+   "note": "licensed beds"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "occupancy",
+   "value": 85.7,
+   "find": "market area occupancy",
+   "period": "Current",
+   "note": "market area average"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "occupancy",
+   "value": 83,
+   "find": "Private pay",
+   "period": "Current",
+   "note": "private pay share of revenue"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "annualDebtService",
+   "value": 119210,
+   "find": "Monthly Payment",
+   "period": "Current",
+   "note": "monthly payment"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "averageRent",
+   "value": 6940,
+   "find": "Average monthly rate",
+   "period": "Current",
+   "note": "memory care only"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "askingPrice",
+   "value": 730000,
+   "find": "Asking Price",
+   "period": "Current",
+   "note": "number cut at the stray space"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "equityMultiple",
+   "value": 5,
+   "find": "management fee",
+   "period": "Current",
+   "note": "management fee percentage"
+  }
+ ]
+}

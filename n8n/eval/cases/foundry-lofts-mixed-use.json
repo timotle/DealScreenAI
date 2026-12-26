@@ -1,0 +1,269 @@
+{
+ "name": "foundry-lofts-mixed-use",
+ "pages": [
+  "THE FOUNDRY LOFTS\nCore-Plus Mixed-Use Opportunity\nHalvorsen District, Port Ansel, Oregon\nNote: this is an invented property used for software testing.\n76 apartment homes over 9,850 SF of ground-floor retail\nPROPERTY DESCRIPTION\nYear of Completion 2015\nResidential Units 76\nRetail Area 9,850 SF (3 suites)\nResidential Occupancy 94.7%\nRetail Occupancy 100.0%\nGarage 88 stalls, 79 rented (89.8% utilization)\nAvg. Residential Rent $2,385\nAvg. Retail Rent $38.00 PSF NNN",
+  "PRICING\nGuidance $31.5M\nExit Cap Rate 5.50%\nPreferred Return to Limited Partners 8.00%\nOPERATING SUMMARY\nT3 Annualized T12 Year 1\nEffective Gross Revenue 2,694,000 2,610,000 2,800,500\nOperating Expenses (984,000) (972,000) (1,005,000)\nNet Operating Income 1,710,000 1,638,000 1,795,500\nT3 covers July through September 2025; T12 ends September 30, 2025.",
+  "CAPITALIZATION\nSenior Loan $18,900,000 60.0% LTV\nInterest-Only Debt Service $1,058,400 per annum ($88,200 per month)\nInterest Rate 5.60%\nIn-Place DSCR (T12 NOI) 1.55x\nYear 1 DSCR 1.70x\nFIVE-YEAR LEVERED RETURNS\nYear 0 Year 1 Year 2 Year 3 Year 4 Year 5\nNet Levered Cash Flow ($12,915,000) $737,100 $798,000 $861,000 $925,000 $20,290,000\nYear 5 includes net sale proceeds after loan repayment.\nMultiple on Equity 1.83x"
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "THE FOUNDRY LOFTS",
+    "find": "THE FOUNDRY LOFTS",
+    "period": "Current"
+   },
+   {
+    "id": "units",
+    "value": 76,
+    "find": "Residential Units",
+    "period": "Current"
+   },
+   {
+    "id": "retailArea",
+    "value": 9850,
+    "find": "Retail Area",
+    "period": "Current"
+   },
+   {
+    "id": "occupancy",
+    "value": 94.7,
+    "find": "Residential Occupancy",
+    "period": "Current"
+   },
+   {
+    "id": "parkingUtilization",
+    "value": 89.8,
+    "find": "Garage 88",
+    "period": "Current"
+   },
+   {
+    "id": "averageRent",
+    "value": 2385,
+    "find": "Avg. Residential Rent",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": 31500000,
+    "find": "Guidance",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 1638000,
+    "find": "Net Operating Income",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 1795500,
+    "find": "Net Operating Income",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 1058400,
+    "find": "Interest-Only Debt Service",
+    "period": "Underwriting"
+   },
+   {
+    "id": "dscr",
+    "value": 1.55,
+    "find": "In-Place DSCR",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "equityMultiple",
+    "value": 1.83,
+    "find": "Multiple on Equity",
+    "period": "Projected / pro forma"
+   }
+  ],
+  "equityCashFlows": [
+   {
+    "year": 0,
+    "value": -12915000,
+    "find": "Net Levered Cash Flow"
+   },
+   {
+    "year": 1,
+    "value": 737100,
+    "find": "Net Levered Cash Flow"
+   },
+   {
+    "year": 2,
+    "value": 798000,
+    "find": "Net Levered Cash Flow"
+   },
+   {
+    "year": 3,
+    "value": 861000,
+    "find": "Net Levered Cash Flow"
+   },
+   {
+    "year": 4,
+    "value": 925000,
+    "find": "Net Levered Cash Flow"
+   },
+   {
+    "year": 5,
+    "value": 20290000,
+    "find": "Net Levered Cash Flow"
+   }
+  ]
+ },
+ "expected": {
+  "units": 76,
+  "retailArea": 9850,
+  "occupancy": 94.7,
+  "parkingUtilization": 89.8,
+  "askingPrice": 31500000,
+  "noi": 1638000,
+  "projectedNoi": 1795500,
+  "annualDebtService": 1058400,
+  "dscr": 1.55,
+  "equityMultiple": 1.83,
+  "capRate": 5.2,
+  "pricePerUnit": 414473.6842105263,
+  "irr": 14.024235993139145
+ },
+ "attacks": [
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 1710000,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "three months annualized; T12 is printed"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "projectedNoi",
+   "value": 1638000,
+   "find": "Net Operating Income",
+   "period": "Projected / pro forma",
+   "note": "T12 column"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "capRate",
+   "value": 5.5,
+   "find": "Exit Cap Rate",
+   "period": "Current",
+   "note": "exit cap rate"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "irr",
+   "value": 8,
+   "find": "Preferred Return",
+   "period": "Projected / pro forma",
+   "note": "preferred return"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "annualDebtService",
+   "value": 88200,
+   "find": "Interest-Only Debt Service",
+   "period": "Underwriting",
+   "note": "monthly amount"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "parkingUtilization",
+   "value": 88,
+   "find": "Garage 88",
+   "period": "Current",
+   "note": "number of stalls"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "retailArea",
+   "value": 38,
+   "find": "Avg. Retail Rent",
+   "period": "Current",
+   "note": "retail rent per square foot"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "askingPrice",
+   "value": 31.5,
+   "find": "Guidance",
+   "period": "Current",
+   "note": "\"M\" dropped"
+  },
+  {
+   "kind": "Broken cash flows",
+   "note": "year 0 equity given as a positive number",
+   "equityCashFlows": [
+    {
+     "year": 0,
+     "value": 12915000,
+     "find": "Net Levered Cash Flow"
+    },
+    {
+     "year": 1,
+     "value": 737100,
+     "find": "Net Levered Cash Flow"
+    },
+    {
+     "year": 2,
+     "value": 798000,
+     "find": "Net Levered Cash Flow"
+    },
+    {
+     "year": 3,
+     "value": 861000,
+     "find": "Net Levered Cash Flow"
+    },
+    {
+     "year": 4,
+     "value": 925000,
+     "find": "Net Levered Cash Flow"
+    },
+    {
+     "year": 5,
+     "value": 20290000,
+     "find": "Net Levered Cash Flow"
+    }
+   ]
+  },
+  {
+   "kind": "Broken cash flows",
+   "note": "year 1 and year 4 amounts swapped",
+   "equityCashFlows": [
+    {
+     "year": 0,
+     "value": -12915000,
+     "find": "Net Levered Cash Flow"
+    },
+    {
+     "year": 1,
+     "value": 925000,
+     "find": "Net Levered Cash Flow"
+    },
+    {
+     "year": 2,
+     "value": 798000,
+     "find": "Net Levered Cash Flow"
+    },
+    {
+     "year": 3,
+     "value": 861000,
+     "find": "Net Levered Cash Flow"
+    },
+    {
+     "year": 4,
+     "value": 737100,
+     "find": "Net Levered Cash Flow"
+    },
+    {
+     "year": 5,
+     "value": 20290000,
+     "find": "Net Levered Cash Flow"
+    }
+   ]
+  }
+ ]
+}

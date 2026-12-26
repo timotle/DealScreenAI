@@ -145,4 +145,73 @@ t('an answer cut off by the token limit says so', () => {
   const r = run('finalize.js', { json: { status: 'incomplete', output: [] } }, { nodes: { 'Prepare excerpts': { json: prepare(cases['cedar-junction']) } } })
   assert.equal(r.status, 502); assert.match(r.error, /cut off/)
 })
+// ---------- Problems found in review, one line of OM text each ----------
+const filler = 'This is a well maintained garden community near the river trail, offered by a private seller to qualified investors. '.repeat(2).trim()
+const screen = (pages, fields, extra = {}) => { const c = { name: 'x', pages: [...[pages].flat(), filler] }; return finalize(c, prepare(c), { ...extra, fields: fields.map(([id, value, find]) => ({ id, value, find, period: 'Current' })) }) }
+const value = (text, id, v, find) => shown(screen(text, [[id, v, find ?? text.split('\n').pop().slice(0, 12)]]), id)
+t('period: a pro forma heading above a single column', () => {
+  const page = 'Pro Forma Operating Statement\nNet Operating Income $1,825,000'
+  assert.equal(value(page, 'noi', 1825000), undefined); assert.equal(value(page, 'projectedNoi', 1825000), 1825000)
+  const years = 'Year 1 Year 2 Year 3\nPro Forma NOI 1,000,000 1,050,000 1,100,000'
+  assert.equal(value(years, 'projectedNoi', 1100000), undefined); assert.equal(value(years, 'projectedNoi', 1000000), 1000000)
+})
+t('percentages: counts, dates and hold periods are not percentages', () => {
+  assert.equal(value('Levered IRR (10-year hold): 15.2%', 'irr', 10), undefined); assert.equal(value('Levered IRR (10-year hold): 15.2%', 'irr', 15.2), 15.2)
+  assert.equal(value('Occupied Units: 90', 'occupancy', 90), undefined)
+  assert.equal(value('Occupancy (as of 9/30/2025): 95%', 'occupancy', 9), undefined); assert.equal(value('Occupancy (as of 9/30/2025): 95%', 'occupancy', 95), 95)
+})
+t('thousands: "12,000sf" does not switch the page to thousands', () => {
+  const page = 'Retail area 12,000sf\nNOI (T-12): $800,000'
+  assert.equal(value(page, 'noi', 800000), 800000); assert.equal(value(page, 'noi', 800000000), undefined)
+})
+t('changes and targets are not the metric', () => {
+  for (const [text, id, v] of [['NOI upside of $300,000 through renovations', 'noi', 300000], ['Asking price reduced $2,000,000 from $22,000,000', 'askingPrice', 2000000], ['Occupancy has increased 4% since 2023', 'occupancy', 4], ['IRR above an 8% preferred return hurdle', 'irr', 8]]) assert.equal(value(text, id, v), undefined, text)
+  assert.equal(value('Occupancy has increased to 96% since 2023', 'occupancy', 96), 96)
+})
+t('signs must match what is printed', () => {
+  assert.equal(value('Occupancy 96%', 'occupancy', -96), undefined)
+  const flows = 'Year 0 Cash Flow $1,000,000\nYear 1 Cash Flow $80,000\nYear 2 Cash Flow $1,320,000'
+  const irr = y1 => shown(screen(flows, [], { equityCashFlows: [{ year: 0, value: -1000000, find: 'Year 0' }, { year: 1, value: y1, find: 'Year 1' }, { year: 2, value: 1320000, find: 'Year 2' }] }), 'irr')
+  assert.ok(Math.abs(irr(80000) - 18.96) < 0.01); assert.equal(irr(-80000), undefined)
+})
+t('ordinary wording is accepted', () => {
+  for (const [text, id, v] of [['Asking Price: $42.5 MM', 'askingPrice', 42500000], ['T-12 NOI: $2.1 M', 'noi', 2100000], ['A 250-unit apartment community in the Denver metro area.', 'units', 250], ['200 market-rate units', 'units', 200], ['The Marina 312 apartments', 'units', 312], ['Year Built/Renovated: 1985/2018', 'yearBuilt', 1985]]) assert.equal(value(text, id, v), v, text)
+  assert.equal(value('Year Built / Renovated 1985 / 2018', 'yearBuilt', 2018), undefined)
+})
+t('text fields: an invented ending is not accepted', () => {
+  const r = screen('The Residences at Harbor Point Landing Building', [['propertyName', 'The Residences at Harbor Point Landing Building Two, 100% Leased', 'Residences']])
+  assert.equal(r.property.name, 'x')
+})
+t('checks: comparables pages and rounding are not contradictions', () => {
+  const r = screen(['Units: 312\nOccupancy: 95.8%\nAsking Price: $42,450,000', 'Occupancy: 96%\nAsking Price: $42.5M', 'Rent Comparables\nUnits: 210\nOccupancy: 93%'], [['units', 312, 'Units: 312'], ['occupancy', 95.8, '95.8'], ['askingPrice', 42450000, '42,450']])
+  assert.deepEqual(r.checks.filter(c => c.status !== 'Pass'), [])
+})
+t('checks: total income above vacancy is not used as effective income', () => {
+  const r = screen('NOI $1.8 million\nTotal Income 3,000,000\nVacancy (150,000)\nEffective Gross Income 2,850,000\nOperating Expenses 1,000,000\nNet Operating Income 1,850,000', [['noi', 1850000, 'Net Op']])
+  assert.equal(r.checks.find(c => c.id === 'operatingStatement').status, 'Pass')
+})
+t('narrative: a wrong lease year is listed', () => {
+  const r = screen('Lease expires June 2031', [], { executiveSummary: 'The lease ends in June 2035, not 2031.' })
+  assert.deepEqual(r.validation.narrative.unsupported.map(u => u.text), ['2035'])
+})
+t('odd model answers give an error or an empty report, never a crash', () => {
+  const p = prepare(cases['cedar-junction'])
+  const go = answer => run('finalize.js', { json: { output_text: JSON.stringify(answer) } }, { nodes: { 'Prepare excerpts': { json: p } } })
+  assert.equal(go(null).status, 502); assert.equal(go({ fields: [null] }).ok, true); assert.equal(go({ fields: {} }).ok, true)
+  assert.equal(go({ fields: [{ id: 'nonsense', line: 1, value: 3 }, { id: 'noi', line: 999, value: 'abc' }] }).validation.rejectedFields, 2)
+})
+t('a hostile page cannot stall the check', () => {
+  const start = Date.now()
+  screen([...Array(1500).fill('T12'), 'NOI ' + Array(200).fill('1').join(' ')].join('\n'), [['noi', 1, 'NOI 1']])
+  assert.ok(Date.now() - start < 2000)
+})
+t('pipeline: bad save requests take no team slot and do not crash', () => {
+  const data = {}, send = body => run('pipeline.js', { json: { body } }, { staticData: data })
+  for (let i = 0; i < 120; i++) send({ action: 'save', teamCode: `attack-${i}` })
+  assert.equal(Object.keys(data.teams).length, 0)
+  const r = send({ action: 'save', teamCode: 'real-team', deal: { property: { name: 'A' }, coreMetrics: 'abc', risks: [null] } })
+  assert.equal(r.deals.length, 1)
+  assert.equal(send({ action: 'delete', teamCode: 'real-team', id: r.deals[0].id }).deals.length, 0)
+  assert.equal(Object.keys(data.teams).length, 0)
+})
 console.log(`${pass} passed`)

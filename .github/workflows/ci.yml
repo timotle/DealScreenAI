@@ -25,3 +25,6 @@ jobs:
 
       - name: Code node tests (no n8n or OpenAI calls)
         run: node n8n/test/run.mjs
+
+      - name: Verification benchmark (scripted model answers)
+        run: node n8n/eval/run.mjs

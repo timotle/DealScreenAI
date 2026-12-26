@@ -12,13 +12,10 @@ if (!/^[A-Za-z0-9_-]{6,40}$/.test(team)) return reply(400, { ok: false, error: '
 const store = $getWorkflowStaticData('global');
 store.teams = store.teams || {};
 // hasOwn, because a team code such as "constructor" would otherwise find a built-in property.
-if (!Object.prototype.hasOwnProperty.call(store.teams, team)) {
-  if (b.action === 'save' && Object.keys(store.teams).length >= MAX_TEAMS) return reply(429, { ok: false, error: 'Team limit reached.' });
-  // Looking at an unused code must not use up one of the team slots.
-  if (b.action === 'save') Object.defineProperty(store.teams, team, { value: [], writable: true, enumerable: true, configurable: true });
-}
-const deals = Object.prototype.hasOwnProperty.call(store.teams, team) ? store.teams[team] : [];
+const known = Object.prototype.hasOwnProperty.call(store.teams, team);
+const deals = known ? store.teams[team] : [];
 const clip = (s, n) => String(s == null ? '' : s).slice(0, n);
+const list = v => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : []);
 const now = new Date().toISOString();
 
 switch (b.action) {
@@ -32,14 +29,19 @@ switch (b.action) {
     const twin = deals.find(x => key({ fileName: x.fileName, name: x.property.name }) === key({ fileName: d.meta?.fileName, name: p.name }));
     if (twin) return reply(409, { ok: false, error: `${twin.property.name} is already in this pipeline (${twin.stage}).` });
     if (deals.length >= MAX_DEALS_PER_TEAM) return reply(429, { ok: false, error: 'This team pipeline is full (200 deals).' });
+    // A team exists once it has a deal, so looking at an unused code or sending a bad request takes no slot.
+    if (!known) {
+      if (Object.keys(store.teams).length >= MAX_TEAMS) return reply(429, { ok: false, error: 'Team limit reached.' });
+      Object.defineProperty(store.teams, team, { value: deals, writable: true, enumerable: true, configurable: true });
+    }
     deals.unshift({
       id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36),
       savedAt: now, updatedAt: now, savedBy: clip(b.savedBy, 60), stage: 'New', notes: [],
       fileName: clip(d.meta?.fileName, 200),
       property: { name: clip(p.name, 120), location: clip(p.location, 160), assetType: clip(p.assetType, 80), units: clip(p.units, 20), yearBuilt: clip(p.yearBuilt, 10), askingPrice: clip(p.askingPrice, 40) },
       recommendation: clip(d.recommendation, 20), recommendationRationale: clip(d.recommendationRationale, 600),
-      coreMetrics: (d.coreMetrics || []).slice(0, 6).map(m => ({ id: clip(m.id, 30), label: clip(m.label, 40), value: clip(m.value, 40), sourceType: clip(m.sourceType, 20), raw: typeof m.raw === 'number' ? m.raw : null })),
-      topRisks: (d.risks || []).slice(0, 5).map(r => ({ title: clip(r.title, 160), severity: clip(r.severity, 10) })),
+      coreMetrics: list(d.coreMetrics).slice(0, 6).map(m => ({ id: clip(m.id, 30), label: clip(m.label, 40), value: clip(m.value, 40), sourceType: clip(m.sourceType, 20), raw: typeof m.raw === 'number' ? m.raw : null })),
+      topRisks: list(d.risks).slice(0, 5).map(r => ({ title: clip(r.title, 160), severity: clip(r.severity, 10) })),
     });
     break;
   }
@@ -55,6 +57,7 @@ switch (b.action) {
     const i = deals.findIndex(x => x.id === b.id);
     if (i < 0) return reply(404, { ok: false, error: 'Deal not found.' });
     deals.splice(i, 1);
+    if (!deals.length) delete store.teams[team];
     break;
   }
   default: return reply(400, { ok: false, error: 'action must be list, save, update or delete.' });

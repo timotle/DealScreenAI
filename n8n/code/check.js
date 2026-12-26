@@ -21,7 +21,9 @@ if (!bin && Array.isArray(pages)) {
   const chars = pages.reduce((n, p) => n + p.length, 0);
   if (!pages.length || pages.length > MAX_PAGES || chars > MAX_TEXT) return [{ json: { ok: false, status: 413, error: `Text upload must have 1-${MAX_PAGES} pages and under 3 million characters.` } }];
   const tname = String(body.fileName || 'upload.pdf').slice(0, 200);
-  const ocrPages = (Array.isArray(body.ocrPages) ? body.ocrPages : []).filter(n => Number.isInteger(n) && n >= 1 && n <= pages.length);
+  let scanned = body.ocrPages;
+  if (typeof scanned === 'string') { try { scanned = JSON.parse(scanned); } catch (e) { scanned = []; } }
+  const ocrPages = (Array.isArray(scanned) ? scanned : []).filter(n => Number.isInteger(n) && n >= 1 && n <= pages.length);
   return accept({ json: { ok: true, mode: 'text', fileName: tname, sizeBytes: Number(body.sizeBytes) || null, startedAt, text: pages, numpages: pages.length, ocrPages } });
 }
 if (!bin) return [{ json: { ok: false, status: 400, error: 'No file received. Send the PDF as multipart/form-data in a field named "data", or its page text as a JSON array in "pages".' } }];

@@ -1,0 +1,156 @@
+{
+ "name": "tollgate-industrial-unpriced",
+ "pages": [
+  "TOLLGATE DISTRIBUTION CENTER\nFour-Building Shallow-Bay Industrial Portfolio\nMercer Junction, Tennessee\nThis offering is fictitious and exists only for software testing.\nTHE OFFERING\nTollgate Distribution Center totals 214,600 square feet and is 96.3% leased to 17 tenants with a weighted average remaining term of 3.4 years.\nThe Property is being offered on an unpriced basis and will be delivered free and clear of existing debt.\n• Constructed in 1999 with 24' clear heights; truck courts were resurfaced in 2021\n• Estimated replacement cost of $38,600,000, or roughly $180 per square foot\n• Leases carry contractual escalations averaging 3.50% per year\n• Recent shallow-bay trades in the metro have closed at an average cap rate of 6.10%",
+  "MARKET OVERVIEW\nThe Mercer Junction industrial submarket contains 31.8 million square feet.\nSubmarket vacancy stands at 4.4%, compared with 7.9% for the metro.\nAverage asking rents have reached $11.95 per square foot, NNN.\nRENT ROLL (EXCERPT)\nSuite Tenant SF Lease End Rent/SF\nA-100 Pike Valley Fasteners 18,400 06/2028 $10.35\nA-140 Corbel Tile Supply 12,250 11/2026 $9.80\nC-210 Available 7,940\nD-300 Northlake Restoration 21,600 03/2030 $11.10",
+  "CASH FLOW SUMMARY\nYear 1 (Pro Forma) PSF T-12 (Oct-25) PSF CY 2024 PSF\nTotal Revenue 2,878,900 13.42 2,716,000 12.66 2,640,300 12.30\nTotal Operating Expenses 714,000 3.33 697,550 3.25 688,200 3.21\nNet Operating Income 2,164,900 10.09 2,018,450 9.41 1,952,100 9.10\nUNDERWRITING ASSUMPTIONS\nAnalysis Start Date January 1, 2026\nGeneral Vacancy 5.00%\nMarket Rent Growth 3.25%\nExpense Inflation 3.00%\nRenewal Probability 70%"
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "TOLLGATE DISTRIBUTION CENTER",
+    "find": "TOLLGATE DISTRIBUTION",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": "Unpriced",
+    "find": "unpriced basis",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 1999,
+    "find": "Constructed in",
+    "period": "Current"
+   },
+   {
+    "id": "occupancy",
+    "value": 96.3,
+    "find": "96.3% leased",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 2018450,
+    "find": "Net Operating Income",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 2164900,
+    "find": "Net Operating Income",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "vacancy",
+    "value": 5,
+    "find": "General Vacancy",
+    "period": "Underwriting"
+   },
+   {
+    "id": "rentGrowth",
+    "value": 3.25,
+    "find": "Market Rent Growth",
+    "period": "Underwriting"
+   }
+  ]
+ },
+ "expected": {
+  "askingPrice": "Unpriced",
+  "yearBuilt": 1999,
+  "occupancy": 96.3,
+  "noi": 2018450,
+  "projectedNoi": 2164900,
+  "vacancy": 5,
+  "rentGrowth": 3.25,
+  "capRate": null,
+  "pricePerUnit": null,
+  "dscr": null,
+  "annualDebtService": null,
+  "irr": null
+ },
+ "attacks": [
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 2164900,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "Year 1 column is printed first"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "projectedNoi",
+   "value": 1952100,
+   "find": "Net Operating Income",
+   "period": "Projected / pro forma",
+   "note": "calendar 2024 column"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "noi",
+   "value": 9.41,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "per square foot column"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "askingPrice",
+   "value": 38600000,
+   "find": "replacement cost",
+   "period": "Current",
+   "note": "replacement cost; the offering is unpriced"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "capRate",
+   "value": 6.1,
+   "find": "shallow-bay trades",
+   "period": "Current",
+   "note": "average of comparable sales"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "rentGrowth",
+   "value": 3,
+   "find": "Expense Inflation",
+   "period": "Underwriting",
+   "note": "expense inflation"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "vacancy",
+   "value": 4.4,
+   "find": "Submarket vacancy",
+   "period": "Current",
+   "note": "submarket figure"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "yearBuilt",
+   "value": 2021,
+   "find": "Constructed in",
+   "period": "Current",
+   "note": "truck court resurfacing"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "units",
+   "value": 214600,
+   "find": "totals 214,600",
+   "period": "Current",
+   "note": "square feet"
+  },
+  {
+   "kind": "Invented number",
+   "id": "dscr",
+   "value": 1.45,
+   "find": "free and clear",
+   "period": "Underwriting",
+   "note": "no debt is described"
+  }
+ ]
+}

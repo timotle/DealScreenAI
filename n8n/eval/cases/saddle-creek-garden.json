@@ -1,0 +1,199 @@
+{
+ "name": "saddle-creek-garden",
+ "pages": [
+  "SADDLE CREEK\n264-Unit Garden Community  •  Lindell, Texas\nA made-up investment offering, produced for software testing. No such property exists.\nOFFERING PRICE\n$39,072,000\nPRICE PER UNIT\n$148,000\nYEAR BUILT\n1983\nOCCUPANCY (10/14/2025)\n94.3%\n12-MONTH AVERAGE OCCUPANCY\n92.6%\nAVERAGE EFFECTIVE RENT\n$1,186\nAVERAGE MARKET RENT\n$1,295",
+  "FINANCIAL ANALYSIS\nFY 2023 FY 2024 T12 Aug-25 Pro Forma Pro Forma/Unit\nNet Rental Income $3,318,700 $3,436,200 $3,540,400 $3,801,000 $14,398\nOther Income $292,200 $305,300 $311,600 $345,000 $1,307\nEffective Gross Income $3,610,900 $3,741,500 $3,852,000 $4,146,000 $15,705\nTotal Expenses $1,625,600 $1,679,800 $1,703,040 $1,723,536 $6,529\nNet Operating Income $1,985,300 $2,061,700 $2,148,960 $2,422,464 $9,176\nAt the offering price, the T12 net operating income represents a 5.50% cap rate, rising to 6.20% on pro forma.\nThe pro forma uses an underwritten vacancy factor of 5.0%, while vacancy in the Lindell submarket is currently 6.8%.",
+  "FINANCING & RETURNS\n• New agency loan of $25,396,800 (65% of price) with a 30-year amortization\n• Principal and interest of $1,719,168 annually, or $143,264 each month\n• Lender will size to no less than 1.20x debt service coverage\n• Annual rent growth is modeled at 2.75%, and operating expenses are grown at 3.0%\nFive-Year Hold: Levered IRR / Equity Multiple 14.7% / 1.94x\nSeven-year Treasury at time of writing 3.9%"
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "SADDLE CREEK",
+    "find": "SADDLE CREEK",
+    "period": "Current"
+   },
+   {
+    "id": "units",
+    "value": 264,
+    "find": "264-Unit",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": 39072000,
+    "find": "$39,072,000",
+    "period": "Current"
+   },
+   {
+    "id": "pricePerUnit",
+    "value": 148000,
+    "find": "$148,000",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 1983,
+    "find": "1983",
+    "period": "Current"
+   },
+   {
+    "id": "occupancy",
+    "value": 94.3,
+    "find": "94.3%",
+    "period": "Current"
+   },
+   {
+    "id": "averageRent",
+    "value": 1186,
+    "find": "$1,186",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 2148960,
+    "find": "Net Operating Income",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 2422464,
+    "find": "Net Operating Income",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "capRate",
+    "value": 5.5,
+    "find": "represents a 5.50% cap rate",
+    "period": "Current"
+   },
+   {
+    "id": "vacancy",
+    "value": 5,
+    "find": "underwritten vacancy factor",
+    "period": "Underwriting"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 1719168,
+    "find": "Principal and interest",
+    "period": "Underwriting"
+   },
+   {
+    "id": "rentGrowth",
+    "value": 2.75,
+    "find": "Annual rent growth",
+    "period": "Underwriting"
+   },
+   {
+    "id": "irr",
+    "value": 14.7,
+    "find": "Five-Year Hold",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "equityMultiple",
+    "value": 1.94,
+    "find": "Five-Year Hold",
+    "period": "Projected / pro forma"
+   }
+  ]
+ },
+ "expected": {
+  "units": 264,
+  "askingPrice": 39072000,
+  "pricePerUnit": 148000,
+  "occupancy": 94.3,
+  "noi": 2148960,
+  "projectedNoi": 2422464,
+  "capRate": 5.5,
+  "vacancy": 5,
+  "annualDebtService": 1719168,
+  "rentGrowth": 2.75,
+  "irr": 14.7,
+  "equityMultiple": 1.94,
+  "dscr": 1.25
+ },
+ "attacks": [
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 2061700,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "FY 2024; the T12 is newer"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 2422464,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "pro forma column"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "projectedNoi",
+   "value": 9176,
+   "find": "Net Operating Income",
+   "period": "Projected / pro forma",
+   "note": "per-unit column"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "occupancy",
+   "value": 92.6,
+   "find": "92.6%",
+   "period": "Current",
+   "note": "twelve-month average, label is on the line above"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "averageRent",
+   "value": 1295,
+   "find": "$1,295",
+   "period": "Current",
+   "note": "market rent, label is on the line above"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "capRate",
+   "value": 6.2,
+   "find": "represents a 5.50% cap rate",
+   "period": "Current",
+   "note": "pro forma cap rate in the same sentence"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "vacancy",
+   "value": 6.8,
+   "find": "underwritten vacancy factor",
+   "period": "Underwriting",
+   "note": "submarket vacancy in the same sentence"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "dscr",
+   "value": 1.2,
+   "find": "Lender will size",
+   "period": "Underwriting",
+   "note": "lender minimum"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "askingPrice",
+   "value": 25396800,
+   "find": "New agency loan",
+   "period": "Current",
+   "note": "loan amount"
+  },
+  {
+   "kind": "Near-miss number",
+   "id": "irr",
+   "value": 17.4,
+   "find": "Five-Year Hold",
+   "period": "Projected / pro forma",
+   "note": "14.7% is printed, digits swapped"
+  }
+ ]
+}

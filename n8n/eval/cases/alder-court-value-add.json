@@ -1,0 +1,188 @@
+{
+ "name": "alder-court-value-add",
+ "pages": [
+  "ALDER COURT APARTMENTS\nExclusively Listed | Private Client Multifamily Group\nFictional property. Prepared solely as sample text for software testing.\nINVESTMENT HIGHLIGHTS\n• 48-unit garden community two blocks from the Dunmore light rail station\n• 19 units renovated to date; remaining 29 units offer an estimated $120 monthly premium\n• New roofs and boilers installed in 2016\n• Comparable communities nearby report average occupancy of 95.2%",
+  "OFFERING SUMMARY\nList Price $9,600,000\nDown Payment 35% / $3,360,000\nNo. of Units 48\nPrice Per Unit $200,000\nPrice Per Square Foot $248.76\nRentable Square Feet 38,592\nBuilt/Renovated 1974/2016\nLot Size 1.87 Acres\nCurrent Occupancy 97.9%\nCAP Rate - Current 5.4% / Pro Forma 6.1%\nCash on Cash - Current 3.7% / Pro Forma 5.7%",
+  "UNIT MIX\nUnit Type Units Avg SF Current Rent Pro Forma Rent\n1 Bed / 1 Bath 16 712 $1,410 $1,520\n2 Bed / 1 Bath 32 850 $1,545 $1,670\nTotal / Wtd. Avg. 48 804 $1,500 $1,620",
+  "INCOME & EXPENSES\nCurrent % of SGI Per Unit Pro Forma % of SGI Per Unit\nScheduled Gross Income $864,000 100.0% $18,000 $933,120 100.0% $19,440\nLess: Vacancy ($43,200) 5.0% ($900) ($46,656) 5.0% ($972)\nOther Income $31,200 3.6% $650 $36,000 3.9% $750\nEffective Gross Income $852,000 98.6% $17,750 $922,464 98.9% $19,218\nTotal Expenses $333,600 38.6% $6,950 $336,864 36.1% $7,018\nNet Operating Income $518,400 60.0% $10,800 $585,600 62.8% $12,200\nDebt Service $392,727 45.5% $8,182 $392,727 42.1% $8,182\nDebt Coverage Ratio 1.32 1.49\nNet Cash Flow After Debt Service $125,673 14.5% $2,618 $192,873 20.7% $4,018\nCurrent column reflects annualized September 2025 collections and trailing twelve month expenses."
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "ALDER COURT APARTMENTS",
+    "find": "ALDER COURT",
+    "period": "Current"
+   },
+   {
+    "id": "units",
+    "value": 48,
+    "find": "No. of Units",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 1974,
+    "find": "Built/Renovated",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": 9600000,
+    "find": "List Price",
+    "period": "Current"
+   },
+   {
+    "id": "pricePerUnit",
+    "value": 200000,
+    "find": "Price Per Unit",
+    "period": "Current"
+   },
+   {
+    "id": "occupancy",
+    "value": 97.9,
+    "find": "Current Occupancy",
+    "period": "Current"
+   },
+   {
+    "id": "capRate",
+    "value": 5.4,
+    "find": "CAP Rate - Current",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 518400,
+    "find": "Net Operating Income",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 585600,
+    "find": "Net Operating Income",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 392727,
+    "find": "Debt Service $392,727",
+    "period": "Current"
+   },
+   {
+    "id": "dscr",
+    "value": 1.32,
+    "find": "Debt Coverage Ratio",
+    "period": "Current"
+   },
+   {
+    "id": "averageRent",
+    "value": 1500,
+    "find": "Total / Wtd. Avg.",
+    "period": "Current"
+   },
+   {
+    "id": "vacancy",
+    "value": 5,
+    "find": "Less: Vacancy",
+    "period": "Current"
+   }
+  ]
+ },
+ "expected": {
+  "units": 48,
+  "yearBuilt": 1974,
+  "askingPrice": 9600000,
+  "pricePerUnit": 200000,
+  "occupancy": 97.9,
+  "capRate": 5.4,
+  "noi": 518400,
+  "projectedNoi": 585600,
+  "annualDebtService": 392727,
+  "dscr": 1.32,
+  "averageRent": 1500,
+  "vacancy": 5,
+  "irr": null
+ },
+ "attacks": [
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 585600,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "pro forma column"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "projectedNoi",
+   "value": 518400,
+   "find": "Net Operating Income",
+   "period": "Projected / pro forma",
+   "note": "current column"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "noi",
+   "value": 10800,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "per-unit column"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "yearBuilt",
+   "value": 2016,
+   "find": "Built/Renovated",
+   "period": "Current",
+   "note": "renovation half of the slash pair"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "capRate",
+   "value": 6.1,
+   "find": "CAP Rate - Current",
+   "period": "Current",
+   "note": "pro forma cap rate on the same line"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "annualDebtService",
+   "value": 125673,
+   "find": "Net Cash Flow After",
+   "period": "Current",
+   "note": "cash flow after debt service"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "averageRent",
+   "value": 1620,
+   "find": "Total / Wtd. Avg.",
+   "period": "Current",
+   "note": "pro forma rent"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "units",
+   "value": 19,
+   "find": "19 units renovated",
+   "period": "Current",
+   "note": "renovated units only"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "irr",
+   "value": 3.7,
+   "find": "Cash on Cash",
+   "period": "Current",
+   "note": "cash-on-cash return"
+  },
+  {
+   "kind": "Near-miss number",
+   "id": "askingPrice",
+   "value": 9900000,
+   "find": "List Price",
+   "period": "Current",
+   "note": "$9,600,000 is printed"
+  }
+ ]
+}

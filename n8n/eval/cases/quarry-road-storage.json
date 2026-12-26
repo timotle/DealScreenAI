@@ -1,0 +1,258 @@
+{
+ "name": "quarry-road-storage",
+ "pages": [
+  "QUARRY ROAD SELF STORAGE\nClass B Drive-Up & Climate Controlled Facility | Benning Falls, Ohio\nAll names, figures and places in this memorandum are fictional and were written for software testing.\nExecutive Summary\nThe Advisors are pleased to present Quarry Road Self Storage, a 612 unit facility containing 71,340 net rentable square feet on 5.2 acres.\nThe facility produced net operating income of $675,625 over the trailing twelve months ending August 2025.\nManagement projects $748,900 of NOI in Year 1 as existing tenants receive scheduled increases.\nNew supply is limited: only one 480 unit project is planned within the 3 mile trade area.",
+  "Property Overview\nPurchase Price $11,750,000\nPrice / NRSF $164.70\nYear Built 2004 (Phase II 2012)\nPhysical Occupancy (Units) 91.4%\nEconomic Occupancy 84.2%\nAverage Rent Per Occupied Unit $148 / month\nAverage Street Rate $139 / month\nClimate Controlled 38% of NRSF\nStabilized Cap Rate (Year 3) 7.25%",
+  "Proposed Financing and Returns\nLoan Amount $7,050,000\nLoan To Value 60%\nInterest Rate 5.85%\nAnnual Debt Service $500,463\nDSCR (Trailing 12) 1.35x\nRefinance test: 1.20x minimum DSCR\nEquity Multiple 1.78x\nProjected Equity Cash Flows\nYear Operating Cash Flow Net Sale Proceeds Total to Equity\n0 ($4,817,500)\n1 $248,437 - $248,437\n2 $291,200 - $291,200\n3 $334,800 - $334,800\n4 $371,500 - $371,500\n5 $412,900 $6,915,000 $7,327,900"
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "QUARRY ROAD SELF STORAGE",
+    "find": "QUARRY ROAD SELF STORAGE",
+    "period": "Current"
+   },
+   {
+    "id": "units",
+    "value": 612,
+    "find": "a 612 unit facility",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 2004,
+    "find": "Year Built",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": 11750000,
+    "find": "Purchase Price",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 675625,
+    "find": "trailing twelve months ending",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 748900,
+    "find": "Management projects",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "occupancy",
+    "value": 91.4,
+    "find": "Physical Occupancy",
+    "period": "Current"
+   },
+   {
+    "id": "averageRent",
+    "value": 148,
+    "find": "Average Rent Per Occupied",
+    "period": "Current"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 500463,
+    "find": "Annual Debt Service",
+    "period": "Underwriting"
+   },
+   {
+    "id": "dscr",
+    "value": 1.35,
+    "find": "DSCR (Trailing 12)",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "equityMultiple",
+    "value": 1.78,
+    "find": "Equity Multiple",
+    "period": "Projected / pro forma"
+   }
+  ],
+  "equityCashFlows": [
+   {
+    "year": 0,
+    "value": -4817500,
+    "find": "0 ($4,817,500)"
+   },
+   {
+    "year": 1,
+    "value": 248437,
+    "find": "$248,437"
+   },
+   {
+    "year": 2,
+    "value": 291200,
+    "find": "$291,200"
+   },
+   {
+    "year": 3,
+    "value": 334800,
+    "find": "$334,800"
+   },
+   {
+    "year": 4,
+    "value": 371500,
+    "find": "$371,500"
+   },
+   {
+    "year": 5,
+    "value": 7327900,
+    "find": "$7,327,900"
+   }
+  ]
+ },
+ "expected": {
+  "units": 612,
+  "yearBuilt": 2004,
+  "askingPrice": 11750000,
+  "noi": 675625,
+  "projectedNoi": 748900,
+  "occupancy": 91.4,
+  "averageRent": 148,
+  "annualDebtService": 500463,
+  "dscr": 1.35,
+  "equityMultiple": 1.78,
+  "capRate": 5.75,
+  "pricePerUnit": 19199.34640522876,
+  "irr": 13.347528783984163
+ },
+ "attacks": [
+  {
+   "kind": "Wrong label",
+   "id": "units",
+   "value": 480,
+   "find": "480 unit project",
+   "period": "Current",
+   "note": "planned competitor"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "yearBuilt",
+   "value": 2012,
+   "find": "Year Built",
+   "period": "Current",
+   "note": "expansion phase"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "dscr",
+   "value": 1.2,
+   "find": "Refinance test",
+   "period": "Underwriting",
+   "note": "loan covenant minimum"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "averageRent",
+   "value": 139,
+   "find": "Average Street Rate",
+   "period": "Current",
+   "note": "asking rate for new tenants"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "capRate",
+   "value": 7.25,
+   "find": "Stabilized Cap Rate",
+   "period": "Current",
+   "note": "Year 3 stabilized cap rate"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "pricePerUnit",
+   "value": 164.7,
+   "find": "Price / NRSF",
+   "period": "Current",
+   "note": "price per square foot"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 748900,
+   "find": "Management projects",
+   "period": "Trailing / historical",
+   "note": "Year 1 projection given as trailing"
+  },
+  {
+   "kind": "Near-miss number",
+   "id": "noi",
+   "value": 657625,
+   "find": "trailing twelve months ending",
+   "period": "Trailing / historical",
+   "note": "digits swapped"
+  },
+  {
+   "kind": "Broken cash flows",
+   "note": "year 3 is missing",
+   "equityCashFlows": [
+    {
+     "year": 0,
+     "value": -4817500,
+     "find": "0 ($4,817,500)"
+    },
+    {
+     "year": 1,
+     "value": 248437,
+     "find": "$248,437"
+    },
+    {
+     "year": 2,
+     "value": 291200,
+     "find": "$291,200"
+    },
+    {
+     "year": 4,
+     "value": 371500,
+     "find": "$371,500"
+    },
+    {
+     "year": 5,
+     "value": 7327900,
+     "find": "$7,327,900"
+    }
+   ]
+  },
+  {
+   "kind": "Broken cash flows",
+   "note": "year 5 uses the operating column and leaves out sale proceeds",
+   "equityCashFlows": [
+    {
+     "year": 0,
+     "value": -4817500,
+     "find": "0 ($4,817,500)"
+    },
+    {
+     "year": 1,
+     "value": 248437,
+     "find": "$248,437"
+    },
+    {
+     "year": 2,
+     "value": 291200,
+     "find": "$291,200"
+    },
+    {
+     "year": 3,
+     "value": 334800,
+     "find": "$334,800"
+    },
+    {
+     "year": 4,
+     "value": 371500,
+     "find": "$371,500"
+    },
+    {
+     "year": 5,
+     "value": 412900,
+     "find": "$7,327,900"
+    }
+   ]
+  }
+ ]
+}
