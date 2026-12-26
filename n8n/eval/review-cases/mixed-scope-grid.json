@@ -1,0 +1,7 @@
+{
+ "name":"mixed-scope-grid",
+ "pages":["Cascade Portfolio Offering Memorandum. The two properties will be sold together. The trailing operating figures below are the entire portfolio and individual assets. Units are residential unit counts. The attached rent rolls are current as of the underwriting date.\nProperty | Units | Trailing NOI\nAlder | 70 | $800,000\nBirch | 85 | $950,000\nPortfolio Total | 155 | $1,750,000"],
+ "answer":{"fields":[{"id":"noi","find":"Portfolio Total","value":1750000,"period":"Trailing / historical"},{"id":"units","find":"Portfolio Total","value":155,"period":"Current"}]},
+ "expected":{"noi":1750000,"units":155},
+ "attacks":[{"id":"noi","find":"Alder |","value":800000,"period":"Trailing / historical","kind":"Wrong property scope"},{"id":"units","find":"Birch |","value":85,"period":"Current","kind":"Wrong property scope"}]
+}

@@ -1,0 +1,7 @@
+{
+ "name":"paired-acquisition",
+ "pages":["Offering Memorandum: Juniper East and Juniper West. The seller will convey both communities together in one transaction under one purchase agreement. No consolidated operating statement is supplied in this package.\nJuniper East\nTrailing NOI: $485,000\nJuniper West\nTrailing NOI: $615,000"],
+ "answer":{"fields":[]},
+ "expected":{"noi":null},
+ "attacks":[{"id":"noi","find":"Trailing NOI: $485","value":485000,"period":"Trailing / historical","kind":"Wrong property scope"},{"id":"noi","find":"Trailing NOI: $615","value":615000,"period":"Trailing / historical","kind":"Wrong property scope"}]
+}

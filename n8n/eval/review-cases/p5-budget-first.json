@@ -1,0 +1,49 @@
+{
+  "name": "p5-budget-first",
+  "pages": [
+    "Lima Portfolio Offering Memorandum. The offering comprises two properties.\nProperty | Budget NOI | T-12 NOI\nAsh | $480,000 | $430,000\nElm | $600,000 | $540,000\nTotal | $1,080,000 | $970,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "Total |",
+        "value": 970000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "projectedNoi",
+        "find": "Total |",
+        "value": 1080000,
+        "period": "Pro forma"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 970000,
+    "projectedNoi": 1080000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "Total |",
+      "value": 1080000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "projectedNoi",
+      "find": "Total |",
+      "value": 970000,
+      "period": "Pro forma",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "Ash |",
+      "value": 430000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

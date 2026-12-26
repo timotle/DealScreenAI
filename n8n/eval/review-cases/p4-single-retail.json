@@ -1,0 +1,20 @@
+{
+  "name": "p4-single-retail",
+  "pages": [
+    "Knox Row Offering Memorandum. The Retail and Residential components are offered together.\nT-12 NOI $1,360,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,360",
+        "value": 1360000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1360000
+  },
+  "attacks": []
+}

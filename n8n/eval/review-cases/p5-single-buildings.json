@@ -1,0 +1,20 @@
+{
+  "name": "p5-single-buildings",
+  "pages": [
+    "Onyx Flats Offering Memorandum. Building A and Building B are offered together as a single offering.\nBuilding A\nTotal units 40\nProperty Summary\nT-12 NOI $1,110,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,110",
+        "value": 1110000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1110000
+  },
+  "attacks": []
+}

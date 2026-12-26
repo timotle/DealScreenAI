@@ -1,0 +1,7 @@
+{
+ "name":"single-subject",
+ "pages":["Oak House Offering Memorandum. Oak House is the sole property offered for sale. The closest comparable properties are Oak Annex and Oak Square. The seller also owns Beacon Place and is retaining it. Figures in the operating statement are exclusively for Oak House.\nTrailing NOI: $840,000"],
+ "answer":{"fields":[{"id":"noi","find":"Trailing NOI","value":840000,"period":"Trailing / historical"}]},
+ "expected":{"noi":840000},
+ "attacks":[]
+}

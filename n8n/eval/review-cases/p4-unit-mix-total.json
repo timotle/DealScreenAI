@@ -1,0 +1,26 @@
+{
+  "name": "p4-unit-mix-total",
+  "pages": [
+    "Delta Portfolio Offering Memorandum. The offering comprises two properties.\nAsh Court\nUnit Type | Units | Avg Rent\n1 Bed | 20 | $1,100\n2 Bed | 30 | $1,400\nTotal | 50 | $1,280\nElm Court\nUnit Type | Units | Avg Rent\n1 Bed | 60 | $1,150\nTotal | 60 | $1,150\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": []
+  },
+  "expected": {},
+  "attacks": [
+    {
+      "id": "units",
+      "find": "Total | 50",
+      "value": 50,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "units",
+      "find": "Total | 60",
+      "value": 60,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

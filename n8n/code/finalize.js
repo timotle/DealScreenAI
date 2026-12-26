@@ -175,7 +175,7 @@ function twoLineHeader(i) {
 }
 /** Which column a number in a table row belongs to, or null when the layout does not say. */
 function columnOf(src, tokens, k) {
-  if (tokens.length > 30) return null;
+  if (src.inTable || tokens.length > 30) return null; // checkInTable already knows the column
   const at = indexOf.get(src.id);
   const fit = cells => {
     if (!cells.some(c => ['hist', 'proj', 'later'].includes(c.cls))) return null;
@@ -233,10 +233,26 @@ const DEAL = /\b(offering|offered|transaction|sale|portfolio|package|acquisition
 // "The sponsor manages twelve communities" and "three comparable properties sold" are about someone else's properties.
 const OTHERS = /\b(sponsor|seller|owner|manager|management|buyer|tenant|lender|broker|developer|landlord)('s)?\b|\b(owns?|owned|operates?|manages?|managed|sold(?! together| as)|traded|comparables?|comps|competing|competitive|nearby|near|among|amongst|surrounded|adjacent|miles?|minutes?|surveyed|neighboring)\b/i;
 const TITLE = /\bportfolio\b(?=\s*$|\s*[|–—-]|\s+(offering|investment|sale|memorandum)\b)/i;
+// "The seller will convey both communities together in one transaction": a joint sale that never says "portfolio".
+const TOGETHER = /\b(together|jointly|as (a|one) (single )?(package|portfolio|unit)|(in|as|through) (one|a single) (transaction|sale|closing|offering)|under (one|a single) (purchase )?(and sale )?(agreement|contract))\b|\bnot (be )?(sold|offered|available|conveyed|sell|offer) (separately|individually)\b/i;
+const SELLING = /\b(will|shall|must|may|can|to|be|being|are|is)\s+(only |also |both |all )?(be )?(being )?(convey(ed|ing)?|sell(ing)?|sold|offer(ed|ing)?|transfer(red|ring)?|purchased?|acquired?|market(ed|ing)?|available)\b|\boffer(s|ed|ing)\b|\bfor sale\b/i;
+// "The seller acquired both properties together in 2019" and "the comparables sold together" are not this sale.
+const NOT_THIS_SALE = /\b(was|were|been|had|seller|sponsor|owner)\s+(\w+ly\s+)?(sold|acquired|purchased|bought|conveyed|transferred)\b|\b(comparables?|comps|competing|competitive|nearby|adjacent|neighboring|traded|not included|excluded)\b|\bnot (be )?(sold|offered|conveyed) (together|jointly)\b/i;
+const SEVERAL = /\b(properties|assets|communities|facilities|hotels|complexes|(shopping )?centers)\b/i;
+// "Juniper East and Juniper West", but not "Building A and Building B" or "the Land and Improvements".
+const TWO_NAMES = /\b([A-Z][\w'’.-]*(?: [A-Z][\w'’.-]*)*),? (?:and|&) ([A-Z][\w'’.-]*(?: [A-Z][\w'’.-]*)*)/;
+const PART = /\b(buildings?|phases?|parcels?|lots?|towers?|land|improvements|furniture|fixtures|equipment|seller|buyer|purchaser|broker|retail|residential|office|commercial|parking)\b/i;
+const jointSale = x => {
+  if (!TOGETHER.test(x) || !SELLING.test(x) || NOT_THIS_SALE.test(x)) return false;
+  const names = TWO_NAMES.exec(x);
+  return SEVERAL.test(x) || (!!names && !PART.test(names[0]));
+};
 const portfolioLine = prep.lines.find((l, i) => {
-  const next = prep.lines[i + 1], text = next && wraps(l.text, next.text) ? `${l.text} ${next.text}` : l.text;
+  const next = prep.lines[i + 1], third = prep.lines[i + 2];
+  let text = l.text;
+  if (next && wraps(l.text, next.text)) { text += ' ' + next.text; if (third && wraps(next.text, third.text)) text += ' ' + third.text; }
   if (l.page <= 2 && !isProse(l.text) && TITLE.test(l.text) && !OTHERS.test(l.text) && !/\bbuildings?\b/i.test(l.text)) return true;
-  return text.split(/[.!?]\s/).some(x => MANY.test(x) && DEAL.test(x) && !OTHERS.test(x));
+  return text.split(/[.!?]\s/).some(x => (MANY.test(x) && DEAL.test(x) && !OTHERS.test(x)) || jointSale(x));
 });
 const WHOLE = new RegExp(`\\b(portfolio|combined|consolidated|aggregate|(?:both|all|${COUNT}) (?:[a-z-]+ ){0,2}?(?:${PLACES}))\\b`, 'i');
 const NOT_WHOLE = /\b(each|every|per property|by property|one of|no|not|without)\b/i;
@@ -424,6 +440,65 @@ function checkNumber(id, value, src) {
   return best ? { ok: true, ...best, value: Math.abs(best.value) * (value < 0 ? -1 : 1) } : { ok: false, reason };
 }
 
+// ---------- Tables with one row per property ----------
+// "Property | Units | Trailing NOI" above "Portfolio Total | 155 | $1,750,000": the label is only in the header.
+const PROPERTY_COLUMN = /^\W*(property|properties|assets?|community|communities|facility|hotel|site|location|address)( name)?\b/i;
+const COLUMN = /\s*((?:(?:t-?\s?12|ttm|trailing(?: (?:12|twelve)(?: months?)?)?|current|in-?place|pro[- ]?forma|year \d+|(?:fy ?)?20\d\d|actual|budget|projected|stabilized|annual|total|avg\.?|average|physical|economic|no\. of|number of|# of|asking|purchase|going-?in)\s+)*(?:net operating income|noi|units?|occupancy|occ\.?|(?:price|noi|rent) ?(?:per|\/) ?(?:unit|sf)|price|cap rate|year built|rent|square feet|r?sf|revenue|egi|expenses|debt service|dscr|irr|value|acres|beds|keys)(?:\s*\([^)]*\))?)(?=\s|$)/iy;
+const columnsIn = memo(text => {
+  const first = PROPERTY_COLUMN.exec(text);
+  if (!first) return null;
+  const columns = []; COLUMN.lastIndex = first[0].length;
+  for (let m, end = COLUMN.lastIndex; ; end = COLUMN.lastIndex) {
+    if (!text.slice(end).trim()) return columns.length ? columns : null;
+    if (!(m = COLUMN.exec(text))) return null;
+    columns.push(m[1]);
+  }
+});
+const pipes = text => { const c = text.split('|').map(x => x.trim()); while (c.length && !c[c.length - 1]) c.pop(); return c; };
+/** { label, first, columns, cells } for a row whose columns line up with a header above it, or null. */
+function tableRow(src) {
+  const at = indexOf.get(src.id), piped = src.text.includes('|'), cells = pipes(src.text), tokens = numberTokens(src.text);
+  if (!tokens.length) return null;
+  for (let i = at - 1; i >= Math.max(0, at - 60); i--) {
+    const l = prep.lines[i];
+    if (l.page !== src.page || isProse(l.text) || l.text.includes('|') !== piped) return null;
+    if (numberTokens(l.text).some(t => t.kind !== 'plain' || t.scaled || /,/.test(t.text)) || (!isLabelled(l.text) && numberTokens(l.text).length)) continue;
+    // Comparables and rent surveys look the same, but list other people's properties.
+    if (prep.lines.slice(Math.max(0, i - 4), i + 1).some(x => x.page === src.page && !isProse(x.text) && /\b(comparables?|comps|survey|compet\w+|market)\b/i.test(x.text))) return null;
+    if (piped) { const h = pipes(l.text); return h.length === cells.length && h.length > 1 ? { label: cells.find(Boolean), first: h[0], columns: h.slice(1), cells: cells.slice(1) } : null; }
+    const columns = columnsIn(l.text);
+    return columns && columns.length === tokens.length ? { label: src.text.slice(0, tokens[0].index), first: l.text, columns, cells: tokens.map((t, k) => src.text.slice(t.index, tokens[k + 1]?.index)) } : null;
+  }
+  return null;
+}
+/** Is this row the whole portfolio? A plain "Total" also ends a unit mix, so its table has to list properties. */
+function rowScope({ label, first }) {
+  const s = label.replace(/[\s|:$(]+$/, '').trim();
+  if (/\b(exclud\w*|excl|less|without|only|average)\b/i.test(s.replace(/\/.*$/, ''))) return {};
+  if (/^((grand|combined|overall) )?totals?(\s*[/(&].*)?$/i.test(s)) return PROPERTY_COLUMN.test(first) ? { whole: true } : {};
+  if (/^((entire|combined|consolidated|total|overall) )?(portfolio|combined|consolidated)( totals?)?(\s*[/(&].*)?$/i.test(s)) return { whole: true };
+  return letters(s) >= 3 ? { name: s } : {};
+}
+/** checkNumber, and for a portfolio also the label in the table header. */
+function checkInTable(id, value, src) {
+  const r = checkNumber(id, value, src);
+  if (r.ok || !portfolioLine) return r;
+  const row = tableRow(src), rule = RULES[id];
+  if (!row) return r;
+  const mine = row.columns.map((c, k) => ({ c, k, cell: cellsOf(c).cells[0] })).filter(x => rule.own.test(x.c) && !(rule.not && rule.not.test(x.c)));
+  let reason = r.reason;
+  for (const { c, k, cell } of mine) {
+    const one = checkNumber(id, value, { ...src, inTable: true, text: `${c}: ${row.cells[k]}` });
+    if (!one.ok) { if (one.reason !== NOT_PRINTED) reason = one.reason; continue; }
+    // "2024 NOI | 2025 NOI", or two columns that only a second header row tells apart.
+    const rank = x => (x?.cls === 'hist' ? x.rank : x ? -1 : 0);
+    if (rule.period !== 'proj' && cell && cell.cls !== 'hist') { reason = 'This column is a projection'; continue; }
+    if (mine.some(x => x.k !== k && (rule.period === 'proj' ? x.cell?.cls === 'proj' : rank(x.cell) >= rank(cell)))) { reason = 'Another column has the same label or a more recent period'; continue; }
+    return { ...one, level: one.level === 'High' ? 'Medium' : one.level, scope: rowScope(row) };
+  }
+  return { ok: false, reason };
+}
+
 /** The whole text must be printed on the line, and very short text must be a word of its own. */
 const printsText = (line, value) => {
   const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -433,8 +508,8 @@ const printsText = (line, value) => {
 /** Every printed figure of this kind that passes the checks, with the property it belongs to. */
 const figuresOf = id => prep.lines.flatMap(l => numberTokens(l.text).flatMap((t, k, all) => {
   if (RULES[id].money && notAmount(t)) return [];
-  const v = RULES[id].money ? moneyValue(t, l) : t.value, c = checkNumber(id, v, l);
-  return c.ok ? [{ ...scopeOf(l, all, k), value: c.value, page: l.page, quote: l.text }] : [];
+  const v = RULES[id].money ? moneyValue(t, l) : t.value, c = checkInTable(id, v, l);
+  return c.ok ? [{ ...(c.scope || scopeOf(l, all, k)), value: c.value, page: l.page, quote: l.text }] : [];
 }));
 const TEXT_FIELDS = ['propertyName', 'location', 'assetType'];
 const ocr = new Set(prep.ocrPages || []);
@@ -451,13 +526,13 @@ for (const f of out.fields || []) {
     } else {
       const n = toNum(value);
       if (n !== null && RULES[f.id]) {
-        let r = checkNumber(f.id, n, src);
+        let r = checkInTable(f.id, n, src);
         // The sentence goes on, and the number is on its next line. That line has to pass every check itself.
         const next = r.reason === NOT_PRINTED ? prep.lines[indexOf.get(src.id) + 1] : null;
         if (next && wraps(src.text, neighbour(src, 1))) { const r2 = checkNumber(f.id, n, next); if (r2.ok) { r = r2; src = next; } }
         ok = r.ok; if (ok) { value = r.value; level = r.level; scaledFromThousands = r.scaledFromThousands; step = r.step || 0; per = r.per; } else reason = r.reason;
         if (ok && portfolioLine) {
-          const tokens = numberTokens(src.text), scope = scopeOf(src, tokens, tokens.findIndex(t => sameNumber(Math.abs(RULES[f.id].money ? moneyValue(t, src) : t.value), Math.abs(value))));
+          const tokens = numberTokens(src.text), scope = r.scope || scopeOf(src, tokens, tokens.findIndex(t => sameNumber(Math.abs(RULES[f.id].money ? moneyValue(t, src) : t.value), Math.abs(value))));
           // A deal has one asking price, so a price that is printed only once is the deal's price.
           const onlyPrice = f.id === 'askingPrice' && !scope.name && figuresOf('askingPrice').length === 1;
           if (!scope.whole && !onlyPrice) { ok = false; reason = ONE_PROPERTY; } else if (level === 'High') level = 'Medium';
@@ -570,9 +645,14 @@ else metrics.push(blocked('pricePerUnit', 'Price per unit', unpriced ? 'The offe
 // A portfolio without a combined figure: show what is printed for each property, and no headline number.
 const byProperty = [];
 if (portfolioLine) for (const m of metrics) {
-  const parts = m.status === 'Not Found' ? figuresOf(m.id).filter(x => !x.whole).slice(0, 8) : [];
-  if (!parts.length) continue;
+  const printed = m.status === 'Not Found' && RULES[m.id] ? figuresOf(m.id) : [], total = printed.find(x => x.whole), parts = printed.filter(x => !x.whole).slice(0, 8);
+  if (!printed.length) continue;
   const show = { noi: fmtUSD, pricePerUnit: fmtUSD, dscr: n => (Math.round(n * 100) / 100) + 'x' }[m.id] || fmtPct;
+  if (total) {
+    // The AI cited one property although the total is there. Point to the total, but don't verify what the AI did not extract.
+    Object.assign(m, { evidence: [{ page: total.page, quote: total.quote }], byProperty: true, note: `Not verified, because the AI did not return the portfolio figure. The OM prints ${show(total.value)} for the whole portfolio (page ${total.page}).` });
+    continue;
+  }
   byProperty.push({ label: m.label, parts });
   Object.assign(m, { value: 'By property', evidence: parts.map(x => ({ page: x.page, quote: x.quote })), byProperty: true, note: `The OM covers several properties and prints no figure for the whole portfolio. By property: ${parts.map(x => `${x.name || 'property not named'} ${show(x.value)} (page ${x.page})`).join('; ')}.` });
 }

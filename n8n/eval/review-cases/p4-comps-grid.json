@@ -1,0 +1,29 @@
+{
+  "name": "p4-comps-grid",
+  "pages": [
+    "Delta Portfolio Offering Memorandum. The offering comprises two properties.\nAsh Court T-12 NOI $430,000\nElm Court T-12 NOI $540,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer.",
+    "Sale Comparables\nProperty | Units | NOI\nFir Point | 90 | $800,000\nTotal | 90 | $800,000"
+  ],
+  "answer": {
+    "fields": []
+  },
+  "expected": {},
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "Total |",
+      "value": 800000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope",
+      "page": 2
+    },
+    {
+      "id": "units",
+      "find": "Total |",
+      "value": 90,
+      "period": "Current",
+      "kind": "Wrong property scope",
+      "page": 2
+    }
+  ]
+}

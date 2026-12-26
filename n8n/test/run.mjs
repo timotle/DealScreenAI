@@ -356,4 +356,31 @@ t('portfolio: other people\'s properties do not make a single-property memo a po
   for (const line of ['The sponsor owns twelve communities.', 'Three comparable properties sold in 2025.', 'The property comprises four buildings.', 'The offering has two community pools.', 'Demand covers three hotels within one mile.'])
     assert.equal(value(`Willow Bend Offering Memorandum. ${line}\nOperating Statement\nT-12 NOI $930,000`, 'noi', 930000, 'T-12'), 930000, line)
 })
+t('portfolio: a joint sale counts even when the memo never says "portfolio"', () => {
+  const page = line => `Offering Memorandum. ${line}\nJuniper East\nTrailing NOI: $485,000\nJuniper West\nTrailing NOI: $615,000`
+  for (const line of ['The seller will convey both communities together in one transaction.', 'Juniper East and Juniper West are offered as a package.', 'The assets will not be sold separately.']) {
+    const noi = screen(page(line), [['noi', 485000, 'NOI: $485']]).coreMetrics.find(m => m.id === 'noi')
+    assert.deepEqual([noi.status, noi.value, noi.evidence.length], ['Not Found', 'By property', 2], line)
+  }
+  for (const line of ['The seller acquired both properties together in 2016.', 'Two nearby communities were sold together in 2025.', 'Building A and Building B are offered together.', 'The two properties will not be sold together.'])
+    assert.equal(value(`Willow Bend Offering Memorandum. ${line}\nOperating Statement\nT-12 NOI $930,000`, 'noi', 930000, 'T-12'), 930000, line)
+})
+t('portfolio: totals labelled only in the table header, by column and by period', () => {
+  const intro = 'Delta Portfolio Offering Memorandum. The offering comprises two properties.\n'
+  for (const sep of [' | ', ' ']) {
+    const page = intro + [['Property', 'Units', 'T-12 NOI', 'Budget NOI'], ['Ash Court', '50', '$430,000', '$480,000'], ['Portfolio Total', '110', '$970,000', '$1,080,000']].map(r => r.join(sep)).join('\n')
+    assert.equal(value(page, 'noi', 970000, 'Portfolio Total'), 970000)
+    assert.equal(value(page, 'units', 110, 'Portfolio Total'), 110)
+    assert.equal(value(page, 'noi', 1080000, 'Portfolio Total'), undefined)
+    assert.equal(value(page, 'noi', 430000, 'Ash Court'), undefined)
+    assert.equal(value(page, 'units', 50, 'Ash Court'), undefined)
+    // The AI cites one property although the total is printed: say so, instead of "no figure for the whole portfolio".
+    const r = screen(page, [['noi', 430000, 'Ash Court']]), noi = r.coreMetrics.find(m => m.id === 'noi')
+    assert.deepEqual([noi.status, noi.value, noi.raw], ['Not Found', 'Not Found', null])
+    assert.match(noi.note, /prints \$970,000 for the whole portfolio \(page 1\)/)
+    assert.ok(!r.checks.some(c => c.id === 'portfolio'))
+  }
+  assert.equal(value(`${intro}Ash Court\nUnit Type | Units\n1 Bed | 50\nTotal | 50`, 'units', 50, 'Total'), undefined, 'the total of one property\'s unit mix')
+  assert.equal(value(`${intro}Sale Comparables\nProperty | Units\nFir | 90\nTotal | 90`, 'units', 90, 'Total'), undefined, 'a comparables table')
+})
 console.log(`${pass} passed`)

@@ -1,0 +1,27 @@
+{
+  "name": "p4-single-land",
+  "pages": [
+    "Knox Tower Offering Memorandum. The Land and Improvements will be sold together in one transaction.\nT-12 NOI $1,440,000\nPhysical occupancy 92.0%\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,440",
+        "value": 1440000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "occupancy",
+        "find": "occupancy 92",
+        "value": 92,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1440000,
+    "occupancy": 92
+  },
+  "attacks": []
+}

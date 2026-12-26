@@ -1,0 +1,35 @@
+{
+  "name": "p4-single-contract",
+  "pages": [
+    "Offering Memorandum. Buyers must purchase both hotels under a single purchase and sale agreement.\nHarbor Inn\nT-12 NOI $2,400,000\nSummit Inn\nT-12 NOI $1,900,000\nCombined\nT-12 NOI $4,300,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $4,300",
+        "value": 4300000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 4300000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $2,400",
+      "value": 2400000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $1,900",
+      "value": 1900000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "name": "p4-thousands-na",
+  "pages": [
+    "Delta Portfolio Offering Memorandum. The offering comprises two properties.\n($ in thousands)\nProperty | Units | T-12 NOI | Budget NOI\nAsh | 50 | 430 | N/A\nElm | 60 | 540 | 600\nPortfolio Total | 110 | 970 | N/A\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "Portfolio Total",
+        "value": 970000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 970000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "Elm |",
+      "value": 540000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "projectedNoi",
+      "find": "Elm |",
+      "value": 600000,
+      "period": "Pro forma",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

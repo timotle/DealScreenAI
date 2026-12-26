@@ -1,0 +1,42 @@
+{
+  "name": "p5-plain-periods",
+  "pages": [
+    "Lima Portfolio Offering Memorandum. The offering comprises two properties.\nProperty Units T-12 NOI Budget NOI\nAsh Court 50 $430,000 $480,000\nElm Court 60 $540,000 $600,000\nTotal 110 $970,000 $1,080,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "Total 110",
+        "value": 970000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "units",
+        "find": "Total 110",
+        "value": 110,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 970000,
+    "units": 110
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "Total 110",
+      "value": 1080000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "Elm Court",
+      "value": 540000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

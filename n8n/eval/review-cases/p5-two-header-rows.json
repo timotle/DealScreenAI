@@ -1,0 +1,26 @@
+{
+  "name": "p5-two-header-rows",
+  "pages": [
+    "Lima Portfolio Offering Memorandum. The offering comprises two properties.\n | | Actual | Budget\nProperty | Units | NOI | NOI\nAsh | 50 | $430,000 | $480,000\nPortfolio Total | 110 | $970,000 | $1,080,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": []
+  },
+  "expected": {},
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "Portfolio Total",
+      "value": 1080000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "units",
+      "find": "Ash |",
+      "value": 50,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

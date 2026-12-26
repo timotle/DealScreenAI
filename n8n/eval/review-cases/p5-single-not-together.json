@@ -1,0 +1,27 @@
+{
+  "name": "p5-single-not-together",
+  "pages": [
+    "Ember Flats Offering Memorandum. The seller owns two properties on the block, which will not be sold together. Only Ember Flats is offered for sale.\nT-12 NOI $570,000\nTotal units 48\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $570",
+        "value": 570000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "units",
+        "find": "units 48",
+        "value": 48,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 570000,
+    "units": 48
+  },
+  "attacks": []
+}

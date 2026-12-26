@@ -1,0 +1,49 @@
+{
+  "name": "p4-grid-plain",
+  "pages": [
+    "Delta Portfolio Offering Memorandum. The offering comprises two properties.\nProperty Units Occupancy In-Place NOI\nAsh Court 50 91.0% $430,000\nElm Court 60 94.0% $540,000\nPortfolio Total 110 92.6% $970,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "Portfolio Total",
+        "value": 970000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "units",
+        "find": "Portfolio Total",
+        "value": 110,
+        "period": "Current"
+      },
+      {
+        "id": "occupancy",
+        "find": "Portfolio Total",
+        "value": 92.6,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 970000,
+    "units": 110,
+    "occupancy": 92.6
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "Elm Court",
+      "value": 540000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "units",
+      "find": "Ash Court",
+      "value": 50,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

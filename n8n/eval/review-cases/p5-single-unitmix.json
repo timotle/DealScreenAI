@@ -1,0 +1,20 @@
+{
+  "name": "p5-single-unitmix",
+  "pages": [
+    "Slate Flats Offering Memorandum. A garden apartment property for sale.\nUnit Type | Units | Avg Rent\n1 Bed | 20 | $1,100\n2 Bed | 30 | $1,400\nTotal | 50 | $1,280\nT-12 NOI $505,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $505",
+        "value": 505000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 505000
+  },
+  "attacks": []
+}

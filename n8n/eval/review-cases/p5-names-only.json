@@ -1,0 +1,35 @@
+{
+  "name": "p5-names-only",
+  "pages": [
+    "Offering Memorandum. Iron Gate and Stone Gate will be sold together in a single transaction.\nIron Gate\nTrailing NOI $710,000\nStone Gate\nTrailing NOI $660,000\nPortfolio trailing NOI $1,370,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "Portfolio trailing",
+        "value": 1370000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1370000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $710",
+      "value": 710000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $660",
+      "value": 660000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

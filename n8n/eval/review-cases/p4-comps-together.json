@@ -1,0 +1,20 @@
+{
+  "name": "p4-comps-together",
+  "pages": [
+    "Reed House Offering Memorandum. Reed House is available for sale. Two nearby communities were sold together as a package in 2025.\nT-12 NOI $1,015,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,015",
+        "value": 1015000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1015000
+  },
+  "attacks": []
+}

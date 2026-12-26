@@ -19,3 +19,7 @@
 ## Portfolio scope (branch `megacook/portfolio-scope`, on top of `megacook/round-2`)
 - Fixes Codex's Two Courts case. When the OM sells several properties, a figure is verified only if the layout says it is for the whole portfolio. Otherwise the metric reads "By property", stays "Not Found" with no raw value, and cites each property's figure.
 - Code: "Portfolios: whose number is it?" in `n8n/code/finalize.js`. Cases: `n8n/eval/review-cases/`.
+
+## Joint sales and header-labelled totals (branch `megacook/portfolio-tables`, on top of `megacook/portfolio-scope`)
+- "The seller will convey both communities together" now counts as a portfolio without the word (`jointSale`).
+- In a table with one row per property, the total row takes its label and period from the header (`checkInTable`). Totals of a unit mix or a comparables table are not used.

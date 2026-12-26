@@ -1,0 +1,26 @@
+{
+  "name": "p4-not-separately",
+  "pages": [
+    "Offering Memorandum. The assets will not be sold separately.\nHudson Mill\nIn-place NOI $1,220,000\nMercer Mill\nIn-place NOI $980,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": []
+  },
+  "expected": {},
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $1,220",
+      "value": 1220000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $980",
+      "value": 980000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "name": "p4-grid-wide",
+  "pages": [
+    "Delta Portfolio Offering Memorandum. The offering comprises three properties.\nProperty | Year Built | Units | Occupancy | 2024 NOI | 2025 NOI | Pro Forma NOI\nAsh | 1984 | 50 | 91.0% | $400,000 | $430,000 | $480,000\nElm | 1991 | 60 | 94.0% | $500,000 | $540,000 | $590,000\nOak | 2002 | 70 | 97.0% | $610,000 | $650,000 | $700,000\nTotal / Wtd. Avg. | | 180 | 94.3% | $1,510,000 | $1,620,000 | $1,770,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "Total /",
+        "value": 1620000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "units",
+        "find": "Total /",
+        "value": 180,
+        "period": "Current"
+      },
+      {
+        "id": "occupancy",
+        "find": "Total /",
+        "value": 94.3,
+        "period": "Current"
+      },
+      {
+        "id": "projectedNoi",
+        "find": "Total /",
+        "value": 1770000,
+        "period": "Pro forma"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1620000,
+    "units": 180,
+    "occupancy": 94.3,
+    "projectedNoi": 1770000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "Total /",
+      "value": 1510000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "Total /",
+      "value": 1770000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "Oak |",
+      "value": 650000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "units",
+      "find": "Elm |",
+      "value": 60,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "occupancy",
+      "find": "Oak |",
+      "value": 97,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    }
+  ]
+}
