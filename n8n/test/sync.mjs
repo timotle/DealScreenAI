@@ -3,17 +3,17 @@
 import fs from 'fs'
 const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8')
 const expected = {
-  analyze: { 'Check upload': 'check.js', 'Prepare excerpts': 'prepare.js', 'Validate and build report': 'finalize.js' },
-  chat: { 'Prepare chat': 'chat-prepare.js', 'Verify answer': 'chat-finalize.js' },
+  analyze: { 'Check upload': 'check.js', 'Prepare excerpts': 'prepare.js', 'Validate and build report': ['numbers.js', 'finalize.js'] },
+  chat: { 'Prepare chat': 'chat-prepare.js', 'Verify answer': ['numbers.js', 'chat-finalize.js'] },
   pipeline: { Pipeline: 'pipeline.js' },
 }
 let failed = 0
 for (const [wf, nodes] of Object.entries(expected)) {
   const json = JSON.parse(read(`../dealscreen-${wf}.workflow.json`))
-  for (const [name, file] of Object.entries(nodes)) {
+  for (const [name, files] of Object.entries(nodes)) {
     const node = json.nodes.find(n => n.name === name)
-    const ok = node && node.parameters.jsCode.trim() === read(`../code/${file}`).trim()
-    console.log(`${ok ? 'ok' : 'not ok'} - ${wf}: "${name}" matches n8n/code/${file}`)
+    const ok = node && node.parameters.jsCode.trim() === [files].flat().map(f => read(`../code/${f}`)).join('\n').trim()
+    console.log(`${ok ? 'ok' : 'not ok'} - ${wf}: "${name}" matches n8n/code/${[files].flat().join(' + ')}`)
     if (!ok) failed++
   }
 }

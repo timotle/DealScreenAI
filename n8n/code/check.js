@@ -8,7 +8,8 @@ const store = $getWorkflowStaticData('global');
 const today = new Date().toISOString().slice(0, 10);
 if (store.day !== today) { store.day = today; store.runs = 0; }
 if (store.runs >= DAILY_LIMIT) return [{ json: { ok: false, status: 429, error: `Daily analysis limit (${DAILY_LIMIT}) reached. Try again tomorrow.` } }];
-store.runs += 1;
+// Only uploads that pass the checks below count towards the limit.
+const accept = r => { store.runs += 1; return [r]; };
 // Text mode: the browser extracted the PDF text itself and sends { fileName, pages: [page1Text, page2Text, ...] }
 // (JSON body or multipart field "pages" holding a JSON array). This avoids the upload size limit for image-heavy OMs.
 const body = item.json.body || {};
@@ -20,11 +21,12 @@ if (!bin && Array.isArray(pages)) {
   const chars = pages.reduce((n, p) => n + p.length, 0);
   if (!pages.length || pages.length > MAX_PAGES || chars > MAX_TEXT) return [{ json: { ok: false, status: 413, error: `Text upload must have 1-${MAX_PAGES} pages and under 3 million characters.` } }];
   const tname = String(body.fileName || 'upload.pdf').slice(0, 200);
-  return [{ json: { ok: true, mode: 'text', fileName: tname, sizeBytes: Number(body.sizeBytes) || null, startedAt, text: pages, numpages: pages.length } }];
+  const ocrPages = (Array.isArray(body.ocrPages) ? body.ocrPages : []).filter(n => Number.isInteger(n) && n >= 1 && n <= pages.length);
+  return accept({ json: { ok: true, mode: 'text', fileName: tname, sizeBytes: Number(body.sizeBytes) || null, startedAt, text: pages, numpages: pages.length, ocrPages } });
 }
 if (!bin) return [{ json: { ok: false, status: 400, error: 'No file received. Send the PDF as multipart/form-data in a field named "data", or its page text as a JSON array in "pages".' } }];
 const name = bin.fileName || 'upload.pdf';
 const isPdf = (bin.mimeType || '').includes('pdf') || /\.pdf$/i.test(name);
 const size = Number(bin.fileSize ? String(bin.fileSize).replace(/[^\d.]/g, '') : 0) * (/mb/i.test(String(bin.fileSize)) ? 1e6 : /kb/i.test(String(bin.fileSize)) ? 1e3 : 1);
 if (!isPdf) return [{ json: { ok: false, status: 415, error: 'Only PDF files are supported.' } }];
-return [{ json: { ok: true, mode: 'pdf', fileName: name, sizeBytes: size || null, startedAt }, binary: { data: bin } }];
+return accept({ json: { ok: true, mode: 'pdf', fileName: name, sizeBytes: size || null, startedAt }, binary: { data: bin } });

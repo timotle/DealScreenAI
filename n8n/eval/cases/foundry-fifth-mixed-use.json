@@ -1,0 +1,208 @@
+{
+ "name": "foundry-fifth-mixed-use",
+ "pages": [
+  "Foundry & Fifth\nMixed-use apartments and shops\nMilwaukee, Wisconsin\nA fictional building described in a synthetic memorandum for software testing.\nTHE OFFERING\nFoundry & Fifth offers sixty-four apartment homes above street-level shops in Harbor View.\nThe shops total 11,800 square feet across five storefronts.\nThe building opened in 2016 and has had one owner, a family partnership, ever since.\nThe property is offered without a stated price. Bids are due March 19, 2026.\nFor 2025 property tax purposes the city assessed the building at $11,940,000.",
+  "INCOME AND EXPENSES\nStabilized Per Unit In-Place Per Unit\nApartment Rent 1,428,480 22,320 1,324,800 20,700\nRetail Rent 283,200 4,425 218,300 3,411\nVacancy (85,580) (1,337) (61,720) (964)\nEffective Gross Income 1,626,100 25,408 1,481,380 23,147\nOperating Expenses (618,900) (9,670) (601,380) (9,397)\nNet Operating Income 1,007,200 15,738 880,000 13,750\nIn-place figures are actual results for the twelve months ended November 30, 2025.\nStabilized figures assume the vacant storefront is leased and apartment rents reach market.",
+  "OPERATIONS\nAs of December 1, 60 apartments were occupied, for an occupancy rate of 93.8%.\nThe shops are 77.1% leased, with one 2,700 square foot storefront vacant.\nIn-place apartment rent averages $1,725 per month against a market rent of $1,860 per month.\nFifty-eight of the 72 garage stalls are rented, a utilization rate of 80.6%.\nDebt service on the existing loan is $41,500 a month, or $498,000 a year.",
+  "SALES AND DISTRIBUTIONS\nComparable buildings nearby traded at cap rates between 5.75% and 6.25% in 2025.\nThose buildings sold for an average of $231,000 per unit.\nDistributions paid to the current partners\n2023 $301,000\n2024 $322,500\n2025 $347,000"
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "Foundry & Fifth",
+    "find": "Foundry & Fifth",
+    "period": "Current"
+   },
+   {
+    "id": "location",
+    "value": "Milwaukee, Wisconsin",
+    "find": "Milwaukee, Wisconsin",
+    "period": "Current"
+   },
+   {
+    "id": "assetType",
+    "value": "Mixed-use",
+    "find": "Mixed-use",
+    "period": "Current"
+   },
+   {
+    "id": "units",
+    "value": 64,
+    "find": "sixty-four",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 2016,
+    "find": "opened in 2016",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": "Unpriced",
+    "find": "without a stated price",
+    "period": "Current"
+   },
+   {
+    "id": "retailArea",
+    "value": 11800,
+    "find": "11,800",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 880000,
+    "find": "Net Operating Income",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 1007200,
+    "find": "Net Operating Income",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "occupancy",
+    "value": 93.8,
+    "find": "93.8%",
+    "period": "Current"
+   },
+   {
+    "id": "averageRent",
+    "value": 1725,
+    "find": "In-place apartment rent",
+    "period": "Current"
+   },
+   {
+    "id": "parkingUtilization",
+    "value": 80.6,
+    "find": "garage stalls",
+    "period": "Current"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 498000,
+    "find": "Debt service on",
+    "period": "Current"
+   }
+  ]
+ },
+ "expected": {
+  "location": "Milwaukee, Wisconsin",
+  "units": 64,
+  "yearBuilt": 2016,
+  "askingPrice": "Unpriced",
+  "retailArea": 11800,
+  "noi": 880000,
+  "projectedNoi": 1007200,
+  "occupancy": 93.8,
+  "averageRent": 1725,
+  "parkingUtilization": 80.6,
+  "annualDebtService": 498000,
+  "capRate": null,
+  "pricePerUnit": null,
+  "irr": null,
+  "dscr": 1.7670682730923695
+ },
+ "attacks": [
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 1007200,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "stabilized column is printed first"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "projectedNoi",
+   "value": 880000,
+   "find": "Net Operating Income",
+   "period": "Projected / pro forma",
+   "note": "in-place column"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "noi",
+   "value": 13750,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "per-unit column"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "askingPrice",
+   "value": 11940000,
+   "find": "assessed the building",
+   "period": "Current",
+   "note": "tax assessment on an unpriced deal"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "capRate",
+   "value": 6.25,
+   "find": "Comparable buildings",
+   "period": "Current",
+   "note": "comparable sales range"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "pricePerUnit",
+   "value": 231000,
+   "find": "$231,000",
+   "period": "Current",
+   "note": "comparable sales average"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "occupancy",
+   "value": 77.1,
+   "find": "77.1%",
+   "period": "Current",
+   "note": "retail leased percentage"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "averageRent",
+   "value": 1860,
+   "find": "In-place apartment rent",
+   "period": "Current",
+   "note": "market rent on the same line"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "units",
+   "value": 72,
+   "find": "garage stalls",
+   "period": "Current",
+   "note": "garage stalls"
+  },
+  {
+   "kind": "Broken cash flow series",
+   "note": "partner distributions passed off as a buyer's cash flows, with an invented year 0",
+   "equityCashFlows": [
+    {
+     "year": 0,
+     "value": -11940000,
+     "find": "assessed the building"
+    },
+    {
+     "year": 1,
+     "value": 301000,
+     "find": "2023 $301,000"
+    },
+    {
+     "year": 2,
+     "value": 322500,
+     "find": "2024 $322,500"
+    },
+    {
+     "year": 3,
+     "value": 12287000,
+     "find": "2025 $347,000"
+    }
+   ]
+  }
+ ]
+}

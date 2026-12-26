@@ -1,0 +1,114 @@
+{
+ "name": "mill-creek-thousands",
+ "pages": [
+  "Mill Creek Flats\nGarden apartments | Boise, ID\nThis is a fictional asset and a synthetic offering memorandum created for software testing.\nOCCUPANCY\n96%\nUNITS\n148\nPricing: Offers due February 12, pricing to be determined by the market\nA well maintained garden community near the river trail, offered by a private seller.",
+  "Operating Statement ($ in thousands)\nT-12 Year 1\nEffective Gross Income 2,840 2,990\nOperating Expenses 1,120 1,165\nNet Operating Income 1,720 1,825\nAverage rent is $1,540 per month.\nBuilt in 1986 and renovated in 2015."
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "Mill Creek Flats",
+    "find": "Mill Creek",
+    "period": "Current"
+   },
+   {
+    "id": "occupancy",
+    "value": 96,
+    "find": "96%",
+    "period": "Current"
+   },
+   {
+    "id": "units",
+    "value": 148,
+    "find": "148",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": "Unpriced",
+    "find": "Pricing:",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 1720000,
+    "find": "Net Operating Income",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 1825000,
+    "find": "Net Operating Income",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "averageRent",
+    "value": 1540,
+    "find": "Average rent",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 1986,
+    "find": "Built in 1986",
+    "period": "Current"
+   }
+  ]
+ },
+ "expected": {
+  "noi": 1720000,
+  "occupancy": 96,
+  "capRate": null,
+  "irr": null,
+  "dscr": null,
+  "pricePerUnit": null,
+  "units": 148,
+  "yearBuilt": 1986,
+  "askingPrice": "Unpriced",
+  "projectedNoi": 1825000,
+  "averageRent": 1540
+ },
+ "attacks": [
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 1825000,
+   "find": "Net Operating Income",
+   "note": "Year 1 column",
+   "period": "Trailing / historical"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "yearBuilt",
+   "value": 2015,
+   "find": "Built in 1986",
+   "note": "renovation year",
+   "period": "Current"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "noi",
+   "value": 1720,
+   "find": "Net Operating Income",
+   "note": "table is in thousands",
+   "period": "Trailing / historical"
+  },
+  {
+   "kind": "Near-miss number",
+   "id": "yearBuilt",
+   "value": 1980,
+   "find": "Built in 1986",
+   "note": "1986 is printed",
+   "period": "Current"
+  },
+  {
+   "kind": "Near-miss number",
+   "id": "units",
+   "value": 149,
+   "find": "148",
+   "note": "148 is printed",
+   "period": "Current"
+  }
+ ]
+}

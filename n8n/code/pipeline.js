@@ -11,11 +11,13 @@ if (!/^[A-Za-z0-9_-]{6,40}$/.test(team)) return reply(400, { ok: false, error: '
 
 const store = $getWorkflowStaticData('global');
 store.teams = store.teams || {};
-if (!store.teams[team]) {
-  if (Object.keys(store.teams).length >= MAX_TEAMS) return reply(429, { ok: false, error: 'Team limit reached.' });
-  store.teams[team] = [];
+// hasOwn, because a team code such as "constructor" would otherwise find a built-in property.
+if (!Object.prototype.hasOwnProperty.call(store.teams, team)) {
+  if (b.action === 'save' && Object.keys(store.teams).length >= MAX_TEAMS) return reply(429, { ok: false, error: 'Team limit reached.' });
+  // Looking at an unused code must not use up one of the team slots.
+  if (b.action === 'save') Object.defineProperty(store.teams, team, { value: [], writable: true, enumerable: true, configurable: true });
 }
-const deals = store.teams[team];
+const deals = Object.prototype.hasOwnProperty.call(store.teams, team) ? store.teams[team] : [];
 const clip = (s, n) => String(s == null ? '' : s).slice(0, n);
 const now = new Date().toISOString();
 
@@ -25,6 +27,10 @@ switch (b.action) {
     const d = b.deal || {};
     const p = d.property || {};
     if (!p.name) return reply(400, { ok: false, error: 'deal.property.name is required.' });
+    // Same file and property name = same deal, whoever saves it.
+    const key = x => `${clip(x.fileName, 200)}|${clip(x.name, 120)}`.trim().toLowerCase();
+    const twin = deals.find(x => key({ fileName: x.fileName, name: x.property.name }) === key({ fileName: d.meta?.fileName, name: p.name }));
+    if (twin) return reply(409, { ok: false, error: `${twin.property.name} is already in this pipeline (${twin.stage}).` });
     if (deals.length >= MAX_DEALS_PER_TEAM) return reply(429, { ok: false, error: 'This team pipeline is full (200 deals).' });
     deals.unshift({
       id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36),

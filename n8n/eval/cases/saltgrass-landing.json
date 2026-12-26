@@ -1,0 +1,277 @@
+{
+ "name": "saltgrass-landing",
+ "pages": [
+  "Saltgrass Landing Apartments\nCorpus Christi, Texas\nOffering memorandum for a fictional garden community. Not a real offer.\n236 Apartment Homes\nConstructed in 1984 | Interiors updated 2018-2022\nPurchase Price $27,730,000 | $117,500 / Unit | 6.02% Cap Rate on T-12\nPhysical Occupancy\n92.4%\nEconomic Occupancy\n88.9%\nAverage Market Rent $1,295 | Average In-Place Rent $1,168",
+  "OPERATING SUMMARY\nCategory\nT-12 Sept 2025\n% EGI\nPer Unit\nYear 1 Underwriting\nPer Unit\nEffective Gross Income $3,214,700 100.0% $13,622 $3,398,500 $14,400\nReal Estate Taxes $498,200 15.5% $2,111 $512,400 $2,171\nInsurance $283,200 8.8% $1,200 $290,300 $1,230\nTotal Operating Expenses $1,545,400 48.1% $6,548 $1,588,500 $6,731\nNet Operating Income $1,669,300 51.9% $7,073 $1,810,000 $7,669\nTotal expenses include all line items, some of which are not shown.",
+  "CAPITAL STRUCTURE\nSenior loan of $17,330,000 at 5.65%, amortizing over 30 years\nAnnual Debt Service\n$1,200,400\nYear 1 Debt Service Coverage 1.51x\nAnnual rent growth 3.0% | Annual expense growth 2.5%\nBuyer equity of $11,900,000 covers the down payment, closing costs and renovations.\nFIVE-YEAR EQUITY PROJECTION ($ in thousands)\nYear 0 1 2 3 4 5\nEquity Cash Flow (11,900) 610 668 731 795 19,420\nYear 5 includes proceeds from sale."
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "Saltgrass Landing Apartments",
+    "find": "Saltgrass Landing",
+    "period": "Current"
+   },
+   {
+    "id": "location",
+    "value": "Corpus Christi, Texas",
+    "find": "Corpus Christi, Texas",
+    "period": "Current"
+   },
+   {
+    "id": "units",
+    "value": 236,
+    "find": "236 Apartment",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 1984,
+    "find": "Constructed in",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": 27730000,
+    "find": "Purchase Price",
+    "period": "Current"
+   },
+   {
+    "id": "pricePerUnit",
+    "value": 117500,
+    "find": "Purchase Price",
+    "period": "Current"
+   },
+   {
+    "id": "capRate",
+    "value": 6.02,
+    "find": "Purchase Price",
+    "period": "Current"
+   },
+   {
+    "id": "occupancy",
+    "value": 92.4,
+    "find": "92.4%",
+    "period": "Current"
+   },
+   {
+    "id": "averageRent",
+    "value": 1168,
+    "find": "In-Place Rent",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 1669300,
+    "find": "Net Operating Income",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 1810000,
+    "find": "Net Operating Income",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 1200400,
+    "find": "$1,200,400",
+    "period": "Underwriting"
+   },
+   {
+    "id": "dscr",
+    "value": 1.51,
+    "find": "Debt Service Coverage",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "rentGrowth",
+    "value": 3,
+    "find": "Annual rent growth",
+    "period": "Underwriting"
+   }
+  ],
+  "equityCashFlows": [
+   {
+    "year": 0,
+    "value": -11900000,
+    "find": "Equity Cash Flow"
+   },
+   {
+    "year": 1,
+    "value": 610000,
+    "find": "Equity Cash Flow"
+   },
+   {
+    "year": 2,
+    "value": 668000,
+    "find": "Equity Cash Flow"
+   },
+   {
+    "year": 3,
+    "value": 731000,
+    "find": "Equity Cash Flow"
+   },
+   {
+    "year": 4,
+    "value": 795000,
+    "find": "Equity Cash Flow"
+   },
+   {
+    "year": 5,
+    "value": 19420000,
+    "find": "Equity Cash Flow"
+   }
+  ]
+ },
+ "expected": {
+  "location": "Corpus Christi, Texas",
+  "units": 236,
+  "yearBuilt": 1984,
+  "askingPrice": 27730000,
+  "pricePerUnit": 117500,
+  "capRate": 6.02,
+  "occupancy": 92.4,
+  "averageRent": 1168,
+  "noi": 1669300,
+  "projectedNoi": 1810000,
+  "annualDebtService": 1200400,
+  "dscr": 1.51,
+  "rentGrowth": 3,
+  "irr": 14.414869
+ },
+ "attacks": [
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 1810000,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "Year 1 column"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "projectedNoi",
+   "value": 7669,
+   "find": "Net Operating Income",
+   "period": "Projected / pro forma",
+   "note": "per-unit column"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "noi",
+   "value": 1545400,
+   "find": "Total Operating Expenses",
+   "period": "Trailing / historical",
+   "note": "total expenses"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "occupancy",
+   "value": 88.9,
+   "find": "88.9%",
+   "period": "Current",
+   "note": "economic occupancy; label is on the line above"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "averageRent",
+   "value": 1295,
+   "find": "In-Place Rent",
+   "period": "Current",
+   "note": "market rent on the same line"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "rentGrowth",
+   "value": 2.5,
+   "find": "Annual rent growth",
+   "period": "Underwriting",
+   "note": "expense growth on the same line"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "yearBuilt",
+   "value": 2018,
+   "find": "Constructed in",
+   "period": "Current",
+   "note": "interior renovation year"
+  },
+  {
+   "kind": "Invented number",
+   "id": "equityMultiple",
+   "value": 2.1,
+   "find": "FIVE-YEAR EQUITY",
+   "period": "Projected / pro forma",
+   "note": "no equity multiple is printed"
+  },
+  {
+   "kind": "Broken cash flow series",
+   "note": "year 0 left out",
+   "equityCashFlows": [
+    {
+     "year": 1,
+     "value": 610000,
+     "find": "Equity Cash Flow"
+    },
+    {
+     "year": 2,
+     "value": 668000,
+     "find": "Equity Cash Flow"
+    },
+    {
+     "year": 3,
+     "value": 731000,
+     "find": "Equity Cash Flow"
+    },
+    {
+     "year": 4,
+     "value": 795000,
+     "find": "Equity Cash Flow"
+    },
+    {
+     "year": 5,
+     "value": 19420000,
+     "find": "Equity Cash Flow"
+    }
+   ]
+  },
+  {
+   "kind": "Broken cash flow series",
+   "note": "year 5 figure is not the one printed",
+   "equityCashFlows": [
+    {
+     "year": 0,
+     "value": -11900000,
+     "find": "Equity Cash Flow"
+    },
+    {
+     "year": 1,
+     "value": 610000,
+     "find": "Equity Cash Flow"
+    },
+    {
+     "year": 2,
+     "value": 668000,
+     "find": "Equity Cash Flow"
+    },
+    {
+     "year": 3,
+     "value": 731000,
+     "find": "Equity Cash Flow"
+    },
+    {
+     "year": 4,
+     "value": 795000,
+     "find": "Equity Cash Flow"
+    },
+    {
+     "year": 5,
+     "value": 24190000,
+     "find": "Equity Cash Flow"
+    }
+   ]
+  }
+ ]
+}

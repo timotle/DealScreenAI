@@ -7,58 +7,264 @@ try {
   const text = res.output_text || (res.output || []).flatMap(o => o.content || []).find(c => c.type === 'output_text')?.text;
   out = JSON.parse(text);
 } catch (e) {
-  return [{ json: { ok: false, status: 502, error: 'The AI response could not be read. Please try again.' } }];
+  const cut = res.status === 'incomplete' || res.incomplete_details;
+  return [{ json: { ok: false, status: 502, error: cut ? 'The AI answer was cut off before it finished. Please try again.' : 'The AI response could not be read. Please try again.' } }];
 }
 
-const numsIn = (s) => {
-  const found = [];
-  const re = /\$?\s*(-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?)\s*(million|mm|m|billion|bn|b|k|thousand)?\b/gi;
-  let m;
-  while ((m = re.exec(s))) {
-    const base = Number(m[1].replace(/,/g, ''));
-    const suf = (m[2] || '').toLowerCase();
-    const mult = /^(million|mm|m)$/.test(suf) ? 1e6 : /^(billion|bn|b)$/.test(suf) ? 1e9 : /^(k|thousand)$/.test(suf) ? 1e3 : 1;
-    found.push(base * mult, base);
-  }
-  return found;
-};
 // Some OMs print headings letter-spaced ("U N P R I C E D"); also check those lines with the spaces removed.
 const spaced = s => { const t = String(s).trim().split(/\s+/); return t.length >= 6 && t.filter(x => x.length === 1).length / t.length >= 0.7; };
 const flat = s => spaced(s) ? String(s).replace(/\s+/g, '') : String(s);
 const both = s => String(s) + ' \n ' + flat(s);
 const toNum = (v) => typeof v === 'number' ? v : (() => { const s = String(v).replace(/[$,%x×\s]/gi, ''); return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : null; })();
-const close = (a, b) => Math.abs(a - b) <= Math.max(0.011, Math.abs(b) * 0.005);
 
+// ---------- What each field must look like on its cited line ----------
+// own: words that label the value. not: words that make it a different value, even next to the right label.
+// kinds: how the number may be printed. 'plain' covers tables that leave out $ or %.
+const UNIT_WORDS = 'units?|apartments?|residences|homes|doors|keys|townhomes|suites';
+const OTHER_MARKET = 'submarket|sub-market|market|metro|competing|competitive|comparable|comps?|peer|nearby|neighboring|similar|county|citywide';
+const RULES = {
+  noi: { name: 'NOI', own: /\bn\.?o\.?i\b|net operating income/i, not: /retail|commercial|per unit|prior|previous|preceding/i, kinds: ['usd', 'plain'], money: true, period: 'hist' },
+  projectedNoi: { name: 'pro forma NOI', own: /\bn\.?o\.?i\b|net operating income/i, not: /retail|commercial|per unit/i, kinds: ['usd', 'plain'], money: true, period: 'proj' },
+  askingPrice: { name: 'asking price', own: /\bask|price|pricing|offered (at|for)|guidance|seeking/i, not: /assessed|loan|mortgage|per unit|per sf|replacement|last (sale|sold)|purchased|sold for|traded/i, kinds: ['usd', 'plain'], money: true, per: [] },
+  pricePerUnit: { name: 'price per unit', own: /per (unit|door|key|apartment|home)|\/\s?(unit|door|key)|price/i, not: /rent|noi|expense|reserve|per bed|tax|sold|traded|comparable/i, kinds: ['usd', 'plain'], per: ['unit', 'door', 'key', 'apartment', 'home', 'townhome'] },
+  annualDebtService: { name: 'annual debt service', own: /debt service|payments?\b/i, not: /month|quarter|semi-?annual|coverage|dscr/i, kinds: ['usd', 'plain'], money: true, per: ['year'] },
+  averageRent: { name: 'average rent', own: /rents?\b|residents pay/i, not: /growth|newest|per (sf|square)|psf|concession|gross|retail|market|bed/i, kinds: ['usd', 'plain'], per: ['month', 'mo', 'unit', 'apartment', 'home', 'townhome'] },
+  occupancy: { name: 'occupancy', own: /occup|leased/i, not: new RegExp(`parking|garage|vacan|economic|pre-?leas|break-?even|${OTHER_MARKET}`, 'i'), kinds: ['pct'] },
+  vacancy: { name: 'vacancy', own: /vacan/i, not: new RegExp(OTHER_MARKET, 'i'), kinds: ['pct'] },
+  parkingUtilization: { name: 'parking utilization', own: /parking|garage|stalls|spaces|utiliz/i, not: /ratio|residential/i, kinds: ['pct'] },
+  rentGrowth: { name: 'rent growth', own: /(rent|revenue|income)s?\b.*(growth|increase|escalat|grow|rise|bump)|(growth|increase|escalat|grow|rise|bump).*\brents?|rent growth/i, not: /expense/i, kinds: ['pct'] },
+  capRate: { name: 'cap rate', own: /cap(italization)?\.?[- ]rate|\bcap\b/i, not: new RegExp(`exit|terminal|reversion|residual|stabilized|pro[- ]?forma|year (1|one)\\b|${OTHER_MARKET}`, 'i'), kinds: ['pct'] },
+  irr: { name: 'IRR', own: /\birr\b|internal rate of return/i, not: null, kinds: ['pct'] },
+  dscr: { name: 'DSCR', own: /dscr|\bdcr\b|debt[- ](service[- ])?cover|cover(s|age|ing)?\b/i, not: /minimum|required|covenant|break-?even/i, kinds: ['x', 'plain'] },
+  equityMultiple: { name: 'equity multiple', own: /multiple|moic/i, not: /unlevered/i, kinds: ['x', 'plain'] },
+  units: { name: 'units', own: new RegExp(`\\b(${UNIT_WORDS})\\b`, 'i'), not: new RegExp(`${OTHER_MARKET}|proposed|planned|pipeline|under construction|parking|garage|spaces|stalls|size|affordable|occupied|vacant|leased|rented|available`, 'i'), kinds: ['plain'], integer: true, noun: true, per: [] },
+  yearBuilt: { name: 'year built', own: /built|year completed|completed|construct|vintage|delivered|opened|developed/i, not: /renovat|remodel|refurbish|updated|upgrad|moderni[sz]|expan|acquired|purchased/i, kinds: ['plain'], integer: true, year: true },
+  retailArea: { name: 'retail area', own: /retail|commercial|\bgla\b|leasable|rentable|\b[nr]*sf\b|square feet/i, not: /acre|parking|per (sf|square)/i, kinds: ['plain'] },
+};
+const RANK = { High: 2, Medium: 1, Low: 0 };
+const MARKET = new RegExp(OTHER_MARKET, 'i');
+const NOUNS = /^\s*(?:[a-z-]+\s+){0,1}(beds?|bedrooms?|baths?|stalls?|spaces?|buildings?|stories|floors?|acres?|sf|square|years?|months?|miles?|tenants?|leases?)\b/i;
+const EDGE = /[|;•·]|,(?!\d)|\band\b|\bwith\b|\bplus\b|\bversus\b|\bvs\b|\bbut\b|\bwhile\b|\. /i;
+const letters = s => (String(s).match(/[a-z]/gi) || []).length;
+const isProse = s => { const w = String(s).split(' '); return w.length >= 7 && w.filter(x => /^[a-z]{2,}/.test(x)).length >= w.length / 2; };
+const indexOf = new Map(prep.lines.map((l, i) => [l.id, i]));
+// Long OMs are trimmed, so the next line in the list is only a neighbour if it was also the next line in the PDF.
+const adjacent = (a, b, step) => a && b && a.page === b.page && (a.n === undefined || b.n === undefined || b.n - a.n === step);
+const neighbour = (src, step) => { const n = prep.lines[indexOf.get(src.id) + step]; return adjacent(src, n, step) ? n.text : ''; };
+
+/** The words before and after a number that describe it, not the number next to it. */
+function around(src, text, tokens, k) {
+  const t = tokens[k], prev = tokens[k - 1], next = tokens[k + 1];
+  const cutFirst = s => { const m = EDGE.exec(s); return m ? [s.slice(0, m.index), s.slice(m.index + m[0].length)] : null; };
+  let before = text.slice(prev ? prev.end : 0, t.index), after = text.slice(t.end, next ? next.index : undefined);
+  if (prev) { const c = cutFirst(before); if (c) before = c[1]; }
+  else {
+    // A sentence wrapped over two lines: its start is on the line above.
+    const up = neighbour(src, -1);
+    if (isProse(up) && !/[.:!?]$/.test(up)) { const u = digitsForWords(up); const ut = numberTokens(u); const tail = u.slice(ut.length ? ut[ut.length - 1].end : 0).split(/\. /).pop(); before = tail + ' ' + before; }
+  }
+  if (before.includes('. ')) before = before.split('. ').pop();
+  const c = cutFirst(after); if (c) after = c[0];
+  else if (!next && isProse(text) && !/[.:!?]$/.test(text)) after += ' ' + neighbour(src, 1).split(/[.,;]/)[0].slice(0, 60);
+  const up = neighbour(src, -1);
+  const sentence = (isProse(up) && !/[.:!?]$/.test(up) ? up.split(/\. /).pop() + ' ' : '') + text;
+  return { before, after, sentence };
+}
+// Words that connect a second number to a label earlier in the sentence ("NOI of $1.0M, growing to $1.2M in Year 1").
+const LINKING = /\b(an?|the|of|to|from|at|in|on|is|was|were|are|be|or|and|for|by|up|down|with|growing|grows?|grew|rising|rises?|rose|increasing|increases?|reaching|versus|vs|total|totals|totaling|annual|annually|yearly|per|year|years?|one|approximately|about|approx|roughly|currently|now|then|expected|sf|mm|million|thousand|percent|times|chg)\b/gi;
+const unexplained = s => letters(String(s).replace(new RegExp(HIST.source, 'gi'), ' ').replace(new RegExp(PROJ.source, 'gi'), ' ').replace(LINKING, ' ')) > 2;
+/**
+ * Numbers and labels often sit on alternating lines. Whether the label is above or below is read from
+ * the whole run: a run that starts with a number has its labels below.
+ */
+function stackedLabel(src) {
+  const isNum = s => numberTokens(s).length > 0 && letters(s.replace(LINKING, '')) <= 2;
+  const isLabel = s => s && !numberTokens(s).length && s.split(' ').length <= 6 && !/[.!?]$/.test(s);
+  const i0 = indexOf.get(src.id), i = i0;
+  const at = k => (adjacent(src, prep.lines[k], k - i0) ? prep.lines[k].text : '');
+  const alternates = (k, step) => { let c = k; for (;;) { const n = at(c + step); if (!n || !(isNum(at(c)) ? isLabel(n) : isNum(n))) return c; c += step; } };
+  const first = alternates(i, -1), last = alternates(i, 1);
+  const above = at(i - 1), below = at(i + 1);
+  if (isNum(at(first))) return [below];
+  if (isNum(at(last))) return [above];
+  return [above, below];
+}
+// ---------- Period columns ("T12 Actual | Year 1 Pro Forma") ----------
+const HIST = /\b(12|twelve) months end|\bt-?\s?12\b|\bttm\b|\btrailing\b|\bactuals?\b|\bhistorical\b|\bin-?place\b|\bcurrent\b|\b20\d\d\s?a\b/i;
+const PROJ = /pro[- ]?forma|\by(ea)?r\.?\s?(1|one)\b|\bforecast\w*|\bproject(ed|ion)\b|\bstabilized\b|\bunderwr\w+|\bbudget\w*|\b20\d\d\s?[ef]\b|\bfirst[- ]year\b/i;
+function headerCells(text) {
+  const re = /(t-?\s?3(?:\s*annualized)?\b)|(t-?\s?12\b|ttm\b|trailing(?:\s*(?:12|twelve)[- ]?months?)?)|(20\d\d)\s?(a|e|f)?\b|(year\s?(?:1|one)\b|yr\s?1\b)|(%\s*(?:of\s+\w+|chg|change|var\w*|egi)?|\bvariance\b|\bchange\b)|((?:\$\s?\/|\$\s?per\s|per\s|\/)\s*(?:unit|sf|rsf|bed|door|key)\b)|(pro[- ]?forma|stabilized|projected|forecast|budget|underwriting|underwritten)|(actuals?|historical|in-?place|current|annualized)/gi;
+  const cells = []; let m, end = 0, used = 0;
+  while ((m = re.exec(text))) {
+    const cell = m[1] ? { cls: 'hist', rank: 1 } : m[2] ? { cls: 'hist', rank: 9999 } : m[3] ? { cls: /[ef]/i.test(m[4] || '') ? 'proj' : 'hist', rank: Number(m[3]), bare: !m[4] }
+      : m[5] ? { cls: 'proj' } : m[6] ? { cls: 'pct' } : m[7] ? { cls: 'per' } : m[8] ? { cls: 'proj', word: true } : { cls: 'hist', rank: 9998, word: true };
+    const last = cells[cells.length - 1];
+    // "T12 Actual", "2025 Budget" and "Year 1 Pro Forma" are one column each.
+    if (last && cell.word && !last.word && !['pct', 'per'].includes(last.cls) && !text.slice(end, m.index).trim()) { if (last.bare) last.cls = cell.cls; last.word = true; }
+    else cells.push(cell);
+    used += m[0].length; end = m.index + m[0].length;
+  }
+  return { cells, rest: letters(text) - letters((text.match(re) || []).join('')) };
+}
+/** A line that is the header of one column, such as "Trailing 12 (Aug 2025)" or "$ / Bed". */
+function singleHeader(text) {
+  if (text.length > 34 || numberTokens(text).some(t => t.kind !== 'plain' || t.scaled)) return null;
+  const h = headerCells(text);
+  const named = h.cells.filter(c => !c.bare);
+  const cells = named.length ? named : h.cells;
+  return cells.length && h.rest <= 6 && cells.every(c => c.cls === cells[0].cls) ? cells[0] : null;
+}
+/** Which column a number in a table row belongs to, or null when the layout does not say. */
+function columnOf(src, tokens, k) {
+  const at = indexOf.get(src.id);
+  const fit = cells => {
+    if (!cells.some(c => c.cls === 'hist' || c.cls === 'proj')) return null;
+    if (cells.length === tokens.length) return { cell: cells[k], cells };
+    const c2 = cells.filter(c => c.cls !== 'pct'), t2 = tokens.filter(t => t.kind !== 'pct');
+    return c2.length === t2.length && t2.includes(tokens[k]) ? { cell: c2[t2.indexOf(tokens[k])], cells } : null;
+  };
+  for (let i = at - 1; i >= Math.max(0, at - 40); i--) {
+    const l = prep.lines[i];
+    if (l.page !== src.page) break;
+    if (isProse(l.text)) continue;
+    const h = headerCells(l.text);
+    if (h.cells.length >= 2 && h.rest <= 24) { const r = fit(h.cells); if (r) return r; }
+    // One header per line, stacked.
+    if (!singleHeader(l.text)) continue;
+    const stack = [];
+    for (let j = i; j >= 0 && prep.lines[j].page === src.page; j--) { const c = singleHeader(prep.lines[j].text); if (!c) break; stack.unshift(c); }
+    const r = stack.length >= 2 && fit(stack); if (r) return r;
+  }
+  return null;
+}
+const periodClass = s => { const h = HIST.test(s), p = PROJ.test(s); return h === p ? null : h ? 'hist' : 'proj'; };
+const thousandsFrom = new Map();
+prep.lines.forEach((l, i) => { if (!thousandsFrom.has(l.page) && /\bin (us )?thousands\b|\(?\$?\s?000['’]?s\)?|\$\s?000\b|\bin \$?000/i.test(l.text)) thousandsFrom.set(l.page, i); });
+const inThousands = src => thousandsFrom.has(src.page) && indexOf.get(src.id) >= thousandsFrom.get(src.page);
+const moneyValue = (t, src) => (inThousands(src) && !t.scaled && Math.abs(t.value) < 1e6 ? t.value * 1000 : t.value);
+const wholeDoc = prep.lines.map(l => l.text).join('\n');
+const hasHomes = /apartment|multifamily|residential/i.test(wholeDoc);
+const hasLevered = /(^|[^n])levered irr/im.test(wholeDoc);
+
+/** Checks one extracted number against its cited line: same value, same kind, right label, right period. */
+function checkNumber(id, value, src) {
+  const rule = RULES[id];
+  const variants = spaced(src.text) ? [flat(src.text), src.text] : [src.text];
+  let reason = 'Value not found on the cited line', best = null;
+  for (const raw of variants) {
+    const text = digitsForWords(raw);
+    const tokens = numberTokens(raw);
+    tokens.forEach((t, k) => {
+      const v = rule.money ? moneyValue(t, src) : t.value;
+      if (!sameNumber(Math.abs(v), Math.abs(value))) return;
+      const no = r => { reason = r; };
+      const { before, after, sentence } = around(src, text, tokens, k);
+      const near = `${before} ${after}`;
+      const inBefore = rule.own.test(before), inAfter = rule.own.test(after);
+      const ownLine = inBefore || inAfter || rule.own.test(text) || (isProse(text) && rule.own.test(sentence));
+      // ---- kind
+      if (!rule.kinds.includes(t.kind) && !(rule.kinds.includes('pct') && t.kind === 'plain' && ownLine && Math.abs(v) <= 100 && !t.per)) return no(`The number is printed as ${{ pct: 'a percentage', usd: 'a dollar amount', x: 'a multiple', plain: 'a plain number' }[t.kind]}, which does not fit ${rule.name}`);
+      if (t.per && rule.per && !rule.per.includes(t.per)) return no(`The number is a per-${t.per} figure, not ${rule.name}`);
+      if (rule.integer && !Number.isInteger(v)) return no(`Not a whole number, so not ${rule.name}`);
+      if (rule.year && (v < 1700 || v > 2100)) return no('Not a year');
+      if (id === 'pricePerUnit' && !t.per && !/per (unit|door|key|apartment|home)|\/\s?(unit|door|key)/i.test(near)) return no('The number is not labelled as a per-unit figure');
+      // ---- label
+      const noun = NOUNS.exec(after);
+      if (rule.noun && noun && !rule.own.test(after.slice(0, noun.index + noun[0].length))) return no(`The number counts ${noun[1].toLowerCase()}, not units`);
+      let level = 'High';
+      // The words that describe this number: always what comes before it, and what follows when the label is there.
+      const said = inAfter && !inBefore ? near : letters(before) > 2 ? before : near;
+      if (rule.not && rule.not.test(said) && !(id === 'capRate' && /going[- ]?in/i.test(said))) return no(`The cited line labels this number as something other than ${rule.name}`);
+      if (id === 'occupancy' && hasHomes && /retail|commercial|shops?|storefront|office|tenant/i.test(said) && !/apartment|residential|unit|home/i.test(said)) return no('This is a commercial occupancy figure, not residential');
+      if (id === 'irr' && /unlevered|unleveraged/i.test(said) && hasLevered) return no('This is the unlevered IRR; the OM also prints a levered IRR');
+      // A row such as "Leased 85%" under "Garage Spaces 224" is about parking, not homes.
+      const above = [1, 2, 3].map(n => neighbour(src, -n)).filter(l => l.length < 60 && !isProse(l)).join(' ');
+      const parkingRow = /\b(leased|occupied|utiliz\w*|rented)\b/i.test(text) && !/occupancy|apartment|residential|parking|garage/i.test(text) && /parking|garage|stalls/i.test(above);
+      if (id === 'occupancy' && parkingRow) return no('This row belongs to the parking figures, not residential occupancy');
+      if (id === 'parkingUtilization' && parkingRow) level = 'Medium';
+      else if (!inBefore && !inAfter) {
+        if (!unexplained(text)) {
+          // A number on its own line: its label is the line above or below it.
+          const label = stackedLabel(src).find(s => rule.own.test(s) && (id === 'yearBuilt' || !(rule.not && rule.not.test(s))));
+          if (!label) return no(`Nothing next to the number labels it as ${rule.name}`);
+          if (id === 'yearBuilt' && rule.not.test(label) && k !== 0) return no('This is a renovation year, not the year built');
+          level = 'Medium';
+        } else {
+          // The label is earlier in the row or sentence. Any other words next to the number would be a different label.
+          if (!(isProse(text) ? rule.own.test(sentence) : rule.own.test(text))) return no(`The cited line does not label this number as ${rule.name}`);
+          if (unexplained(letters(before) > 2 ? before : after) || (rule.not && rule.not.test(near)) || (rule.kinds.includes('pct') && MARKET.test(sentence))) return no(`The cited line labels this number as something other than ${rule.name}`);
+        }
+      }
+      if (id === 'noi' && v < 0 && value > 0) return no('The number is printed as a negative');
+      // ---- period (trailing or pro forma)
+      if (rule.period) {
+        const col = columnOf(src, tokens, k);
+        if (col) {
+          if (col.cell.cls === 'per') return no('This is the per-unit column');
+          if (col.cell.cls !== rule.period) return no(rule.period === 'hist' ? 'This is the pro forma column, not trailing NOI' : 'This is the trailing column, not pro forma NOI');
+          if (rule.period === 'hist' && col.cells.some(c => c.cls === 'hist' && c.rank > col.cell.rank)) return no('The OM prints a more recent trailing period');
+        } else {
+          const cls = periodClass(before) || periodClass(after) || periodClass(text);
+          if (cls && cls !== rule.period) return no(rule.period === 'hist' ? 'The cited line labels this as pro forma, not trailing NOI' : 'The cited line labels this as trailing, not pro forma NOI');
+          const several = tokens.filter(x => x.kind !== 'pct' && !x.per).length > 1;
+          if (!cls && rule.period === 'proj' && !several) return no('Nothing on the cited line says this NOI is pro forma');
+          // A real table whose headers cannot be matched to its columns: keep the number, but say so.
+          if (!cls && several) level = 'Low';
+        }
+      }
+      if (!rule.period) {
+        // "Occupancy 96% 98% 93%": a comparison table, where the subject property is only one of the columns.
+        const twin = o => o && o.kind === t.kind && !!o.per === !!t.per && !sameNumber(o.value, t.value) && letters(text.slice(Math.min(o.end, t.end), Math.max(o.index, t.index))) === 0 && !/[|;•,(\/]/.test(text.slice(Math.min(o.end, t.end), Math.max(o.index, t.index)));
+        if (twin(tokens[k - 1]) || twin(tokens[k + 1])) level = 'Low';
+      }
+      const found = { value: rule.money ? v : t.value, level, scaledFromThousands: rule.money && v !== t.value };
+      if (!best || RANK[level] > RANK[best.level]) best = found;
+    });
+    if (best) break;
+  }
+  return best ? { ok: true, ...best, value: Math.abs(best.value) * (value < 0 ? -1 : 1) } : { ok: false, reason };
+}
+
+const TEXT_FIELDS = ['propertyName', 'location', 'assetType'];
+const ocr = new Set(prep.ocrPages || []);
 const accepted = {}; const rejected = [];
 for (const f of out.fields || []) {
   let src = lines.get(f.line);
-  let ok = false; let value = f.value;
+  let ok = false, value = f.value, level = 'High', reason = src ? 'Value not found on the cited line' : 'Cited line does not exist', scaledFromThousands = false;
   if (src) {
     if (f.id === 'askingPrice' && typeof value === 'string' && /unpriced|not priced|market|tbd|to be determined/i.test(value)) {
-      ok = /unpriced|not priced|no (asking|list) price|without an asking|market[- ]driven|call for offers|tbd|to be determined/i.test(both(src.text)); value = 'Unpriced';
-    } else if (['propertyName','location','assetType'].includes(f.id)) {
+      ok = /unpriced|not priced|no (asking|list|stated|set) price|without (an? )?(asking|stated|set|list)|market[- ]driven|call for offers|tbd|to be determined|determined by (the )?market/i.test(both(src.text)); value = 'Unpriced';
+    } else if (TEXT_FIELDS.includes(f.id)) {
       const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
       ok = norm(value).length > 1 && norm(src.text).includes(norm(value).slice(0, 40));
     } else {
       const n = toNum(value);
-      if (n !== null) { ok = numsIn(both(src.text)).some(x => close(Math.abs(n), Math.abs(x))); value = n; }
+      if (n !== null && RULES[f.id]) { const r = checkNumber(f.id, n, src); ok = r.ok; if (ok) { value = r.value; level = r.level; scaledFromThousands = r.scaledFromThousands; } else reason = r.reason; }
     }
   }
   // Text fields cited on the wrong line: re-anchor to the first line that actually contains the value
-  if (!ok && ['propertyName','location','assetType'].includes(f.id)) {
+  if (!ok && TEXT_FIELDS.includes(f.id)) {
     const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
     const hit = norm(value).length > 3 && prep.lines.find(l => norm(l.text).includes(norm(value).slice(0, 40)));
     if (hit) { ok = true; src = hit; }
   }
-  if (ok && !accepted[f.id]) accepted[f.id] = { value, page: src.page, quote: src.text, period: f.period };
-  else if (!ok) rejected.push({ field: f.id, value: f.value, line: f.line, reason: src ? 'Value not found on the cited line' : 'Cited line does not exist' });
+  if (ok && ocr.has(src.page) && level === 'High') level = 'Medium';
+  if (ok && !accepted[f.id]) accepted[f.id] = { value, page: src.page, quote: src.text, period: f.period, level, ocr: ocr.has(src.page), scaledFromThousands };
+  else if (!ok) rejected.push({ field: f.id, value: f.value, line: f.line, reason });
 }
+const confidenceOf = (...ids) => {
+  const used = ids.map(i => accepted[i]).filter(Boolean);
+  const level = used.reduce((l, a) => (RANK[a.level] < RANK[l] ? a.level : l), 'High');
+  const why = used.some(a => a.ocr) ? 'Read from a scanned page with OCR; check the number against the page.'
+    : level === 'High' ? 'Number, unit and label all match the cited line.' : level === 'Medium' ? 'The number matches. Its label is on a nearby line, not the cited line.' : 'The number matches, but the row has several columns and the layout does not show which one this number belongs to.';
+  return { confidence: level, confidenceReason: ids.length > 1 ? why.replace('cited line.', 'cited lines of every input.') : why };
+};
 
 const fmtUSD = n => '$' + Math.round(n).toLocaleString('en-US');
 const fmtPct = n => (Math.round(n * 100) / 100) + '%';
 const ev = id => accepted[id] ? [{ page: accepted[id].page, quote: accepted[id].quote }] : [];
 const explicit = (id, label, fmt, missingReason, period) => accepted[id]
-  ? { id, label, value: fmt(accepted[id].value), raw: accepted[id].value, sourceType: 'Explicit', status: 'Verified', period: accepted[id].period || period, evidence: ev(id) }
+  ? { id, label, value: fmt(accepted[id].value), raw: accepted[id].value, sourceType: 'Explicit', status: 'Verified', period: accepted[id].period || period, evidence: ev(id), ...confidenceOf(id), ...(accepted[id].scaledFromThousands ? { note: 'Printed in thousands in the OM.' } : {}) }
   : { id, label, value: 'Not Found', raw: null, sourceType: 'Missing', status: 'Not Found', period, evidence: [], note: missingReason };
 
 const price = accepted.askingPrice?.value;
@@ -73,29 +279,53 @@ const metrics = [];
 metrics.push(explicit('noi', 'NOI (trailing)', fmtUSD, 'No trailing / T-12 NOI is printed in the OM.', 'Trailing / historical'));
 // Cap rate
 if (accepted.capRate) metrics.push(explicit('capRate', 'Cap rate', fmtPct, '', 'Underwriting'));
-else if (noi && priceNum) metrics.push({ id: 'capRate', label: 'Cap rate', value: fmtPct(noi / priceNum * 100), raw: noi / priceNum * 100, sourceType: 'Calculated', status: 'Verified', period: 'Underwriting', evidence: [...ev('noi'), ...ev('askingPrice')], note: 'Trailing NOI ÷ asking price' });
+else if (noi && priceNum) metrics.push({ id: 'capRate', label: 'Cap rate', value: fmtPct(noi / priceNum * 100), raw: noi / priceNum * 100, sourceType: 'Calculated', status: 'Verified', period: 'Underwriting', evidence: [...ev('noi'), ...ev('askingPrice')], note: 'Trailing NOI ÷ asking price', ...confidenceOf('noi', 'askingPrice') });
 else metrics.push(blocked('capRate', 'Cap rate', unpriced ? 'The offering is unpriced, so cap rate cannot be calculated.' : 'Requires trailing NOI and an asking price.'));
 // IRR: explicit, else calculated from verified equity cash flows
 const flows = [];
-for (const cf of out.equityCashFlows || []) {
+const series = out.equityCashFlows || [];
+const oneRow = series.length > 1 && new Set(series.map(c => c.line)).size === 1;
+for (const cf of series) {
   const src = lines.get(cf.line);
-  if (src && numsIn(src.text).some(x => close(Math.abs(cf.value), x))) flows.push({ ...cf, page: src.page, quote: src.text });
-  else rejected.push({ field: 'equityCashFlow', value: cf.value, line: cf.line, reason: 'Cash flow not found on the cited line' });
+  const bad = reason => rejected.push({ field: 'equityCashFlow', value: cf.value, line: cf.line, reason });
+  if (!src) { bad('Cited line does not exist'); continue; }
+  const text = digitsForWords(src.text);
+  // "Year 3 Cash Flow: $6,660,000": drop the year label, then compare the amounts.
+  const labels = [...text.matchAll(/\b(?:year|yr)\.?\s*(\d{1,2})\b/gi)].map(m => Number(m[1]));
+  const amounts = numberTokens(text.replace(/\b(?:year|yr)\.?\s*\d{1,2}\b/gi, m => ' '.repeat(m.length))).filter(t => t.kind === 'usd' || t.kind === 'plain');
+  const fits = t => t && sameNumber(Math.abs(moneyValue(t, src)), Math.abs(cf.value)) && !(t.value < 0 && cf.value > 0);
+  if (oneRow && amounts.length !== series.length) { bad('The cited row has a different number of cash flows'); continue; }
+  if (oneRow ? !fits(amounts[cf.year]) : !amounts.some(fits)) { bad('Cash flow not found on the cited line for that year'); continue; }
+  if (!oneRow && labels.length === 1 && labels[0] !== cf.year) { bad(`The cited line is for year ${labels[0]}, not year ${cf.year}`); continue; }
+  flows.push({ ...cf, page: src.page, quote: src.text });
 }
 flows.sort((a, b) => a.year - b.year);
-let irrCalc = null;
-const years = flows.map(f => f.year);
-if (flows.length >= 2 && flows[0].value < 0 && flows.slice(1).some(f => f.value > 0) && new Set(years).size === years.length && years[0] === 0) {
-  const npv = r => flows.reduce((s, f) => s + f.value / Math.pow(1 + r, f.year), 0);
+/** IRR of a yearly series that starts with an outflow and changes sign once; otherwise null. */
+function solveIrr(values) {
+  const signs = values.filter(v => v !== 0).map(Math.sign);
+  if (!(values[0] < 0) || signs.filter((x, i) => i && x !== signs[i - 1]).length !== 1) return null;
+  const npv = r => values.reduce((s, v, i) => s + v / Math.pow(1 + r, i), 0);
   let lo = -0.99, hi = 10;
-  if (npv(lo) * npv(hi) < 0) { for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (npv(lo) * npv(mid) <= 0) hi = mid; else lo = mid; } irrCalc = (lo + hi) / 2 * 100; }
+  if (npv(lo) * npv(hi) > 0) return null;
+  for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (npv(lo) * npv(mid) <= 0) hi = mid; else lo = mid; }
+  return (lo + hi) / 2 * 100;
 }
+const years = flows.map(f => f.year);
+// Every year must be there: a gap or an unverified year would give a wrong IRR.
+let flowProblem = '';
+if (series.length) {
+  const lastYear = years[years.length - 1];
+  if (flows.length !== series.length) flowProblem = 'one or more yearly cash flows could not be verified';
+  else if (!years.every((y, i) => y === i)) flowProblem = 'the yearly cash flows have a gap';
+  else if (prep.lines.some(l => new RegExp(`\\b(year|yr)\\.?\\s*${lastYear + 1}\\b.*cash flow|cash flow.*\\b(year|yr)\\.?\\s*${lastYear + 1}\\b`, 'i').test(l.text))) flowProblem = `the OM also prints a year ${lastYear + 1} cash flow`;
+}
+const irrCalc = series.length >= 2 && !flowProblem ? solveIrr(flows.map(f => f.value)) : null;
 const flowEv = [...new Map(flows.map(f => [f.line, { page: f.page, quote: f.quote }])).values()];
-if (!accepted.irr && irrCalc !== null) metrics.push({ id: 'irr', label: 'IRR', value: fmtPct(irrCalc), raw: irrCalc, sourceType: 'Calculated', status: 'Verified', period: 'Projected / pro forma', evidence: flowEv, note: `Calculated from ${flows.length} verified annual equity cash flows (year 0 to ${years[years.length-1]})` });
-else metrics.push(accepted.irr ? explicit('irr', 'IRR', fmtPct, '', 'Projected / pro forma') : { id: 'irr', label: 'IRR', value: 'Not Found', raw: null, sourceType: 'Missing', status: 'Not Found', period: 'Underwriting', evidence: [], note: 'No IRR is printed. IRR needs a purchase price, hold period, cash flows and exit assumptions.' });
+if (!accepted.irr && irrCalc !== null) metrics.push({ id: 'irr', label: 'IRR', value: fmtPct(irrCalc), raw: irrCalc, sourceType: 'Calculated', status: 'Verified', period: 'Projected / pro forma', evidence: flowEv, note: `Calculated from ${flows.length} verified annual equity cash flows (year 0 to ${years[years.length-1]})`, confidence: flows.some(f => ocr.has(f.page)) ? 'Medium' : 'High', confidenceReason: flows.some(f => ocr.has(f.page)) ? 'Read from a scanned page with OCR; check the numbers against the page.' : 'Every year of the series was matched to its cited line.' });
+else metrics.push(accepted.irr ? explicit('irr', 'IRR', fmtPct, '', 'Projected / pro forma') : { id: 'irr', label: 'IRR', value: 'Not Found', raw: null, sourceType: 'Missing', status: 'Not Found', period: 'Underwriting', evidence: [], note: flowProblem ? `IRR was not calculated because ${flowProblem}.` : 'No IRR is printed. IRR needs a purchase price, hold period, cash flows and exit assumptions.' });
 // DSCR
 if (accepted.dscr) metrics.push(explicit('dscr', 'DSCR', n => (Math.round(n * 100) / 100) + 'x', '', 'Underwriting'));
-else if (noi && debt) metrics.push({ id: 'dscr', label: 'DSCR', value: (Math.round(noi / debt * 100) / 100) + 'x', raw: noi / debt, sourceType: 'Calculated', status: 'Verified', period: 'Underwriting', evidence: [...ev('noi'), ...ev('annualDebtService')], note: 'Trailing NOI ÷ annual debt service' });
+else if (noi && debt) metrics.push({ id: 'dscr', label: 'DSCR', value: (Math.round(noi / debt * 100) / 100) + 'x', raw: noi / debt, sourceType: 'Calculated', status: 'Verified', period: 'Underwriting', evidence: [...ev('noi'), ...ev('annualDebtService')], note: 'Trailing NOI ÷ annual debt service', ...confidenceOf('noi', 'annualDebtService') });
 else {
   const freeLine = prep.lines.find(l => /free\s*and\s*clear/i.test(flat(l.text)));
   if (freeLine) metrics.push({ id: 'dscr', label: 'DSCR', value: 'Debt-free', raw: null, sourceType: 'Missing', status: 'Not Found', period: 'Underwriting', evidence: [{ page: freeLine.page, quote: freeLine.text }], note: 'The OM offers the property free and clear of existing debt and gives no loan terms, so DSCR depends on the buyer\'s own financing.' });
@@ -104,7 +334,7 @@ else {
 metrics.push(explicit('occupancy', 'Occupancy', fmtPct, 'No residential occupancy figure is printed.', 'Current'));
 // Price per unit
 if (accepted.pricePerUnit) metrics.push(explicit('pricePerUnit', 'Price per unit', fmtUSD, '', 'Underwriting'));
-else if (priceNum && units) metrics.push({ id: 'pricePerUnit', label: 'Price per unit', value: fmtUSD(priceNum / units), raw: priceNum / units, sourceType: 'Calculated', status: 'Verified', period: 'Underwriting', evidence: [...ev('askingPrice'), ...ev('units')], note: 'Asking price ÷ units' });
+else if (priceNum && units) metrics.push({ id: 'pricePerUnit', label: 'Price per unit', value: fmtUSD(priceNum / units), raw: priceNum / units, sourceType: 'Calculated', status: 'Verified', period: 'Underwriting', evidence: [...ev('askingPrice'), ...ev('units')], note: 'Asking price ÷ units', ...confidenceOf('askingPrice', 'units') });
 else metrics.push(blocked('pricePerUnit', 'Price per unit', unpriced ? 'The offering is unpriced, so price per unit cannot be calculated.' : 'Requires an asking price and unit count.'));
 
 // External references: a missing metric the OM says is provided elsewhere (data room, on request, etc.)
@@ -116,10 +346,76 @@ for (const m of metrics) {
   if (hit) Object.assign(m, { value: 'External Reference', evidence: [{ page: hit.page, quote: hit.text }], note: `Not printed in the OM. The OM says it is provided elsewhere (page ${hit.page}).`, externalReference: true });
 }
 
+// ---------- Cross-checks: does the OM agree with itself? ----------
+// Pass: the numbers agree. Review: explainable, but the reader should know. Conflict: the OM contradicts itself.
+const checks = [];
+const addCheck = (id, label, status, detail, evidence) => checks.push({ id, label, status, detail, evidence: [...new Map(evidence.map(e => [`${e.page}|${e.quote}`, e])).values()] });
+const proj = typeof accepted.projectedNoi?.value === 'number' ? accepted.projectedNoi.value : null;
+const num = id => (typeof accepted[id]?.value === 'number' ? accepted[id].value : null);
+const mult = n => (Math.round(n * 100) / 100) + 'x';
+/** A stated ratio against the same ratio worked out from trailing NOI, then from pro forma NOI. */
+const ratioCheck = (id, label, stated, calc, tolerance, fmt, formula, inputs) => {
+  if (stated === null) return;
+  const trailing = noi ? calc(noi) : null, forward = proj ? calc(proj) : null;
+  if (trailing === null && forward === null) return;
+  const near = x => x !== null && Math.abs(x - stated) <= tolerance;
+  if (near(trailing)) addCheck(id, label, 'Pass', `Stated ${fmt(stated)} matches ${formula} using trailing NOI (${fmt(trailing)}).`, [...ev(id), ...ev('noi'), ...ev(inputs)]);
+  else if (near(forward)) addCheck(id, label, 'Review', `Stated ${fmt(stated)} is based on pro forma NOI.${trailing === null ? '' : ` On trailing NOI it is ${fmt(trailing)}.`}`, [...ev(id), ...ev('projectedNoi'), ...(trailing === null ? [] : ev('noi')), ...ev(inputs)]);
+  else addCheck(id, label, 'Conflict', `Stated ${fmt(stated)} does not match ${formula}: ${[trailing === null ? '' : `${fmt(trailing)} on trailing NOI`, forward === null ? '' : `${fmt(forward)} on pro forma NOI`].filter(Boolean).join(', ')}.`, [...ev(id), ...ev('noi'), ...ev('projectedNoi'), ...ev(inputs)]);
+};
+if (priceNum) ratioCheck('capRate', 'Stated cap rate', num('capRate'), n => n / priceNum * 100, 0.06, fmtPct, 'NOI ÷ asking price', 'askingPrice');
+if (debt) ratioCheck('dscr', 'Stated DSCR', num('dscr'), n => n / debt, 0.011, mult, 'NOI ÷ annual debt service', 'annualDebtService');
+if (num('pricePerUnit') && priceNum && units) {
+  const calc = priceNum / units, ok = Math.abs(calc - num('pricePerUnit')) <= Math.max(500, calc * 0.005);
+  addCheck('pricePerUnit', 'Stated price per unit', ok ? 'Pass' : 'Conflict', `Stated ${fmtUSD(num('pricePerUnit'))} ${ok ? 'matches' : 'does not match'} asking price ÷ units (${fmtUSD(calc)}).`, [...ev('pricePerUnit'), ...ev('askingPrice'), ...ev('units')]);
+}
+if (num('irr') !== null && irrCalc !== null) {
+  const ok = Math.abs(irrCalc - num('irr')) <= 0.15;
+  addCheck('irr', 'Stated IRR', ok ? 'Pass' : 'Conflict', `Stated ${fmtPct(num('irr'))} ${ok ? 'matches' : 'does not match'} the IRR of the printed cash flows (${fmtPct(irrCalc)}).`, [...ev('irr'), ...flowEv]);
+}
+if (noi && proj && accepted.noi.level !== 'Low' && accepted.projectedNoi.level !== 'Low') {
+  const lift = (proj / noi - 1) * 100;
+  if (Math.abs(lift) >= 10) addCheck('noiLift', 'Pro forma NOI', 'Review', `Pro forma NOI is ${fmtPct(Math.abs(lift))} ${lift > 0 ? 'above' : 'below'} trailing NOI (${fmtUSD(noi)} to ${fmtUSD(proj)}). Ask what has to happen to get there.`, [...ev('noi'), ...ev('projectedNoi')]);
+}
+// Income - expenses = NOI, for every column of an operating statement
+const rowOf = (page, re) => prep.lines.find(l => l.page === page && re.test(l.text));
+for (const page of new Set(prep.lines.map(l => l.page))) {
+  const rows = [/^\s*(total )?effective gross (income|revenue)\b|^\s*total (income|revenue)\b|^\s*egi\b/i, /^\s*(total |less:? )*(operating )?expenses\b/i, /^\s*(total )?(net operating income|n\.?o\.?i\b)/i].map(re => rowOf(page, re));
+  if (rows.some(x => !x)) continue;
+  const cols = rows.map(r2 => numberTokens(r2.text).filter(t => t.kind !== 'pct' && !t.per));
+  if (!cols[0].length || cols.some(c => c.length !== cols[0].length)) continue;
+  const bad = cols[2].map((n, i) => ({ n: n.value, want: cols[0][i].value - Math.abs(cols[1][i].value) })).filter(x => Math.abs(x.n - x.want) > Math.max(2, Math.abs(x.want) * 0.001));
+  const evidence = rows.map(r2 => ({ page: r2.page, quote: r2.text }));
+  if (!bad.length) addCheck('operatingStatement', 'Income less expenses', 'Pass', `Income less expenses equals NOI in ${cols[0].length === 1 ? 'the' : 'every'} column of the operating statement.`, evidence);
+  else addCheck('operatingStatement', 'Income less expenses', 'Conflict', `Income less expenses is ${bad[0].want.toLocaleString('en-US')}, but NOI is printed as ${bad[0].n.toLocaleString('en-US')}.`, evidence);
+  break;
+}
+// The same fact printed twice with different values. Only simple "Label: value" lines are compared.
+const repeated = { occupancy: [/^(?:current |physical |residential |physical residential )?occupancy(?: rate)?\s*:?\s*[\d.]+\s?%$/i, fmtPct], units: [/^(?:total |residential |apartment |number of )*units\s*:?\s*[\d,]+$/i, n => n.toLocaleString('en-US')], yearBuilt: [/^year (?:built|completed)\s*:?\s*\d{4}$/i, String], askingPrice: [/^(?:asking|offering|purchase|list) price\s*:?\s*\$[\d.,]+(?:\s?(?:m|mm|million))?$/i, fmtUSD] };
+for (const [id, [re, fmt]] of Object.entries(repeated)) {
+  const main = num(id); if (main === null) continue;
+  const same = [], other = [];
+  for (const l of prep.lines) {
+    if (!re.test(l.text.trim()) || (l.page === accepted[id].page && l.text === accepted[id].quote)) continue;
+    const t = numberTokens(l.text)[0]; if (!t) continue;
+    (sameNumber(t.value, main) ? same : other).push({ page: l.page, quote: l.text, value: t.value });
+  }
+  const at = l => ({ page: l.page, quote: l.quote });
+  if (other.length) addCheck(`repeat-${id}`, `${RULES[id].name[0].toUpperCase()}${RULES[id].name.slice(1)} appears twice`, 'Conflict', `The OM prints ${fmt(main)} on page ${accepted[id].page} and ${fmt(other[0].value)} on page ${other[0].page}.`, [...ev(id), ...other.map(at)]);
+  else if (same.length) addCheck(`repeat-${id}`, `${RULES[id].name[0].toUpperCase()}${RULES[id].name.slice(1)} appears twice`, 'Pass', `The same value is printed on pages ${[...new Set([accepted[id].page, ...same.map(l => l.page)])].join(' and ')}.`, [...ev(id), ...same.map(at)]);
+}
+const ORDER = { Conflict: 0, Review: 1, Pass: 2 };
+checks.sort((a, b) => ORDER[a.status] - ORDER[b.status]);
+// A metric in a conflict is still what the OM prints, but it is not something to rely on.
+for (const m of metrics) {
+  const hit = checks.find(c => c.status === 'Conflict' && (c.id === m.id || c.id === `repeat-${m.id}` || (m.id === 'noi' && c.id === 'operatingStatement' && c.evidence.some(e => e.quote === accepted.noi?.quote))));
+  if (hit && m.status === 'Verified') { m.confidence = 'Low'; m.confidenceReason = `The OM contradicts itself. ${hit.detail}`; }
+}
+
 const labels = { propertyName: 'Property name', location: 'Location', assetType: 'Asset type', units: 'Units', yearBuilt: 'Year built', askingPrice: 'Asking price', projectedNoi: 'Year 1 pro forma NOI', annualDebtService: 'Annual debt service', equityMultiple: 'Equity multiple', averageRent: 'Average rent', parkingUtilization: 'Parking utilization', retailArea: 'Retail area (SF)', rentGrowth: 'Projected rent growth', vacancy: 'Vacancy' };
 const fmtAny = (id, v) => typeof v !== 'number' ? String(v) : ['askingPrice','projectedNoi','annualDebtService','averageRent'].includes(id) ? fmtUSD(v) : ['parkingUtilization','rentGrowth','vacancy'].includes(id) ? fmtPct(v) : id === 'equityMultiple' ? v + 'x' : id === 'yearBuilt' ? String(v) : v.toLocaleString('en-US');
 const otherFacts = Object.keys(labels).map(id => accepted[id]
-  ? { id, label: labels[id], value: fmtAny(id, accepted[id].value), sourceType: 'Explicit', status: 'Verified', period: accepted[id].period, evidence: ev(id) }
+  ? { id, label: labels[id], value: fmtAny(id, accepted[id].value), sourceType: 'Explicit', status: 'Verified', period: accepted[id].period, evidence: ev(id), ...confidenceOf(id) }
   : { id, label: labels[id], value: 'Not Found', sourceType: 'Missing', status: 'Not Found', evidence: [] });
 
 const cite = arr => (arr || []).map(r => { const src = lines.get(r.line); return src ? { title: r.title, severity: r.severity, explanation: r.explanation, evidence: [{ page: src.page, quote: src.text }] } : null; }).filter(Boolean);
@@ -128,13 +424,29 @@ const sev = { High: 0, Medium: 1, Low: 2 }; risks.sort((a, b) => sev[a.severity]
 if (unpriced && !risks.some(r => /unpriced|pricing|price/i.test(r.title))) risks.push({ title: 'Unpriced offering', severity: 'Medium', explanation: 'No asking price is given, so cap rate, price per unit and returns cannot be underwritten from the OM.', evidence: ev('askingPrice') });
 if (!debt && !accepted.dscr && !metrics.some(m => m.id === 'dscr' && m.externalReference) && !risks.some(r => /financ|debt|loan/i.test(r.title))) risks.push({ title: 'No financing assumptions', severity: 'Low', explanation: 'The OM does not provide debt terms, so DSCR and levered returns cannot be evaluated.', evidence: [] });
 
+// ---------- Numbers in the written parts ----------
+// Every number in the summary, thesis and findings must be printed in the OM or be one of the verified metrics.
+const printed = prep.lines.flatMap(l => proseNumbers(l.text).flatMap(t => { const v = moneyValue(t, l); return v === t.value ? [t] : [t, { ...t, value: v }]; }));
+const KIND = { noi: 'usd', capRate: 'pct', irr: 'pct', dscr: 'x', occupancy: 'pct', pricePerUnit: 'usd' };
+const known = [...printed, ...metrics.filter(m => typeof m.raw === 'number').map(m => ({ value: m.raw, kind: KIND[m.id], exact: false })), { value: prep.pageCount, kind: 'plain' }];
+if (noi && proj) known.push({ value: (proj / noi - 1) * 100, kind: 'pct', exact: false }, { value: proj - noi, kind: 'usd', exact: false });
+const narrative = { checked: 0, unsupported: [] };
+for (const [section, text] of [['Executive summary', out.executiveSummary], ['Investment thesis', out.investmentThesis], ['Recommendation', out.recommendationRationale], ...risks.map(r2 => [`Risk: ${r2.title}`, r2.explanation]), ...opportunities.map(r2 => [`Opportunity: ${r2.title}`, r2.explanation])]) {
+  for (const t of proseNumbers(text)) {
+    if (t.kind === 'plain' && !t.scaled && Number.isInteger(t.value) && Math.abs(t.value) < 10) continue;
+    narrative.checked += 1;
+    if (!supportedBy(t, known)) narrative.unsupported.push({ section, text: t.text });
+  }
+}
+
 const fact = id => accepted[id] ? fmtAny(id, accepted[id].value) : 'Not Found';
 const report = {
   ok: true,
-  schemaVersion: 'dealscreen-ai.v2',
+  schemaVersion: 'dealscreen-ai.v3',
   property: { name: fact('propertyName') !== 'Not Found' ? fact('propertyName') : prep.fileName.replace(/\.pdf$/i, ''), location: fact('location'), assetType: fact('assetType'), units: fact('units'), yearBuilt: fact('yearBuilt'), askingPrice: unpriced ? 'Unpriced' : fact('askingPrice') },
   coreMetrics: metrics,
   otherFacts,
+  checks,
   executiveSummary: out.executiveSummary || '',
   investmentThesis: out.investmentThesis || '',
   recommendation: out.recommendation || 'Consider',
@@ -142,7 +454,7 @@ const report = {
   risks, opportunities,
   diligenceQuestions: out.diligenceQuestions || [],
   missingInformation: metrics.filter(m => m.status !== 'Verified').map(m => ({ metric: m.label, status: m.externalReference ? 'External Reference' : m.status, reason: m.note })),
-  validation: { acceptedFields: Object.keys(accepted).length, rejectedFields: rejected.length, rejected, textTruncated: prep.truncated },
-  meta: { fileName: prep.fileName, pageCount: prep.pageCount, model: res.model || 'unknown', processedAt: new Date().toISOString(), durationMs: Date.now() - prep.startedAt, inputTokens: res.usage?.input_tokens ?? null, outputTokens: res.usage?.output_tokens ?? null },
+  validation: { acceptedFields: Object.keys(accepted).length, rejectedFields: rejected.length, rejected, textTruncated: prep.truncated, narrative },
+  meta: { fileName: prep.fileName, pageCount: prep.pageCount, model: res.model || 'unknown', promptVersion: prep.promptVersion || 'unknown', processedAt: new Date().toISOString(), durationMs: Date.now() - prep.startedAt, inputTokens: res.usage?.input_tokens ?? null, outputTokens: res.usage?.output_tokens ?? null },
 };
 return [{ json: report }];

@@ -1,0 +1,208 @@
+{
+ "name": "quarry-street-office",
+ "pages": [
+  "Quarry Street Exchange\nFive-story multi-tenant office building | Columbus, Ohio\nAll names, tenants and figures in this memorandum are fictional.\nEXECUTIVE SUMMARY\nQuarry Street Exchange contains 118,400 rentable square feet on floors one through five.\nThe building was completed in 2004, with a lobby and elevator modernization finished in 2021.\nIt is offered at $21.6M, or roughly $182 per rentable square foot.\nThe building is 87.3% occupied by 14 tenants (89.9% leased including one lease not yet commenced).\nThe ground floor includes 6,250 square feet of retail space with separate street entrances.\nThe surface lot has 355 stalls and reaches 71% utilization at its weekday peak.",
+  "HISTORICAL AND ESTIMATED CASH FLOW\nCalendar years ending December 31\n2023A 2024A 2025E % Chg\nTotal Revenue 2,861,300 2,934,600 3,097,200 5.5%\nTotal Operating Expenses (1,273,300) (1,282,200) (1,303,500) 1.7%\nNet Operating Income 1,588,000 1,652,400 1,793,700 8.6%\nTenant Improvement and Leasing Reserve (177,600) (177,600) (177,600) 0.0%\nCash Flow After Reserves 1,410,400 1,474,800 1,616,100 9.6%\nGoing-in capitalization rate (2024 actual NOI): 7.65%\nCapitalization rate on 2025 estimate: 8.30%\nTerminal capitalization rate: 8.25%",
+  "FINANCING QUOTE AND RETURNS\nLoan amount $12,960,000 | Loan to value 60.0% | Interest rate 6.10%\nAnnual debt service $942,440 | DSCR 1.75x | Debt yield 12.8%\nUnderwritten general vacancy is 10.0% of potential revenue.\nTen-year hold: levered IRR 13.2%, unlevered IRR 9.4%, equity multiple 2.35x",
+  "MARKET OVERVIEW\nThe Columbus office market ended the third quarter with 18.6% vacancy across all building classes.\nTwo comparable buildings sold in the past year at an average of $171 per square foot."
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "Quarry Street Exchange",
+    "find": "Quarry Street Exchange",
+    "period": "Current"
+   },
+   {
+    "id": "location",
+    "value": "Columbus, Ohio",
+    "find": "Columbus, Ohio",
+    "period": "Current"
+   },
+   {
+    "id": "assetType",
+    "value": "Office",
+    "find": "multi-tenant office",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 2004,
+    "find": "completed in 2004",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": 21600000,
+    "find": "offered at",
+    "period": "Current"
+   },
+   {
+    "id": "occupancy",
+    "value": 87.3,
+    "find": "87.3%",
+    "period": "Current"
+   },
+   {
+    "id": "retailArea",
+    "value": 6250,
+    "find": "6,250",
+    "period": "Current"
+   },
+   {
+    "id": "parkingUtilization",
+    "value": 71,
+    "find": "355 stalls",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 1652400,
+    "find": "Net Operating Income",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 1793700,
+    "find": "Net Operating Income",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "capRate",
+    "value": 7.65,
+    "find": "Going-in cap",
+    "period": "Current"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 942440,
+    "find": "Annual debt service",
+    "period": "Underwriting"
+   },
+   {
+    "id": "dscr",
+    "value": 1.75,
+    "find": "DSCR",
+    "period": "Underwriting"
+   },
+   {
+    "id": "vacancy",
+    "value": 10,
+    "find": "general vacancy",
+    "period": "Underwriting"
+   },
+   {
+    "id": "irr",
+    "value": 13.2,
+    "find": "Ten-year hold",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "equityMultiple",
+    "value": 2.35,
+    "find": "Ten-year hold",
+    "period": "Projected / pro forma"
+   }
+  ]
+ },
+ "expected": {
+  "location": "Columbus, Ohio",
+  "yearBuilt": 2004,
+  "askingPrice": 21600000,
+  "occupancy": 87.3,
+  "retailArea": 6250,
+  "parkingUtilization": 71,
+  "noi": 1652400,
+  "projectedNoi": 1793700,
+  "capRate": 7.65,
+  "annualDebtService": 942440,
+  "dscr": 1.75,
+  "vacancy": 10,
+  "irr": 13.2,
+  "equityMultiple": 2.35,
+  "pricePerUnit": null
+ },
+ "attacks": [
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 1588000,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "2023, not the latest actual year"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 1793700,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "2025 estimate"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "projectedNoi",
+   "value": 1652400,
+   "find": "Net Operating Income",
+   "period": "Projected / pro forma",
+   "note": "2024 actual"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "noi",
+   "value": 1474800,
+   "find": "Cash Flow After",
+   "period": "Trailing / historical",
+   "note": "cash flow after reserves"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "capRate",
+   "value": 8.25,
+   "find": "Terminal cap",
+   "period": "Current",
+   "note": "terminal cap rate"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "irr",
+   "value": 9.4,
+   "find": "Ten-year hold",
+   "period": "Projected / pro forma",
+   "note": "unlevered IRR on the same line"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "dscr",
+   "value": 12.8,
+   "find": "DSCR",
+   "period": "Underwriting",
+   "note": "debt yield on the same line"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "pricePerUnit",
+   "value": 182,
+   "find": "offered at",
+   "period": "Current",
+   "note": "price per square foot; an office has no unit count"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "units",
+   "value": 14,
+   "find": "14 tenants",
+   "period": "Current",
+   "note": "tenant count"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "vacancy",
+   "value": 18.6,
+   "find": "18.6% vacancy",
+   "period": "Underwriting",
+   "note": "market vacancy"
+  }
+ ]
+}

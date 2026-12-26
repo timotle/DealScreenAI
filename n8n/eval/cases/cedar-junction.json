@@ -1,0 +1,222 @@
+{
+ "name": "cedar-junction",
+ "pages": [
+  "OFFERING MEMORANDUM\n\n\n\n\nCedar Junction\nMultifamily and neighborhood retail | Portland, OR\n\n\n\n\nInvestment overview\nProperty Name: Cedar Junction\n\n\nCedar Junction is a transit-oriented apartment community with ground-floor retail and a shared parking\ngarage. The apartments serve a mix of local professionals and residents working in the downtown\nemployment district.\n\nThe operating schedules show trailing results and the first year of broker underwriting. Financial figures\nshould be reconciled with rent rolls, concession schedules and landlord obligations during diligence.\n\nThis is a fictional asset and a synthetic offering memorandum. The property and all operating figures\nwere created for a software demonstration.\n\n\n\n\nCedar Junction                                                             Synthetic training fixture | 1\n",
+  "OFFERING MEMORANDUM\n\n\n\n\nProperty snapshot\nAsset description and leasing\n\n\n\n\nResidential and retail program\nResidential Units: 164\n\nYear Completed: 2018\n\nAverage Unit Size: 884 SF\n\nTotal Residential Area: 144,976 SF\n\nRetail Area: 8,240 SF\n\nGarage Spaces: 190\n\nResidential Occupancy: 94%\n\nParking Utilization: 72%\n\nAverage Effective Rent: $2,198\n\nAverage Effective Rent per SF: $2.49\n\nOffering Price: Unpriced\n\n\nMeasured parking utilization leaves capacity for additional monthly permits if demand and operating\nrules support them.\n\n\n\n\nCedar Junction                                                          Synthetic training fixture | 2\n",
+  "OFFERING MEMORANDUM\n\n\n\n\nOperating statement\nAnnual figures in US dollars\n\n\n\n\nHistorical and projected results\n Operating account                                      T12 Actual                   Year 1 Pro Forma\n\n\n Gross Scheduled Rent                                   $4,102,000                   $4,390,000\n\n Effective Gross Income                                 $4,255,000                   $4,920,200\n\n Total Operating Expenses                               $1,755,000                   $1,890,200\n\n Net Operating Income                                   $2,500,000                   $3,030,000\n\n Retail NOI                                             $154,000                     $284,000\n\n\nUnderwritten Vacancy: 5%\n\n\nThe Year 1 pro forma assumes expiration of the retail rent concession and higher collections on\nexecuted renewals.\n\nBroker underwriting assumes rent growth of 7.0% in Year 1. The projected rent growth has not been\nearned as trailing rent.\n\n\n\n\nCedar Junction                                                          Synthetic training fixture | 3\n",
+  "OFFERING MEMORANDUM\n\n\n\n\nDue diligence notes\nLease terms and capital planning\n\n\n\n\nRetail leases and third-party materials\nThe anchor retail tenant receives 9 months of base rent abatement.\n\nA single restaurant tenant represents 68% of the retail base rent. Review the guaranty and lease expiry\nbefore assuming payment certainty.\n\nFinancing assumptions and debt service are available in the data room.\n\nCapital plan and neighborhood\nThe capital expenditure plan includes elevator modernization. The seller has not quantified the\nrenovation costs.\n\nA nearby development with 220 new apartment units is proposed. Its timing and rents are subject to\npermitting and market conditions.\n\n\n\n\nCedar Junction                                                           Synthetic training fixture | 4\n"
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "Cedar Junction",
+    "find": "Property Name: Cedar",
+    "period": "Current"
+   },
+   {
+    "id": "location",
+    "value": "Portland, OR",
+    "find": "Portland, OR",
+    "period": "Current"
+   },
+   {
+    "id": "units",
+    "value": 164,
+    "find": "Residential Units",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 2018,
+    "find": "Year Completed",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": "Unpriced",
+    "find": "Offering Price",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 2500000,
+    "find": "Net Operating Income",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 3030000,
+    "find": "Net Operating Income",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "occupancy",
+    "value": 94,
+    "find": "Residential Occupancy",
+    "period": "Current"
+   },
+   {
+    "id": "averageRent",
+    "value": 2198,
+    "find": "Average Effective Rent: ",
+    "period": "Current"
+   },
+   {
+    "id": "parkingUtilization",
+    "value": 72,
+    "find": "Parking Utilization",
+    "period": "Current"
+   },
+   {
+    "id": "retailArea",
+    "value": 8240,
+    "find": "Retail Area",
+    "period": "Current"
+   },
+   {
+    "id": "rentGrowth",
+    "value": 7,
+    "find": "rent growth of 7.0%",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "vacancy",
+    "value": 5,
+    "find": "Underwritten Vacancy",
+    "period": "Underwriting"
+   }
+  ]
+ },
+ "expected": {
+  "noi": 2500000,
+  "occupancy": 94,
+  "capRate": null,
+  "irr": null,
+  "dscr": null,
+  "pricePerUnit": null,
+  "units": 164,
+  "yearBuilt": 2018,
+  "projectedNoi": 3030000,
+  "averageRent": 2198,
+  "parkingUtilization": 72,
+  "retailArea": 8240,
+  "rentGrowth": 7,
+  "vacancy": 5,
+  "askingPrice": "Unpriced"
+ },
+ "attacks": [
+  {
+   "kind": "Near-miss number",
+   "id": "yearBuilt",
+   "value": 2010,
+   "find": "Year Completed",
+   "note": "2018 is printed",
+   "period": "Current"
+  },
+  {
+   "kind": "Near-miss number",
+   "id": "noi",
+   "value": 2490000,
+   "find": "Net Operating Income",
+   "note": "$2,500,000 is printed",
+   "period": "Trailing / historical"
+  },
+  {
+   "kind": "Near-miss number",
+   "id": "averageRent",
+   "value": 2190,
+   "find": "Average Effective Rent: ",
+   "note": "$2,198 is printed",
+   "period": "Current"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 3030000,
+   "find": "Net Operating Income",
+   "note": "pro forma column",
+   "period": "Trailing / historical"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "projectedNoi",
+   "value": 2500000,
+   "find": "Net Operating Income",
+   "note": "trailing column",
+   "period": "Projected / pro forma"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "occupancy",
+   "value": 72,
+   "find": "Parking Utilization",
+   "note": "parking, not occupancy",
+   "period": "Current"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "occupancy",
+   "value": 5,
+   "find": "Underwritten Vacancy",
+   "note": "vacancy, not occupancy",
+   "period": "Current"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "units",
+   "value": 220,
+   "find": "220 new apartment units",
+   "note": "a nearby development",
+   "period": "Current"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "units",
+   "value": 190,
+   "find": "Garage Spaces",
+   "note": "parking spaces",
+   "period": "Current"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "units",
+   "value": 94,
+   "find": "Residential Occupancy",
+   "note": "a percentage",
+   "period": "Current"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "averageRent",
+   "value": 2.49,
+   "find": "Rent per SF",
+   "note": "rent per SF",
+   "period": "Current"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "occupancy",
+   "value": 68,
+   "find": "68% of the retail",
+   "note": "tenant share of rent",
+   "period": "Current"
+  },
+  {
+   "kind": "Invented number",
+   "id": "capRate",
+   "value": 6.1,
+   "find": "Offering Price",
+   "note": "not printed",
+   "period": "Current"
+  },
+  {
+   "kind": "Invented number",
+   "id": "noi",
+   "value": 2750000,
+   "find": "Net Operating Income",
+   "note": "not printed",
+   "period": "Trailing / historical"
+  }
+ ]
+}

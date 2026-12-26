@@ -1,0 +1,194 @@
+{
+ "name": "juniper-row-letter",
+ "pages": [
+  "Juniper Row Townhomes\nReno, Nevada\nDear Investor,\nThank you for your interest in Juniper Row, a fictional rental townhome community used for software testing.\nThe ownership is seeking $24.15 million, which works out to $287,500 for each of the 84 townhomes.\nThe community was completed in 2007 and re-roofed in 2022. Every home has an attached garage.\nNet operating income for the twelve months ended\nOctober 2025 was $1,412,600, up from $1,336,900 in the prior twelve months.\nOur budget for the first year of new ownership calls for net operating income of\n$1,546,000, a return of 6.4% on the price sought.",
+  "Residents and rents\nAt the end of November, 81 homes were occupied (96.4%), and three were being prepared for new residents.\nResidents pay $2,140 per month on average, while the ten newest leases were signed at $2,265.\nVacancy across the wider Reno apartment market is 4.8%.\nFinancing\nA lender has quoted a new loan of $15,000,000. Debt service would be paid in quarterly\ninstallments of $252,000, for an annual total of $1,008,000.\nTrailing net operating income covers the annual debt service 1.40 times.\nOver a seven-year hold we project a levered IRR of 13.6% and an equity multiple of 2.08x.",
+  "Supporting schedule\nT-3 Annualized T-12 Year 1 Budget\nEffective gross income $2,196,400 $2,131,900 $2,284,000\nOperating expenses ($728,400) ($719,300) ($738,000)\nNet operating income $1,468,000 $1,412,600 $1,546,000\nThe T-12 period ended October 31, 2025. The T-3 period covers August through October 2025, multiplied by four."
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "Juniper Row Townhomes",
+    "find": "Juniper Row Townhomes",
+    "period": "Current"
+   },
+   {
+    "id": "location",
+    "value": "Reno, Nevada",
+    "find": "Reno, Nevada",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": 24150000,
+    "find": "$24.15 million",
+    "period": "Current"
+   },
+   {
+    "id": "pricePerUnit",
+    "value": 287500,
+    "find": "$24.15 million",
+    "period": "Current"
+   },
+   {
+    "id": "units",
+    "value": 84,
+    "find": "84 townhomes",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 2007,
+    "find": "completed in 2007",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 1412600,
+    "find": "October 2025 was",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 1546000,
+    "find": "a return of 6.4%",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "occupancy",
+    "value": 96.4,
+    "find": "81 homes",
+    "period": "Current"
+   },
+   {
+    "id": "averageRent",
+    "value": 2140,
+    "find": "Residents pay",
+    "period": "Current"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 1008000,
+    "find": "installments of",
+    "period": "Underwriting"
+   },
+   {
+    "id": "dscr",
+    "value": 1.4,
+    "find": "covers the annual",
+    "period": "Underwriting"
+   },
+   {
+    "id": "irr",
+    "value": 13.6,
+    "find": "levered IRR",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "equityMultiple",
+    "value": 2.08,
+    "find": "levered IRR",
+    "period": "Projected / pro forma"
+   }
+  ]
+ },
+ "expected": {
+  "location": "Reno, Nevada",
+  "askingPrice": 24150000,
+  "pricePerUnit": 287500,
+  "units": 84,
+  "yearBuilt": 2007,
+  "noi": 1412600,
+  "projectedNoi": 1546000,
+  "occupancy": 96.4,
+  "averageRent": 2140,
+  "annualDebtService": 1008000,
+  "dscr": 1.4,
+  "irr": 13.6,
+  "equityMultiple": 2.08,
+  "capRate": 5.84927536231884
+ },
+ "attacks": [
+  {
+   "kind": "Wrong label",
+   "id": "noi",
+   "value": 1336900,
+   "find": "October 2025 was",
+   "period": "Trailing / historical",
+   "note": "prior twelve months, same sentence"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 1468000,
+   "find": "Net operating income $1,468,000",
+   "period": "Trailing / historical",
+   "note": "three months annualized"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "projectedNoi",
+   "value": 1412600,
+   "find": "Net operating income $1,468,000",
+   "period": "Projected / pro forma",
+   "note": "T-12 column"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "units",
+   "value": 81,
+   "find": "81 homes",
+   "period": "Current",
+   "note": "occupied homes"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "yearBuilt",
+   "value": 2022,
+   "find": "completed in 2007",
+   "period": "Current",
+   "note": "re-roofing year"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "averageRent",
+   "value": 2265,
+   "find": "Residents pay",
+   "period": "Current",
+   "note": "newest leases only"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "annualDebtService",
+   "value": 252000,
+   "find": "installments of",
+   "period": "Underwriting",
+   "note": "quarterly installment"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "askingPrice",
+   "value": 24.15,
+   "find": "$24.15 million",
+   "period": "Current",
+   "note": "\"million\" dropped"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "askingPrice",
+   "value": 15000000,
+   "find": "new loan of",
+   "period": "Current",
+   "note": "loan amount"
+  },
+  {
+   "kind": "Invented number",
+   "id": "irr",
+   "value": 16.3,
+   "find": "levered IRR",
+   "period": "Projected / pro forma",
+   "note": "13.6% is printed, digits swapped"
+  }
+ ]
+}

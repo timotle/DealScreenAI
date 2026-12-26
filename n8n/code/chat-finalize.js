@@ -23,12 +23,9 @@ for (const c of out.citations || []) {
 const seen = new Set();
 const unique = citations.filter(c => { const k = c.page + '|' + c.quote; if (seen.has(k)) return false; seen.add(k); return true; });
 
-const numsIn = s => (String(s).match(/-?\d[\d,]*(?:\.\d+)?/g) || []).map(x => Number(x.replace(/,/g, ''))).filter(n => !Number.isNaN(n));
-const support = [...unique.map(c => c.quote), prep.question].join(' ');
-const supportNums = numsIn(support);
-// Ignore period/page labels such as "12-month", "Year 1", "T-12", "page 4" when checking numbers.
-const answerForNums = String(out.answer || '').replace(/\b\d{1,2}[- ]?(month|months|mo|year|yr)s?\b/gi, ' ').replace(/\b(year|yr|t-?|page|p\.|pages|phase|building|floor|level|class)\s*\d{1,4}\b/gi, ' ');
-const unverifiedNumbers = [...new Set(numsIn(answerForNums).filter(n => !supportNums.some(x => Math.abs(x - n) <= Math.max(0.011, Math.abs(n) * 0.005))))];
+// Numbers must match in value and kind; rounding is allowed only to the precision the answer prints.
+const support = [...unique.map(c => c.quote), prep.question].flatMap(t => numberTokens(t));
+const unverifiedNumbers = [...new Set(proseNumbers(out.answer).filter(t => !supportedBy(t, support)).map(t => t.value))];
 
 let status = 'Verified';
 let answer = String(out.answer || '').trim();

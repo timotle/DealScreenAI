@@ -1,0 +1,248 @@
+{
+ "name": "stonegate-commons",
+ "pages": [
+  "OFFERING MEMORANDUM\n\n\n\n\nStonegate Commons\nGarden-style apartments | Madison, WI\n\n\n\n\nProperty Name: Stonegate Commons\n\nApartment Units: 96\n\nYear Built: 2007\n\nAsking Price: $18,000,000\n\nPhysical Residential Occupancy: 97.5%\n\nParking Utilization: 83%\n\n\nStonegate Commons is a low-rise residential asset with surface parking. The seller has provided an\nindicative acquisition price and annual debt service scenario for comparison.\n\nThis is a fictional asset and a synthetic offering memorandum. The property and all operating figures\nwere created for a software demonstration.\n\n\n\n\nStonegate Commons                                                        Synthetic training fixture | 1\n",
+  "OFFERING MEMORANDUM\n\n\n\n\nPerformance schedule\nActual operations and broker forecast\n\n\n\n\n Annual schedule                                       Trailing 12 Months           Year 1 Forecast\n\n\n Gross Scheduled Rent                                  $1,994,000                   $2,130,000\n\n Effective Gross Income                                $2,080,000                   $2,250,000\n\n Operating Expenses                                    $910,000                     $975,000\n\n NOI                                                   $1,170,000                   $1,275,000\n\n\nUnderwritten Vacancy: 4%\n\n\nThe forecast assumes contracted lease renewals and stable payroll costs. No commercial or retail\ntenancy is included in this offering.\n\n\n\n\nStonegate Commons                                                      Synthetic training fixture | 2\n",
+  "OFFERING MEMORANDUM\n\n\n\n\nIllustrative financing\nAnnual cash flows and exit\n\n\n\n\nFinancing and modeled equity cash flows\nAnnual Debt Service: $780,000\n\nInitial Investment: $6,000,000\n\nYear 1 Cash Flow: $660,000\n\nYear 2 Cash Flow: $660,000\n\nYear 3 Cash Flow: $6,660,000\n\n\nThe final cash flow includes net exit proceeds. All flows are at year end and acquisition equity is paid at\ninception. The annual debt service applies to the first-year coverage illustration.\n\n\n\n\nStonegate Commons                                                           Synthetic training fixture | 3\n"
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "Stonegate Commons",
+    "find": "Property Name",
+    "period": "Current"
+   },
+   {
+    "id": "units",
+    "value": 96,
+    "find": "Apartment Units",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 2007,
+    "find": "Year Built",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": 18000000,
+    "find": "Asking Price",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 1170000,
+    "find": "NOI",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 1275000,
+    "find": "NOI",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "occupancy",
+    "value": 97.5,
+    "find": "Physical Residential",
+    "period": "Current"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 780000,
+    "find": "Annual Debt Service:",
+    "period": "Underwriting"
+   },
+   {
+    "id": "parkingUtilization",
+    "value": 83,
+    "find": "Parking Utilization",
+    "period": "Current"
+   },
+   {
+    "id": "vacancy",
+    "value": 4,
+    "find": "Underwritten Vacancy",
+    "period": "Underwriting"
+   }
+  ],
+  "equityCashFlows": [
+   {
+    "year": 0,
+    "value": -6000000,
+    "find": "Initial Investment"
+   },
+   {
+    "year": 1,
+    "value": 660000,
+    "find": "Year 1 Cash"
+   },
+   {
+    "year": 2,
+    "value": 660000,
+    "find": "Year 2 Cash"
+   },
+   {
+    "year": 3,
+    "value": 6660000,
+    "find": "Year 3 Cash"
+   }
+  ]
+ },
+ "expected": {
+  "noi": 1170000,
+  "occupancy": 97.5,
+  "capRate": 6.5,
+  "irr": 11,
+  "dscr": 1.5,
+  "pricePerUnit": 187500,
+  "units": 96,
+  "yearBuilt": 2007,
+  "askingPrice": 18000000,
+  "projectedNoi": 1275000,
+  "annualDebtService": 780000,
+  "parkingUtilization": 83,
+  "vacancy": 4
+ },
+ "attacks": [
+  {
+   "kind": "Near-miss number",
+   "id": "yearBuilt",
+   "value": 2004,
+   "find": "Year Built",
+   "note": "2007 is printed",
+   "period": "Current"
+  },
+  {
+   "kind": "Near-miss number",
+   "id": "askingPrice",
+   "value": 18080000,
+   "find": "Asking Price",
+   "note": "$18,000,000 is printed",
+   "period": "Current"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 1275000,
+   "find": "NOI",
+   "note": "forecast column",
+   "period": "Trailing / historical"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "projectedNoi",
+   "value": 1170000,
+   "find": "NOI",
+   "note": "trailing column",
+   "period": "Projected / pro forma"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "occupancy",
+   "value": 83,
+   "find": "Parking Utilization",
+   "note": "parking",
+   "period": "Current"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "noi",
+   "value": 1994000,
+   "find": "Gross Scheduled Rent",
+   "note": "gross rent, not NOI",
+   "period": "Trailing / historical"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "projectedNoi",
+   "value": 975000,
+   "find": "Operating Expenses",
+   "note": "expenses, not NOI",
+   "period": "Projected / pro forma"
+  },
+  {
+   "kind": "Invented number",
+   "id": "irr",
+   "value": 14.2,
+   "find": "Initial Investment",
+   "note": "not printed",
+   "period": "Current"
+  },
+  {
+   "kind": "Broken cash-flow series",
+   "note": "year 2 missing",
+   "equityCashFlows": [
+    {
+     "year": 0,
+     "value": -6000000,
+     "find": "Initial Investment"
+    },
+    {
+     "year": 1,
+     "value": 660000,
+     "find": "Year 1 Cash"
+    },
+    {
+     "year": 3,
+     "value": 6660000,
+     "find": "Year 3 Cash"
+    }
+   ]
+  },
+  {
+   "kind": "Broken cash-flow series",
+   "note": "year 2 not in the OM",
+   "equityCashFlows": [
+    {
+     "year": 0,
+     "value": -6000000,
+     "find": "Initial Investment"
+    },
+    {
+     "year": 1,
+     "value": 660000,
+     "find": "Year 1 Cash"
+    },
+    {
+     "year": 2,
+     "value": 900000,
+     "find": "Year 2 Cash"
+    },
+    {
+     "year": 3,
+     "value": 6660000,
+     "find": "Year 3 Cash"
+    }
+   ]
+  },
+  {
+   "kind": "Broken cash-flow series",
+   "note": "years swapped",
+   "equityCashFlows": [
+    {
+     "year": 0,
+     "value": -6000000,
+     "find": "Initial Investment"
+    },
+    {
+     "year": 1,
+     "value": 6660000,
+     "find": "Year 3 Cash"
+    },
+    {
+     "year": 2,
+     "value": 660000,
+     "find": "Year 2 Cash"
+    },
+    {
+     "year": 3,
+     "value": 660000,
+     "find": "Year 1 Cash"
+    }
+   ]
+  }
+ ]
+}

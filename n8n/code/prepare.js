@@ -1,6 +1,8 @@
 // n8n Code node: "Prepare excerpts" (Run once for all items)
 const MAX_CHARS = 60000; // ~15k input tokens max per run
 const MODEL = 'gpt-6-luna';
+// Change this whenever the instructions or schema below change. Every report records it.
+const PROMPT_VERSION = '2026-12-26.1';
 const item = $input.first();
 const raw = item.json.text;
 let pageTexts;
@@ -30,7 +32,7 @@ if (total > MAX_CHARS) {
   for (const e of scored) { const size = e.line.length + 18; if (size <= remaining) { selected.push(e); remaining -= size; } }
   selected.sort((a, b) => a.k - b.k);
 }
-const lines = selected.map((e, i) => ({ id: i + 1, page: e.page, text: e.line }));
+const lines = selected.map((e, i) => ({ id: i + 1, page: e.page, text: e.line, n: e.k ?? i }));
 const source = lines.map(l => `[L${l.id}${l.page ? ` p${l.page}` : ''}] ${l.text}`).join('\n');
 
 const FIELD_IDS = ['propertyName','location','assetType','units','yearBuilt','askingPrice','noi','projectedNoi','occupancy','capRate','irr','dscr','pricePerUnit','annualDebtService','equityMultiple','averageRent','parkingUtilization','retailArea','rentGrowth','vacancy'];
@@ -61,10 +63,12 @@ Rules:
 4. noi = trailing / actual / T-12 NOI (period "Trailing / historical"). projectedNoi = Year 1 or pro forma NOI. occupancy = residential (or leased-space) occupancy, never parking. parkingUtilization is separate.
 5. Risks and opportunities: each must cite the single line that best supports it. Consider: rent abatements or concessions, underwriting adjustments, unpriced offering, missing financing assumptions, capital expenditure or deferred maintenance, tenant or retail concentration, lease expirations, new nearby supply/development, aggressive rent growth assumptions, and parking/ancillary income upside. Go through that list one item at a time and include every risk the text supports (usually 5-9). Severity: High when pro forma or Year 1 NOI depends on something not yet in place (an abatement ending, rent growth, expense or tax resets) or one tenant drives material income; Medium for valuation, capital needs, new supply and missing data; Low for minor items. Only include items supported by the text.
 6. equityCashFlows: only if the OM prints a modeled equity cash-flow series. Year 0 = initial equity investment as a NEGATIVE number, then each year's equity cash flow (include exit proceeds in the final year if the OM says so). Otherwise return an empty array.
-7. executiveSummary: 3-5 sentences. investmentThesis: 2-4 sentences. recommendation: Buy, Consider or Pass for initial screening, with a one-sentence rationale. diligenceQuestions: 3-6 concrete questions for the broker.`;
+7. Written parts (executiveSummary, investmentThesis, recommendationRationale, explanations): use only numbers printed in the OM. Do not calculate new ones.
+8. noi and projectedNoi: if the table has several columns, take each from the right column. occupancy: the subject property only, never a submarket, comparable or retail figure. capRate: the going-in cap rate, never an exit or terminal cap rate.
+9. executiveSummary: 3-5 sentences. investmentThesis: 2-4 sentences. recommendation: Buy, Consider or Pass for initial screening, with a one-sentence rationale. diligenceQuestions: 3-6 concrete questions for the broker.`;
 const request = {
   model: MODEL, store: false, max_output_tokens: 6000, reasoning: { effort: 'low' },
   input: [{ role: 'developer', content: instructions }, { role: 'user', content: `OM file: ${fileName}\n\n${source}` }],
   text: { format: { type: 'json_schema', name: 'om_screen', strict: true, schema } },
 };
-return [{ json: { ok: true, request, lines, pageCount, fileName, truncated: selected.length < entries.length, startedAt: $('Check upload').first().json.startedAt } }];
+return [{ json: { ok: true, request, lines, pageCount, fileName, promptVersion: PROMPT_VERSION, ocrPages: item.json.ocrPages || [], truncated: selected.length < entries.length, startedAt: $('Check upload').first().json.startedAt } }];

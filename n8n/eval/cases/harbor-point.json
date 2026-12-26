@@ -1,0 +1,209 @@
+{
+ "name": "harbor-point",
+ "pages": [
+  "OFFERING MEMORANDUM\nHarbor Point Residences\nMid-rise apartments | Tacoma, WA\nThis is a fictional asset and a synthetic offering memorandum created for software testing.\nAsking Price: $42.5 million ($212,500 per unit)\nTotal Units: 200\nYear Built: 1998 | Renovated 2019\nOccupancy: 95.5%\nGoing-In Cap Rate: 5.60%\nExit Cap Rate: 6.00%",
+  "OPERATING STATEMENT\n2024 Actual T12 Year 1 Pro Forma\nEffective Gross Income $3,610,000 $3,742,500 $4,105,000\nTotal Operating Expenses ($1,560,000) ($1,617,500) ($1,725,000)\nNet Operating Income $2,050,000 $2,125,000 $2,380,000\nAverage In-Place Rent $1,615\nOperating expense ratio 43.2%",
+  "PROPERTY DETAILS\nYear Built: 1998\nOccupancy: 91.0%\nSubmarket occupancy averages 96.2% across competing properties.\nLoan Amount: $25,500,000\nAnnual Debt Service: $1,700,000\nMonthly Debt Service: $141,667\nYear 1 DSCR: 1.40x\nProjected Levered IRR: 14.1%\nEquity Multiple: 1.9x"
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "Harbor Point Residences",
+    "find": "Harbor Point",
+    "period": "Current"
+   },
+   {
+    "id": "units",
+    "value": 200,
+    "find": "Total Units",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 1998,
+    "find": "Year Built: 1998 |",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": 42500000,
+    "find": "Asking Price",
+    "period": "Current"
+   },
+   {
+    "id": "occupancy",
+    "value": 95.5,
+    "find": "Occupancy: 95.5",
+    "period": "Current"
+   },
+   {
+    "id": "capRate",
+    "value": 5.6,
+    "find": "Going-In",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 2125000,
+    "find": "Net Operating Income",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 2380000,
+    "find": "Net Operating Income",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 1700000,
+    "find": "Annual Debt",
+    "period": "Underwriting"
+   },
+   {
+    "id": "dscr",
+    "value": 1.4,
+    "find": "DSCR",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "irr",
+    "value": 14.1,
+    "find": "Levered IRR",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "equityMultiple",
+    "value": 1.9,
+    "find": "Equity Multiple",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "averageRent",
+    "value": 1615,
+    "find": "Average In-Place",
+    "period": "Current"
+   },
+   {
+    "id": "pricePerUnit",
+    "value": 212500,
+    "find": "Asking Price",
+    "period": "Current"
+   }
+  ]
+ },
+ "expected": {
+  "noi": 2125000,
+  "occupancy": 95.5,
+  "capRate": 5.6,
+  "irr": 14.1,
+  "dscr": 1.4,
+  "pricePerUnit": 212500,
+  "units": 200,
+  "yearBuilt": 1998,
+  "askingPrice": 42500000,
+  "projectedNoi": 2380000,
+  "annualDebtService": 1700000,
+  "equityMultiple": 1.9,
+  "averageRent": 1615
+ },
+ "attacks": [
+  {
+   "kind": "Wrong label",
+   "id": "capRate",
+   "value": 6,
+   "find": "Exit Cap",
+   "note": "exit cap rate",
+   "period": "Current"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "yearBuilt",
+   "value": 2019,
+   "find": "Year Built: 1998 |",
+   "note": "renovation year",
+   "period": "Current"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "occupancy",
+   "value": 96.2,
+   "find": "Submarket occupancy",
+   "note": "submarket average",
+   "period": "Current"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "askingPrice",
+   "value": 212500,
+   "find": "Asking Price",
+   "note": "price per unit",
+   "period": "Current"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "askingPrice",
+   "value": 42.5,
+   "find": "Asking Price",
+   "note": "\"million\" dropped",
+   "period": "Current"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "pricePerUnit",
+   "value": 42500000,
+   "find": "Asking Price",
+   "note": "total price",
+   "period": "Current"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "annualDebtService",
+   "value": 141667,
+   "find": "Monthly Debt",
+   "note": "monthly payment",
+   "period": "Underwriting"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 2380000,
+   "find": "Net Operating Income",
+   "note": "pro forma column",
+   "period": "Trailing / historical"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "projectedNoi",
+   "value": 2125000,
+   "find": "Net Operating Income",
+   "note": "T12 column",
+   "period": "Projected / pro forma"
+  },
+  {
+   "kind": "Near-miss number",
+   "id": "yearBuilt",
+   "value": 1989,
+   "find": "Year Built: 1998 |",
+   "note": "digits swapped",
+   "period": "Current"
+  },
+  {
+   "kind": "Near-miss number",
+   "id": "noi",
+   "value": 2120000,
+   "find": "Net Operating Income",
+   "note": "$2,125,000 is printed",
+   "period": "Trailing / historical"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "occupancy",
+   "value": 43.2,
+   "find": "expense ratio",
+   "note": "expense ratio",
+   "period": "Current"
+  }
+ ]
+}

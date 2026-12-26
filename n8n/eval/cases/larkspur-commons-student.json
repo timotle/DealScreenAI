@@ -1,0 +1,182 @@
+{
+ "name": "larkspur-commons-student",
+ "pages": [
+  "LARKSPUR COMMONS\nPurpose-Built Student Housing\nEugene, Oregon\nConfidential Offering Memorandum. This property is fictional and was invented for software testing.\n312 Beds | 96 Units | Built 2011\n$38,400,000\nOffering Price\n$123,077\nPrice Per Bed\n93.6%\nCurrent Occupancy\n97.1%\nPreleased for Fall 2026",
+  "FINANCIAL SUMMARY\nLine Item\nAY 2026-27 Pro Forma\n$ / Bed\nTrailing 12 (Aug 2025)\n$ / Bed\nGross Potential Rent $3,931,200 $12,600 $3,706,560 $11,880\nVacancy and Concessions ($196,560) ($630) ($237,220) ($760)\nOther Income $168,480 $540 $146,640 $470\nEffective Gross Income $3,903,120 $12,510 $3,615,980 $11,590\nOperating Expenses ($1,560,000) ($5,000) ($1,497,600) ($4,800)\nNet Operating Income $2,343,120 $7,510 $2,118,380 $6,790\nPro forma yield on offering price 6.10%\nBeds are leased individually on twelve-month contracts with parental guaranties.",
+  "FINANCING AND ASSUMPTIONS\nA buyer may assume the existing $23,040,000 mortgage, which bears interest at 5.25% through 2030.\nPayments are interest only: $100,800 per month, or $1,209,600 per year.\nThe loan agreement requires a minimum debt service coverage ratio of 1.25x, tested annually.\nBeginning in the second year, the model grows rents 3.0% annually and expenses 2.75% annually.\nParking permits sold: 171 of 190 spaces (90.0% utilization)\nUniversity enrollment has increased 1.8% per year since 2019."
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "LARKSPUR COMMONS",
+    "find": "LARKSPUR COMMONS",
+    "period": "Current"
+   },
+   {
+    "id": "location",
+    "value": "Eugene, Oregon",
+    "find": "Eugene, Oregon",
+    "period": "Current"
+   },
+   {
+    "id": "assetType",
+    "value": "Student Housing",
+    "find": "Student Housing",
+    "period": "Current"
+   },
+   {
+    "id": "units",
+    "value": 96,
+    "find": "96 Units",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 2011,
+    "find": "Built 2011",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": 38400000,
+    "find": "$38,400,000",
+    "period": "Current"
+   },
+   {
+    "id": "occupancy",
+    "value": 93.6,
+    "find": "93.6%",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 2118380,
+    "find": "Net Operating Income",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 2343120,
+    "find": "Net Operating Income",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 1209600,
+    "find": "Payments are interest only",
+    "period": "Current"
+   },
+   {
+    "id": "rentGrowth",
+    "value": 3,
+    "find": "grows rents",
+    "period": "Underwriting"
+   },
+   {
+    "id": "parkingUtilization",
+    "value": 90,
+    "find": "Parking permits",
+    "period": "Current"
+   }
+  ]
+ },
+ "expected": {
+  "location": "Eugene, Oregon",
+  "units": 96,
+  "yearBuilt": 2011,
+  "askingPrice": 38400000,
+  "occupancy": 93.6,
+  "noi": 2118380,
+  "projectedNoi": 2343120,
+  "annualDebtService": 1209600,
+  "rentGrowth": 3,
+  "parkingUtilization": 90,
+  "capRate": 5.516614583333333,
+  "dscr": 1.751306216931217,
+  "pricePerUnit": 400000,
+  "irr": null
+ },
+ "attacks": [
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 2343120,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "pro forma column is printed first"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "projectedNoi",
+   "value": 2118380,
+   "find": "Net Operating Income",
+   "period": "Projected / pro forma",
+   "note": "trailing column"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "noi",
+   "value": 6790,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "per-bed column"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "units",
+   "value": 312,
+   "find": "312 Beds",
+   "period": "Current",
+   "note": "beds, not units"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "occupancy",
+   "value": 97.1,
+   "find": "97.1%",
+   "period": "Current",
+   "note": "preleasing for next fall, label on the next line"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "pricePerUnit",
+   "value": 123077,
+   "find": "$123,077",
+   "period": "Current",
+   "note": "price per bed"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "dscr",
+   "value": 1.25,
+   "find": "minimum debt service",
+   "period": "Underwriting",
+   "note": "loan covenant minimum"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "annualDebtService",
+   "value": 100800,
+   "find": "Payments are interest only",
+   "period": "Current",
+   "note": "monthly payment on the same line"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "rentGrowth",
+   "value": 2.75,
+   "find": "grows rents",
+   "period": "Underwriting",
+   "note": "expense growth on the same line"
+  },
+  {
+   "kind": "Near-miss number",
+   "id": "askingPrice",
+   "value": 34800000,
+   "find": "$38,400,000",
+   "period": "Current",
+   "note": "digits swapped"
+  }
+ ]
+}

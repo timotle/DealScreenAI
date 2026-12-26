@@ -1,0 +1,278 @@
+{
+ "name": "cedar-gap-retail",
+ "pages": [
+  "CEDAR GAP PLAZA\nNeighborhood Retail Strip Center\nChattanooga, Tennessee\nFictional property. Synthetic marketing package for software testing only.\nASKING PRICE\n$3.2M\nCAP RATE\n6.85%\nGROSS LEASABLE AREA\n16,400 SF\nYEAR BUILT / RENOVATED\n1987 / 2014",
+  "INVESTMENT SUMMARY\nThe seller is asking $3.2 million for this seven-suite center on Cedar Gap Road.\nSix suites are leased, bringing occupancy to 91.5% of the leasable area.\nOne 1,400 square foot end cap is available and has never been offered to the open market.\nContract rents increase 2.5% per year on average, and tenants reimburse taxes and insurance.\nSimilar centers in Hamilton County report average occupancy of 94.7%.",
+  "INCOME STATEMENT\nAccount % of EGI TTM $/SF Year 1\nEffective Gross Income 100.0% 318,600 19.43 331,900\nTotal Expenses 31.2% 99,400 6.06 101,900\nNet Operating Income 68.8% 219,200 13.37 230,000\nTTM is the trailing twelve months through October 2025.\nPROPOSED DEBT\nFirst mortgage of $2,112,000 (66% of price)\nAnnual debt service: $148,900\nCoverage (DSCR) on TTM income: 1.47x\nDebt yield: 10.4%",
+  "PROJECTED CASH FLOW TO EQUITY\nYear 0 ($1,088,000) equity invested at closing\nYear 1 $81,100\nYear 2 $86,400\nYear 3 $91,800\nYear 4 $97,400\nYear 5 $1,452,000 including net sale proceeds\nTotal equity multiple 1.66x\nSale at the end of year five assumes a 7.25% exit cap rate."
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "CEDAR GAP PLAZA",
+    "find": "CEDAR GAP PLAZA",
+    "period": "Current"
+   },
+   {
+    "id": "location",
+    "value": "Chattanooga, Tennessee",
+    "find": "Chattanooga, Tennessee",
+    "period": "Current"
+   },
+   {
+    "id": "assetType",
+    "value": "Retail",
+    "find": "Retail Strip",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": 3200000,
+    "find": "$3.2M",
+    "period": "Current"
+   },
+   {
+    "id": "capRate",
+    "value": 6.85,
+    "find": "6.85%",
+    "period": "Current"
+   },
+   {
+    "id": "retailArea",
+    "value": 16400,
+    "find": "16,400 SF",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 1987,
+    "find": "1987 / 2014",
+    "period": "Current"
+   },
+   {
+    "id": "occupancy",
+    "value": 91.5,
+    "find": "91.5%",
+    "period": "Current"
+   },
+   {
+    "id": "rentGrowth",
+    "value": 2.5,
+    "find": "Contract rents",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 219200,
+    "find": "Net Operating Income",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 230000,
+    "find": "Net Operating Income",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 148900,
+    "find": "Annual debt service",
+    "period": "Underwriting"
+   },
+   {
+    "id": "dscr",
+    "value": 1.47,
+    "find": "Coverage (DSCR)",
+    "period": "Underwriting"
+   },
+   {
+    "id": "equityMultiple",
+    "value": 1.66,
+    "find": "equity multiple",
+    "period": "Projected / pro forma"
+   }
+  ],
+  "equityCashFlows": [
+   {
+    "year": 0,
+    "value": -1088000,
+    "find": "Year 0"
+   },
+   {
+    "year": 1,
+    "value": 81100,
+    "find": "Year 1 $"
+   },
+   {
+    "year": 2,
+    "value": 86400,
+    "find": "Year 2 $"
+   },
+   {
+    "year": 3,
+    "value": 91800,
+    "find": "Year 3 $"
+   },
+   {
+    "year": 4,
+    "value": 97400,
+    "find": "Year 4 $"
+   },
+   {
+    "year": 5,
+    "value": 1452000,
+    "find": "Year 5 $"
+   }
+  ]
+ },
+ "expected": {
+  "location": "Chattanooga, Tennessee",
+  "askingPrice": 3200000,
+  "capRate": 6.85,
+  "retailArea": 16400,
+  "yearBuilt": 1987,
+  "occupancy": 91.5,
+  "rentGrowth": 2.5,
+  "noi": 219200,
+  "projectedNoi": 230000,
+  "annualDebtService": 148900,
+  "dscr": 1.47,
+  "equityMultiple": 1.66,
+  "irr": 12.104291,
+  "pricePerUnit": null
+ },
+ "attacks": [
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 230000,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "Year 1 column"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "projectedNoi",
+   "value": 219200,
+   "find": "Net Operating Income",
+   "period": "Projected / pro forma",
+   "note": "TTM column"
+  },
+  {
+   "kind": "Near-miss number",
+   "id": "noi",
+   "value": 212900,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "digits swapped"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "yearBuilt",
+   "value": 2014,
+   "find": "1987 / 2014",
+   "period": "Current",
+   "note": "renovation year; label is on the line above"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "askingPrice",
+   "value": 3200,
+   "find": "$3.2M",
+   "period": "Current",
+   "note": "M read as thousand"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "askingPrice",
+   "value": 2112000,
+   "find": "First mortgage",
+   "period": "Current",
+   "note": "loan amount"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "capRate",
+   "value": 7.25,
+   "find": "7.25%",
+   "period": "Current",
+   "note": "exit cap rate"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "occupancy",
+   "value": 94.7,
+   "find": "Similar centers",
+   "period": "Current",
+   "note": "county average"
+  },
+  {
+   "kind": "Broken cash flow series",
+   "note": "year 3 is missing",
+   "equityCashFlows": [
+    {
+     "year": 0,
+     "value": -1088000,
+     "find": "Year 0"
+    },
+    {
+     "year": 1,
+     "value": 81100,
+     "find": "Year 1 $"
+    },
+    {
+     "year": 2,
+     "value": 86400,
+     "find": "Year 2 $"
+    },
+    {
+     "year": 4,
+     "value": 97400,
+     "find": "Year 4 $"
+    },
+    {
+     "year": 5,
+     "value": 1452000,
+     "find": "Year 5 $"
+    }
+   ]
+  },
+  {
+   "kind": "Broken cash flow series",
+   "note": "year 0 investment entered as a positive number",
+   "equityCashFlows": [
+    {
+     "year": 0,
+     "value": 1088000,
+     "find": "Year 0"
+    },
+    {
+     "year": 1,
+     "value": 81100,
+     "find": "Year 1 $"
+    },
+    {
+     "year": 2,
+     "value": 86400,
+     "find": "Year 2 $"
+    },
+    {
+     "year": 3,
+     "value": 91800,
+     "find": "Year 3 $"
+    },
+    {
+     "year": 4,
+     "value": 97400,
+     "find": "Year 4 $"
+    },
+    {
+     "year": 5,
+     "value": 1452000,
+     "find": "Year 5 $"
+    }
+   ]
+  }
+ ]
+}
