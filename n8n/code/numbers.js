@@ -1,7 +1,7 @@
 // Shared number helpers. assemble.mjs puts this file in front of finalize.js and chat-finalize.js,
 // because an n8n Code node cannot import a module.
 // A printed number is only a match when both its value and its kind (dollars, percent, multiple, count) fit.
-const PER = '(unit|townhome|apartment|home|door|key|bed|sf|psf|rsf|nrsf|sq\\.?\\s*ft|square foot|month|mo|year)\\b';
+const PER = '(unit|townhome|apartment|home|door|key|bed|site|sf|psf|rsf|nrsf|sq\\.?\\s*ft|square foot|month|mo|year)\\b';
 const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
 const AFTER_MONTH = new RegExp(`\\b${MONTH}\\.?\\s+(\\d{1,2},?\\s+)?$`, 'i');
 const kindless = m => !m[3] && !m[6] && !m[7] && !m[8] && !m[9] && !m[5].includes(',');

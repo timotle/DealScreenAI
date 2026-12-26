@@ -1,0 +1,160 @@
+{
+ "name": "calloway-crossing-nnn",
+ "pages": [
+  "ABSOLUTE NNN GROCERY INVESTMENT\nCALLOWAY CROSSING MARKET\n8805 Calloway Road, Vesper Ridge, Texas\nTenant: Orrin & Tate Grocers (corporate guaranty)\nAll names, places and figures are fictional and were written for software testing.\nOFFERING SUMMARY\nPRICE $9,875,000 CAP RATE 5.60%\nBUILDING SIZE 41,300 SF LOT SIZE 5.10 AC\nPRICE / SF $239.10 RENT / SF $13.39\nYEAR BUILT 2017 LEASE EXPIRATION 12/31/2037\nCURRENT NOI $553,000 LANDLORD RESPONSIBILITIES None",
+  "LEASE ABSTRACT & RENT SCHEDULE\nThe property is 100% occupied by a single tenant under a 20-year lease that commenced January 1, 2018.\nPeriod Annual Rent Monthly Rent Rent/SF Return\n1/1/2018 - 12/31/2022 $502,727 $41,894 $12.17 5.09%\n1/1/2023 - 12/31/2027 (current) $553,000 $46,083 $13.39 5.60%\n1/1/2028 - 12/31/2032 $608,300 $50,692 $14.73 6.16%\n1/1/2033 - 12/31/2037 $669,130 $55,761 $16.20 6.78%\nRenewal options: four, five-year, each with a 10% increase\nStore-level EBITDAR covers rent 3.1x based on tenant-reported 2024 results.\nRetail occupancy within a three-mile radius is 97.4%.",
+  "ACQUISITION FINANCING (INDICATIVE)\nNew first mortgage of $5,925,000, 60% loan-to-price\n5.90% fixed, 30-year amortization, 10-year term\nMonthly payment $35,143\nAnnual payment (P&I) $421,716\nEquity required $3,950,000 before closing costs"
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "Calloway Crossing Market",
+    "find": "CALLOWAY CROSSING MARKET",
+    "period": "Current"
+   },
+   {
+    "id": "location",
+    "value": "Vesper Ridge, Texas",
+    "find": "8805 Calloway",
+    "period": "Current"
+   },
+   {
+    "id": "assetType",
+    "value": "Absolute NNN Grocery",
+    "find": "ABSOLUTE NNN",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": 9875000,
+    "find": "PRICE $9,875,000",
+    "period": "Current"
+   },
+   {
+    "id": "capRate",
+    "value": 5.6,
+    "find": "PRICE $9,875,000",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 2017,
+    "find": "YEAR BUILT",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 553000,
+    "find": "CURRENT NOI",
+    "period": "Current"
+   },
+   {
+    "id": "occupancy",
+    "value": 100,
+    "find": "100% occupied",
+    "period": "Current"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 421716,
+    "find": "Annual payment",
+    "period": "Underwriting"
+   }
+  ]
+ },
+ "expected": {
+  "askingPrice": 9875000,
+  "capRate": 5.6,
+  "yearBuilt": 2017,
+  "noi": 553000,
+  "occupancy": 100,
+  "annualDebtService": 421716,
+  "dscr": 1.3113090326191086,
+  "pricePerUnit": null,
+  "irr": null,
+  "equityMultiple": null
+ },
+ "attacks": [
+  {
+   "kind": "Wrong label",
+   "id": "askingPrice",
+   "value": 5925000,
+   "find": "New first mortgage",
+   "period": "Current",
+   "note": "loan amount"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "capRate",
+   "value": 6.16,
+   "find": "1/1/2028",
+   "period": "Current",
+   "note": "return after the 2028 rent step"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "capRate",
+   "value": 5.09,
+   "find": "1/1/2018 -",
+   "period": "Current",
+   "note": "return on the expired rent step"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 608300,
+   "find": "1/1/2028",
+   "period": "Current",
+   "note": "2028 rent step, not yet in effect"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "noi",
+   "value": 46083,
+   "find": "(current)",
+   "period": "Current",
+   "note": "monthly rent"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "dscr",
+   "value": 3.1,
+   "find": "EBITDAR",
+   "period": "Current",
+   "note": "tenant rent coverage, not debt coverage"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "occupancy",
+   "value": 97.4,
+   "find": "three-mile radius",
+   "period": "Current",
+   "note": "trade area average"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "yearBuilt",
+   "value": 2018,
+   "find": "100% occupied",
+   "period": "Current",
+   "note": "lease commencement year"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "annualDebtService",
+   "value": 35143,
+   "find": "Monthly payment",
+   "period": "Underwriting",
+   "note": "monthly payment"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "pricePerUnit",
+   "value": 239.1,
+   "find": "PRICE / SF",
+   "period": "Current",
+   "note": "price per square foot"
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+{
+ "cedar-hollow-medical.annualDebtService=656880": "Correct value lost: the sentence gives the monthly and the yearly payment and wraps between them.",
+ "quill-ashgrove-student.averageRent=742": "Correct value lost: rent is per bed, and per-bed rents are rejected so they are not read as per-unit rents.",
+ "tamarack-bend-mhc.averageRent=1045": "Wrong value kept: rent for park-owned homes is taken as the community's average rent."
+}

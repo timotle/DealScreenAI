@@ -22,24 +22,24 @@ const toNum = (v) => typeof v === 'number' ? v : (() => { const s = String(v).re
 // ---------- What each field must look like on its cited line ----------
 // own: words that label the value. not: words that make it a different value, even next to the right label.
 // kinds: how the number may be printed. 'plain' covers tables that leave out $ or %.
-const UNIT_WORDS = 'units?|apartments?|residences|homes|doors|keys|townhomes|suites';
-const OTHER_MARKET = 'submarket|sub-market|market|metro|competing|competitive|comparable|comps?|peers?|nearby|neighboring|similar|county|citywide';
+const UNIT_WORDS = 'units?|apartments?|residences|homes|doors|keys?|sites?|townhomes|suites';
+const OTHER_MARKET = 'submarket|sub-market|market|metro|competing|competitive|comparable|comps?|peers?|nearby|neighboring|similar|county|citywide|region|regional|radius|trade area|competitors?';
 const RULES = {
-  noi: { name: 'NOI', own: /\bn\.?o\.?i\b|net operating income/i, not: /retail|commercial|per unit|prior|previous|preceding/i, kinds: ['usd', 'plain'], money: true, period: 'hist' },
-  projectedNoi: { name: 'pro forma NOI', own: /\bn\.?o\.?i\b|net operating income/i, not: /retail|commercial|per unit/i, kinds: ['usd', 'plain'], money: true, period: 'proj' },
+  noi: { name: 'NOI', own: /\bn\.?o\.?i\b|net operating income/i, not: /retail|commercial|per (unit|bed|key|site|sf)\b|prior|previous|preceding/i, kinds: ['usd', 'plain'], money: true, period: 'hist' },
+  projectedNoi: { name: 'pro forma NOI', own: /\bn\.?o\.?i\b|net operating income/i, not: /retail|commercial|per (unit|bed|key|site|sf)\b/i, kinds: ['usd', 'plain'], money: true, period: 'proj' },
   askingPrice: { name: 'asking price', own: /\bask|price|pricing|offered (at|for)|guidance|seeking/i, not: /assessed|loan|mortgage|per unit|per sf|replacement|last (sale|sold)|purchased|sold for|traded/i, kinds: ['usd', 'plain'], money: true, per: [] },
-  pricePerUnit: { name: 'price per unit', own: /per (unit|door|key|apartment|home)|\/\s?(unit|door|key)|price/i, not: /rent|noi|expense|reserve|per bed|tax|sold|traded|comparable/i, kinds: ['usd', 'plain'], per: ['unit', 'door', 'key', 'apartment', 'home', 'townhome'] },
-  annualDebtService: { name: 'annual debt service', own: /debt service|payments?\b|principal (and|&) interest|\bp\s?&\s?i\b/i, not: /month|quarter|semi-?annual|coverage|dscr|after debt|cash flow/i, kinds: ['usd', 'plain'], money: true, per: ['year'] },
-  averageRent: { name: 'average rent', own: /rents?\b|residents pay|average (monthly )?rate/i, not: /growth|newest|per (sf|square)|psf|concession|gross|retail|market|bed/i, kinds: ['usd', 'plain'], per: ['month', 'mo', 'unit', 'apartment', 'home', 'townhome'] },
+  pricePerUnit: { name: 'price per unit', own: /per (unit|door|key|site|apartment|home)|\/\s?(unit|door|key|site)|price/i, not: /rent|noi|expense|reserve|per bed|tax|sold|traded|comparable/i, kinds: ['usd', 'plain'], per: ['unit', 'door', 'key', 'site', 'apartment', 'home', 'townhome'] },
+  annualDebtService: { name: 'annual debt service', own: /debt service|payments?\b|principal (and|&) interest|\bp\s?&\s?i\b/i, not: /month|quarter|semi-?annual|coverage|dscr|after debt|cash flow|once |amortization (begins|starts)|after (the )?(interest|io)\b/i, kinds: ['usd', 'plain'], money: true, per: ['year'] },
+  averageRent: { name: 'average rent', own: /rents?\b|residents pay|average (monthly )?rate/i, not: /growth|newest|per (sf|square)|psf|concession|gross|retail|market|bed/i, kinds: ['usd', 'plain'], per: ['month', 'mo', 'unit', 'site', 'apartment', 'home', 'townhome'] },
   occupancy: { name: 'occupancy', own: /occup|\bleased/i, not: new RegExp(`parking|garage|vacan|economic|pre-?leas|break-?even|\\b(${OTHER_MARKET})\\b`, 'i'), kinds: ['pct'] },
   vacancy: { name: 'vacancy', own: /vacan/i, not: new RegExp(`\\b(${OTHER_MARKET})\\b`, 'i'), kinds: ['pct'] },
   parkingUtilization: { name: 'parking utilization', own: /parking|garage|stalls|spaces|utiliz/i, not: /ratio|residential/i, kinds: ['pct'] },
   rentGrowth: { name: 'rent growth', own: /(rent|revenue|income)s?\b.*(growth|increase|escalat|grow|rise|bump)|(growth|increase|escalat|grow|rise|bump).*\brents?|rent growth/i, not: /expense/i, kinds: ['pct'] },
   capRate: { name: 'cap rate', own: /cap(italization)?\.?[- ]rate|\bcap\b/i, not: new RegExp(`exit|terminal|reversion|residual|stabilized|pro[- ]?forma|y(ea)?r\\.? (\\d+|one)\\b|\\b(${OTHER_MARKET})\\b`, 'i'), kinds: ['pct'] },
-  irr: { name: 'IRR', own: /\birr\b|internal rate of return/i, not: null, kinds: ['pct'] },
-  dscr: { name: 'DSCR', own: /dscr|\bdcr\b|debt[- ](service[- ])?cover|cover(s|age|ing)?\b/i, not: /minimum|required|covenant|break-?even|no less than|at least|lender/i, kinds: ['x', 'plain'] },
+  irr: { name: 'IRR', own: /\birr\b|internal rate of return/i, not: /typically|\b(sector|market)\b/i, kinds: ['pct'] },
+  dscr: { name: 'DSCR', own: /dscr|\bdcr\b|debt[- ](service[- ])?cover|cover(s|age|ing)?\b/i, not: /minimum|required|covenant|break-?even|no less than|at least|lender|ebitda|covers? rent|rent cover/i, kinds: ['x', 'plain'] },
   equityMultiple: { name: 'equity multiple', own: /multiple|moic/i, not: /unlevered/i, kinds: ['x', 'plain'] },
-  units: { name: 'units', own: new RegExp(`\\b(${UNIT_WORDS})\\b`, 'i'), not: new RegExp(`\\b(${OTHER_MARKET}|proposed|planned|pipeline|under construction|parking|garage|spaces|stalls|size|affordable|occupied|vacant|leased|rented|available|renovated|remaining)\\b`, 'i'), kinds: ['plain'], integer: true, noun: true, per: [] },
+  units: { name: 'units', own: new RegExp(`\\b(${UNIT_WORDS})\\b`, 'i'), not: new RegExp(`\\b(${OTHER_MARKET}|proposed|planned|pipeline|under construction|parking|garage|spaces|stalls|size|affordable|occupied|vacant|leased|rented|available|renovated|remaining|phase|additional)\\b`, 'i'), kinds: ['plain'], integer: true, noun: true, per: [] },
   yearBuilt: { name: 'year built', own: /built|year completed|completed|construct|vintage|delivered|opened|developed/i, not: /renovat|remodel|refurbish|updated|upgrad|moderni[sz]|expan|acquired|purchased/i, kinds: ['plain', 'date'], integer: true, year: true },
   retailArea: { name: 'retail area', own: /retail|commercial|\bgla\b|leasable|rentable|\b[nr]*sf\b|square feet/i, not: /acre|parking|per (sf|square)/i, kinds: ['plain'] },
 };
@@ -103,17 +103,19 @@ function stackedLabel(src) {
 const HIST = /\b(12|twelve) months end|\bt-?\s?12\b|\bttm\b|\btrailing\b|\bactuals?\b|\bhistorical\b|\bin-?place\b|\bcurrent\b|\b20\d\d\s?a\b/i;
 const PROJ = /pro[- ]?forma|\by(ea)?r\.?\s?(1|one)\b|\bforecast\w*|\bproject(ed|ion)\b|\bstabilized\b|\bunderwr\w+|\bbudget\w*|\b20\d\d\s?[ef]\b|\bfirst[- ]year\b/i;
 function headerCells(text) {
-  const re = /(t-?\s?3(?:\s*annualized)?\b)|(t-?\s?12\b|ttm\b|trailing(?:\s*(?:12|twelve)[- ]?months?)?)|(20\d\d)\s?(a|e|f)?\b|(y(?:ea)?r\.?\s?(?:\d{1,2}|one)\b)|(%\s*(?:of\s+\w+|chg|change|var\w*|egi)?|\bvariance\b|\bchange\b)|((?:\$\s?\/|\$\s?per\s|per\s|\/)\s*(?:unit|sf|rsf|bed|door|key)\b|\bpsf\b)|(pro[- ]?forma|stabilized|projected|forecast|budget|underwriting|underwritten)|(actuals?|historical|in-?place|current|annualized)/gi;
+  const re = /(t-?\s?3(?:\s*annualized)?\b)|(t-?\s?12\b|ttm\b|trailing(?:\s*(?:12|twelve)[- ]?months?)?)|(20\d\d)(?:[-–/]\d\d)?\s?(a|e|f)?\b|(y(?:ea)?r\.?\s?(?:\d{1,2}|one)\b)|(%\s*(?:of\s+\w+|chg|change|var\w*|egi)?|\bvariance\b|\bchange\b)|((?:\$\s?\/|\$\s?per\s|per\s|\/)\s*(?:unit|sf|rsf|bed|door|key)\b|\bpsf\b)|(pro[- ]?forma|stabilized|projected|forecast|budget|underwriting|underwritten)|(actuals?|historical|in-?place|current|annualized)/gi;
   const cells = []; let m, end = 0, used = 0;
   while ((m = re.exec(text))) {
     const cell = m[1] ? { cls: 'hist', rank: 1 } : m[2] ? { cls: 'hist', rank: 9999 } : m[3] ? { cls: /[ef]/i.test(m[4] || '') ? 'proj' : 'hist', rank: Number(m[3]), bare: !m[4] }
-      : m[5] ? { cls: /[^\d]1$|one$/i.test(m[5]) ? 'proj' : 'later' } : m[6] ? { cls: 'pct' } : m[7] ? { cls: 'per' } : m[8] ? { cls: 'proj', word: true } : { cls: 'hist', rank: 9998, word: true };
+      : m[5] ? { cls: /[^\d]1$|one$/i.test(m[5]) ? 'proj' : 'later' } : m[6] ? { cls: 'pct' } : m[7] ? { cls: 'per' } : m[8] ? { cls: 'proj', word: true, lead: true } : { cls: 'hist', rank: 9998, word: true };
     const last = cells[cells.length - 1];
     // "T12 Actual", "2025 Budget" and "Year 1 Pro Forma" are one column each.
     const joined = last && !text.slice(end, m.index).replace(/[()\s]/g, '');
     // "Pro Forma/Unit" is a per-unit column.
     if (joined && cell.cls === 'per' && m[0].startsWith('/') && last.word) last.cls = 'per';
     else if (joined && cell.word && !last.word && !['pct', 'per'].includes(last.cls)) { if (last.bare) last.cls = cell.cls; last.word = true; }
+    // "Pro Forma Yr 1"
+    else if (joined && last.lead && m[5]) { last.cls = cell.cls; last.lead = false; }
     else cells.push(cell);
     used += m[0].length; end = m.index + m[0].length;
   }
@@ -173,7 +175,7 @@ const inThousands = src => { const from = thousandsFrom.get(src.page), at = inde
 const moneyValue = (t, src) => (inThousands(src) && !t.scaled && Math.abs(t.value) < 1e6 ? t.value * 1000 : t.value);
 const wholeDoc = prep.lines.map(l => l.text).join('\n');
 const hasHomes = /apartment|multifamily|residential/i.test(wholeDoc);
-const hasLevered = /(^|[^n])levered irr/im.test(wholeDoc);
+const hasLevered = /(^|[^n])levered (irr|cash flow)/im.test(wholeDoc);
 
 /** Checks one extracted number against its cited line: same value, same kind, right label, right period. */
 function checkNumber(id, value, src) {
@@ -215,7 +217,7 @@ function checkNumber(id, value, src) {
       if (t.per && rule.per && !rule.per.includes(t.per)) return no(`The number is a per-${t.per} figure, not ${rule.name}`);
       if (rule.integer && !Number.isInteger(v)) return no(`Not a whole number, so not ${rule.name}`);
       if (rule.year && (v < 1700 || v > 2100)) return no('Not a year');
-      if (id === 'pricePerUnit' && !t.per && !/per (unit|door|key|apartment|home)|\/\s?(unit|door|key)/i.test(near)) return no('The number is not labelled as a per-unit figure');
+      if (id === 'pricePerUnit' && !t.per && !/per (unit|door|key|site|apartment|home)|\/\s?(unit|door|key|site)/i.test(near)) return no('The number is not labelled as a per-unit figure');
       // ---- label
       const noun = NOUNS.exec(after);
       if (rule.noun && noun && !rule.own.test(after.slice(0, noun.index + noun[0].length))) return no(`The number counts ${noun[1].toLowerCase()}, not units`);
@@ -224,7 +226,10 @@ function checkNumber(id, value, src) {
       const said = inAfter && !inBefore ? near : letters(before) > 2 ? strip(before) : near;
       if (rule.not && rule.not.test(said) && !(id === 'capRate' && /going[- ]?in/i.test(said))) return no(`The cited line labels this number as something other than ${rule.name}`);
       if (id === 'occupancy' && hasHomes && /retail|commercial|shops?|storefront|office|tenant/i.test(said) && !/apartment|residential|unit|home/i.test(said)) return no('This is a commercial occupancy figure, not residential');
-      if (id === 'irr' && /unlevered|unleveraged/i.test(said) && hasLevered) return no('This is the unlevered IRR; the OM also prints a levered IRR');
+      if (id === 'irr' && /unlevered|unleveraged/i.test(said) && hasLevered) return no('This is the unlevered IRR; the OM also gives levered returns');
+      if (id === 'capRate' && !/going[- ]?in|in[- ]place|current|trailing/i.test(near) && (/stabilized/i.test(after) || LATER_YEAR.test(after))) return no('This is a later cap rate, not the current one');
+      if (id === 'units' && /^\s*(out )?of\s+\d/i.test(text.slice(t.end))) return no('This is part of the total, not the total number of units');
+      if (id === 'occupancy' && /leased/i.test(said) && !/occup/i.test(said) && /occup\w*\W{0,3}\d/i.test(text)) return no('This is the leased share; the line also prints the occupied share');
       // A row such as "Leased 85%" under "Garage Spaces 224" is about parking, not homes.
       const above = [1, 2, 3].map(n => neighbour(src, -n)).filter(l => l.length < 60 && !isProse(l)).join(' ');
       const parkingRow = /\b(leased|occupied|utiliz\w*|rented)\b/i.test(text) && !/occupancy|apartment|residential|parking|garage/i.test(text) && /parking|garage|stalls/i.test(above);
@@ -253,6 +258,7 @@ function checkNumber(id, value, src) {
           if (unexplained(letters(before) > 2 ? before : after) || (rule.not && rule.not.test(near)) || (rule.kinds.includes('pct') && MARKET.test(sentence))) return no(`The cited line labels this number as something other than ${rule.name}`);
         }
       }
+      if (rule.period && /\bper (unit|bed|key|site|sf)\b/i.test(text.slice(0, tokens[0].index))) return no('This is a per-unit row');
       if (id === 'noi' && v < 0 && value > 0) return no('The number is printed as a negative');
       // ---- period (trailing or pro forma)
       if (rule.period) {
@@ -275,6 +281,13 @@ function checkNumber(id, value, src) {
           if (!cls && rule.period === 'proj' && !several) return no('Nothing on the cited line says this NOI is pro forma');
           // A real table whose headers cannot be matched to its columns: keep the number, but say so.
           if (!cls && several) level = 'Low';
+        }
+      }
+      if (id === 'occupancy') {
+        const col = columnOf(src, tokens, k);
+        if (col && col.cells.some(c => c.cls === 'hist')) {
+          if (col.cell.cls !== 'hist') return no('This column is a projection, not current occupancy');
+          if (col.cells.some(c => c.cls === 'hist' && c.rank > col.cell.rank)) return no('The OM prints a more recent occupancy');
         }
       }
       if (!rule.period) {

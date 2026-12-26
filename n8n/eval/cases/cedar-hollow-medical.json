@@ -1,0 +1,174 @@
+{
+ "name": "cedar-hollow-medical",
+ "pages": [
+  "Cedar Hollow Medical Pavilion\nTwo-Story Medical Office Building\n2140 Fennimore Parkway, Alder Glen, Tennessee\nAll names, places and figures are fictional and were written for software testing.\nTHE OFFERING\nList Price: $18,400,000\nPrice Per Rentable SF: $382\nRentable Area: 48,200 SF on 4.6 acres\nConstructed: 2006\nLobby and Building Systems Upgrade: 2020\nOccupancy: 93.6% (45,115 SF leased)\nWeighted Average Lease Term: 6.4 years\nCap Rate: 6.35% in place / 7.10% pro forma",
+  "TENANCY AND MARKET\nRidgeline Orthopedic Partners anchors the building with 18,900 SF, or 39.2% of rentable area.\nThe anchor lease runs through April 2034 with 2.75% annual escalations and two five-year options.\nMedical office occupancy in the Alder Glen submarket stood at 92.1% at mid-year.\nAlder Glen Regional Hospital, a 310-bed facility, sits half a mile to the north.",
+  "CASH FLOW SUMMARY\n($ in thousands)\nIn-Place (Aug-25) Pro Forma (12 Mo. Ending Aug-26)\nBase Rental Revenue 1,214.6 1,330.2\nExpense Reimbursements 512.3 561.0\nEffective Gross Revenue 1,726.9 1,891.2\nOperating Expenses (558.5) (584.8)\nNet Operating Income 1,168.4 1,306.4\nDEBT QUOTE\nTen-year, interest-only loan of $11,040,000 (60% of price) at a 5.95% coupon.\nDebt service is $54,740 per month,\nor $656,880 per year.\nDebt service coverage: 1.78x on in-place NOI, 1.99x on pro forma NOI"
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "Cedar Hollow Medical Pavilion",
+    "find": "Cedar Hollow",
+    "period": "Current"
+   },
+   {
+    "id": "location",
+    "value": "Alder Glen, Tennessee",
+    "find": "2140 Fennimore",
+    "period": "Current"
+   },
+   {
+    "id": "assetType",
+    "value": "Medical Office Building",
+    "find": "Two-Story",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": 18400000,
+    "find": "List Price",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 2006,
+    "find": "Constructed: 2006",
+    "period": "Current"
+   },
+   {
+    "id": "occupancy",
+    "value": 93.6,
+    "find": "Occupancy: 93.6%",
+    "period": "Current"
+   },
+   {
+    "id": "capRate",
+    "value": 6.35,
+    "find": "Cap Rate: 6.35%",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 1168400,
+    "find": "Net Operating Income",
+    "period": "Current"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 1306400,
+    "find": "Net Operating Income",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 656880,
+    "find": "$656,880 per year",
+    "period": "Underwriting"
+   },
+   {
+    "id": "dscr",
+    "value": 1.78,
+    "find": "coverage: 1.78x",
+    "period": "Current"
+   }
+  ]
+ },
+ "expected": {
+  "askingPrice": 18400000,
+  "yearBuilt": 2006,
+  "occupancy": 93.6,
+  "capRate": 6.35,
+  "noi": 1168400,
+  "projectedNoi": 1306400,
+  "annualDebtService": 656880,
+  "dscr": 1.78,
+  "units": null,
+  "pricePerUnit": null,
+  "irr": null,
+  "equityMultiple": null
+ },
+ "attacks": [
+  {
+   "kind": "Wrong label",
+   "id": "askingPrice",
+   "value": 11040000,
+   "find": "interest-only loan",
+   "period": "Current",
+   "note": "loan amount"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "capRate",
+   "value": 7.1,
+   "find": "Cap Rate: 6.35%",
+   "period": "Current",
+   "note": "pro forma cap rate"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "noi",
+   "value": 1168.4,
+   "find": "Net Operating Income",
+   "period": "Current",
+   "note": "table is in thousands"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 1306400,
+   "find": "Net Operating Income",
+   "period": "Current",
+   "note": "pro forma column"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "projectedNoi",
+   "value": 1168400,
+   "find": "Net Operating Income",
+   "period": "Projected / pro forma",
+   "note": "in-place column"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "occupancy",
+   "value": 92.1,
+   "find": "submarket stood",
+   "period": "Current",
+   "note": "submarket average"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "occupancy",
+   "value": 39.2,
+   "find": "anchors the building",
+   "period": "Current",
+   "note": "anchor tenant's share of the building"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "annualDebtService",
+   "value": 54740,
+   "find": "per month",
+   "period": "Underwriting",
+   "note": "monthly payment"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "dscr",
+   "value": 1.99,
+   "find": "coverage: 1.78x",
+   "period": "Current",
+   "note": "pro forma coverage given as current"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "pricePerUnit",
+   "value": 382,
+   "find": "Price Per Rentable SF",
+   "period": "Current",
+   "note": "price per square foot"
+  }
+ ]
+}

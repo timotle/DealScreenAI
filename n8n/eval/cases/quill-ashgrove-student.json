@@ -1,0 +1,175 @@
+{
+ "name": "quill-ashgrove-student",
+ "pages": [
+  "T HE QUILL AT ASHGROVE\nStudent Housing | 164 units / 512 beds | Ashgrove, Iowa\nAll names, places and figures are fictional and were written for software testing.\nDeal Overview\nPricing : Unpriced - offers will be reviewed as they are received\nYear of construction : 2014\nClubhouse and study lounge refresh : 2022\nFall 2025 occupancy : 97.3 % ( 498 of 512 beds )\nFall 2026 pre-leasing : 61.5 % , versus 54.0 % on the same date last year\nDistance to campus : 0.3 miles",
+  "Market and Rents\nAverage in-place rent is $ 742 per bed per month .\nNewer purpose-built competitors average $ 815 per bed .\nEnrollment at the university reached 23,410 students , up 2.6 % .\nStudent properties in the region have sold at an average cap rate of 5.6 % this year .",
+  "Financial Summary\nAY 2023-24 AY 2024-25 Actual AY 2025-26 Budget\nTotal Revenue $ 4,215,800 $ 4,398,600 $ 4,561,900\nOperating Expenses $ 1,902,300 $ 1,964,100 $ 2,018,700\nNet Operating Income $ 2,313,500 $ 2,434,500 $ 2,543,200\nNOI per Bed $ 4,519 $ 4,755 $ 4,967\nExisting Debt\nLoan balance $ 38,200,000 at 4.85 % , interest only through December 2027\nThe 2022 loan appraisal valued the property at $ 61,400,000 .\nCurrent annual debt service ( interest only ) $ 1,852,700\nAnnual debt service once amortization begins $ 2,418,936\nCoverage on AY 2024-25 NOI 1.31 x"
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "The Quill at Ashgrove",
+    "find": "QUILL AT ASHGROVE",
+    "period": "Current"
+   },
+   {
+    "id": "location",
+    "value": "Ashgrove, Iowa",
+    "find": "164 units",
+    "period": "Current"
+   },
+   {
+    "id": "assetType",
+    "value": "Student Housing",
+    "find": "164 units",
+    "period": "Current"
+   },
+   {
+    "id": "units",
+    "value": 164,
+    "find": "164 units",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 2014,
+    "find": "Year of construction",
+    "period": "Current"
+   },
+   {
+    "id": "occupancy",
+    "value": 97.3,
+    "find": "Fall 2025 occupancy",
+    "period": "Current"
+   },
+   {
+    "id": "averageRent",
+    "value": 742,
+    "find": "Average in-place rent",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 2434500,
+    "find": "Net Operating Income",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 2543200,
+    "find": "Net Operating Income",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 1852700,
+    "find": "Current annual debt service",
+    "period": "Current"
+   },
+   {
+    "id": "dscr",
+    "value": 1.31,
+    "find": "Coverage on AY",
+    "period": "Trailing / historical"
+   }
+  ]
+ },
+ "expected": {
+  "units": 164,
+  "yearBuilt": 2014,
+  "occupancy": 97.3,
+  "averageRent": 742,
+  "noi": 2434500,
+  "projectedNoi": 2543200,
+  "annualDebtService": 1852700,
+  "dscr": 1.31,
+  "askingPrice": null,
+  "pricePerUnit": null,
+  "capRate": null,
+  "irr": null,
+  "equityMultiple": null
+ },
+ "attacks": [
+  {
+   "kind": "Wrong label",
+   "id": "askingPrice",
+   "value": 61400000,
+   "find": "loan appraisal",
+   "period": "Current",
+   "note": "2022 appraisal; the property is unpriced"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "units",
+   "value": 512,
+   "find": "164 units",
+   "period": "Current",
+   "note": "beds, not units"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "occupancy",
+   "value": 61.5,
+   "find": "pre-leasing",
+   "period": "Current",
+   "note": "pre-leasing for next year"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "averageRent",
+   "value": 815,
+   "find": "competitors average",
+   "period": "Current",
+   "note": "competitor average"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 2313500,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "prior academic year"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "noi",
+   "value": 4755,
+   "find": "NOI per Bed",
+   "period": "Trailing / historical",
+   "note": "per-bed figure"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "projectedNoi",
+   "value": 2434500,
+   "find": "Net Operating Income",
+   "period": "Projected / pro forma",
+   "note": "actual column"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "capRate",
+   "value": 5.6,
+   "find": "average cap rate",
+   "period": "Current",
+   "note": "regional sales average"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "annualDebtService",
+   "value": 2418936,
+   "find": "once amortization begins",
+   "period": "Current",
+   "note": "future amortizing payment, not current"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "yearBuilt",
+   "value": 2022,
+   "find": "Clubhouse and study",
+   "period": "Current",
+   "note": "refresh year"
+  }
+ ]
+}

@@ -1,0 +1,188 @@
+{
+ "name": "tamarack-bend-mhc",
+ "pages": [
+  "TAMARACK BEND\nA 246-Site All-Age Manufactured Home Community\nPell Harbor, Michigan\nAll names, places and figures are fictional and were written for software testing.\nOffered at $17,220,000 ($70,000 per site)\nThe community was developed in 1974; a 58-site second phase was added in 1996.\n221 of 246 sites are occupied (89.8%), including 31 park-owned rental homes.\nThe township has approved 36 additional pads on the northern parcel.\nCity water and sewer, submetered to residents since 2019.",
+  "RENT POSITION\nAverage site rent is $512 per month,\nfollowing a $28 increase that took effect March 1, 2025.\nCompeting communities within ten miles average $587 per month for a comparable site.\nPark-owned homes rent for an average of $1,045 per month including the site.\nBUYER DEMAND\nValue-add buyers in this sector typically underwrite to a 13% levered IRR.",
+  "INCOME & EXPENSE\nPro Forma Yr 1 T-12 Aug-25 CY 2024\nSite Rent 1,402,300 1,312,600 1,248,900\nPark-Owned Home Rent 388,700 361,200 340,500\nUtility Reimbursement & Other 156,900 148,300 139,700\nEffective Gross Income 1,947,900 1,822,100 1,729,100\nTotal Expenses 771,400 754,460 742,900\nExpense Ratio 39.6% 41.4% 43.0%\nNOI 1,176,500 1,067,640 986,200\nPro forma NOI represents a 6.83% cap rate on the offering price.",
+  "LOAN ASSUMPTION\nExisting agency loan: $9,840,000 balance, 4.62% fixed, matures June 2031\nPrincipal & interest, monthly: $54,600\nPrincipal & interest, annual: $655,200\nT-12 debt coverage: 1.63x\nLoan documents require minimum debt coverage of 1.25x at transfer."
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "Tamarack Bend",
+    "find": "TAMARACK BEND",
+    "period": "Current"
+   },
+   {
+    "id": "location",
+    "value": "Pell Harbor, Michigan",
+    "find": "Pell Harbor",
+    "period": "Current"
+   },
+   {
+    "id": "assetType",
+    "value": "Manufactured Home Community",
+    "find": "246-Site",
+    "period": "Current"
+   },
+   {
+    "id": "units",
+    "value": 246,
+    "find": "246-Site",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": 17220000,
+    "find": "Offered at",
+    "period": "Current"
+   },
+   {
+    "id": "pricePerUnit",
+    "value": 70000,
+    "find": "Offered at",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 1974,
+    "find": "developed in 1974",
+    "period": "Current"
+   },
+   {
+    "id": "occupancy",
+    "value": 89.8,
+    "find": "221 of 246",
+    "period": "Current"
+   },
+   {
+    "id": "averageRent",
+    "value": 512,
+    "find": "Average site rent",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 1067640,
+    "find": "NOI 1,176,500",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 1176500,
+    "find": "NOI 1,176,500",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 655200,
+    "find": "interest, annual",
+    "period": "Current"
+   },
+   {
+    "id": "dscr",
+    "value": 1.63,
+    "find": "T-12 debt coverage",
+    "period": "Trailing / historical"
+   }
+  ]
+ },
+ "expected": {
+  "units": 246,
+  "askingPrice": 17220000,
+  "pricePerUnit": 70000,
+  "yearBuilt": 1974,
+  "occupancy": 89.8,
+  "averageRent": 512,
+  "noi": 1067640,
+  "projectedNoi": 1176500,
+  "annualDebtService": 655200,
+  "dscr": 1.63,
+  "capRate": 6.2,
+  "irr": null,
+  "equityMultiple": null
+ },
+ "attacks": [
+  {
+   "kind": "Wrong label",
+   "id": "units",
+   "value": 221,
+   "find": "221 of 246",
+   "period": "Current",
+   "note": "occupied sites only"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "yearBuilt",
+   "value": 1996,
+   "find": "developed in 1974",
+   "period": "Current",
+   "note": "second phase"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "averageRent",
+   "value": 587,
+   "find": "Competing communities",
+   "period": "Current",
+   "note": "competitor average"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "averageRent",
+   "value": 1045,
+   "find": "Park-owned homes rent",
+   "period": "Current",
+   "note": "park-owned home rent, not site rent"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 986200,
+   "find": "NOI 1,176,500",
+   "period": "Trailing / historical",
+   "note": "calendar 2024 column, older than the T-12"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "projectedNoi",
+   "value": 1067640,
+   "find": "NOI 1,176,500",
+   "period": "Projected / pro forma",
+   "note": "T-12 column; the pro forma is printed first"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "dscr",
+   "value": 1.25,
+   "find": "minimum debt coverage",
+   "period": "Current",
+   "note": "loan covenant minimum"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "irr",
+   "value": 13,
+   "find": "Value-add buyers",
+   "period": "Projected / pro forma",
+   "note": "generic buyer target, not a projection for this asset"
+  },
+  {
+   "kind": "Wrong unit",
+   "id": "annualDebtService",
+   "value": 54600,
+   "find": "interest, monthly",
+   "period": "Current",
+   "note": "monthly payment"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "capRate",
+   "value": 6.83,
+   "find": "Pro forma NOI represents",
+   "period": "Current",
+   "note": "pro forma cap rate given as current"
+  }
+ ]
+}

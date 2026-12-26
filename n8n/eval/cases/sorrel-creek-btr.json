@@ -1,0 +1,287 @@
+{
+ "name": "sorrel-creek-btr",
+ "pages": [
+  "SORREL CREEK COTTAGES\nPurpose-Built Single-Family Rental Community\nMarlow Heights, Arizona\nAll names, places and figures are fictional and were written for software testing.\nPROPERTY SNAPSHOT\nHomes: 148 (92 three-bedroom and 56 four-bedroom)\nAverage Home Size: 1,684 SF\nSite Acquired: 2020\nConstruction Completed: 2023\nOffering Price: $52,540,000\nPrice Per Home: $355,000 | Price Per SF: $211\nOccupied: 94.6% | Leased: 96.6%\nIn-Place Cap Rate: 5.20%",
+  "RENTS AND OPERATIONS\nIn-place rents average $2,485 per home per month.\nLeases signed in the past 60 days averaged $2,570 per month.\nThe median resale home in the surrounding zip code closed at $431,000 last quarter.\nT-3 Annualized Year 1 Year 2\nGross Potential Rent $4,413,360 $4,567,800 $4,727,700\nVacancy & Credit Loss ($238,320) ($228,390) ($236,385)\nOther Income $221,900 $240,300 $248,700\nEffective Gross Income $4,396,940 $4,579,710 $4,740,015\nOperating Expenses ($1,664,860) ($1,693,310) ($1,744,115)\nNet Operating Income $2,732,080 $2,886,400 $2,995,900",
+  "FIVE-YEAR INVESTMENT PROJECTION\nDebt: $31,500,000, interest only at 5.25%\nAnnual Interest Payment: $1,653,750\nYear 1 DSCR: 1.75x\nResidual Cap Rate: 5.40%\nUnlevered IRR: 8.4%\nEquity Multiple: 1.79x\nClosing Year 1 Year 2 Year 3 Year 4 Year 5\nEquity Invested (21,830,000) - - - - -\nOperating Cash Flow After Debt - 1,232,650 1,342,150 1,455,700 1,571,300 1,690,800\nNet Sale Proceeds - - - - - 31,740,000\nTotal Levered Cash Flow (21,830,000) 1,232,650 1,342,150 1,455,700 1,571,300 33,430,800"
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "Sorrel Creek Cottages",
+    "find": "SORREL CREEK",
+    "period": "Current"
+   },
+   {
+    "id": "location",
+    "value": "Marlow Heights, Arizona",
+    "find": "Marlow Heights",
+    "period": "Current"
+   },
+   {
+    "id": "assetType",
+    "value": "Single-Family Rental Community",
+    "find": "Purpose-Built",
+    "period": "Current"
+   },
+   {
+    "id": "units",
+    "value": 148,
+    "find": "Homes: 148",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 2023,
+    "find": "Construction Completed",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": 52540000,
+    "find": "Offering Price",
+    "period": "Current"
+   },
+   {
+    "id": "pricePerUnit",
+    "value": 355000,
+    "find": "Price Per Home",
+    "period": "Current"
+   },
+   {
+    "id": "occupancy",
+    "value": 94.6,
+    "find": "Occupied: 94.6%",
+    "period": "Current"
+   },
+   {
+    "id": "capRate",
+    "value": 5.2,
+    "find": "In-Place Cap",
+    "period": "Current"
+   },
+   {
+    "id": "averageRent",
+    "value": 2485,
+    "find": "In-place rents",
+    "period": "Current"
+   },
+   {
+    "id": "noi",
+    "value": 2732080,
+    "find": "Net Operating Income",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 2886400,
+    "find": "Net Operating Income",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 1653750,
+    "find": "Annual Interest",
+    "period": "Underwriting"
+   },
+   {
+    "id": "dscr",
+    "value": 1.75,
+    "find": "Year 1 DSCR",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "equityMultiple",
+    "value": 1.79,
+    "find": "Equity Multiple",
+    "period": "Projected / pro forma"
+   }
+  ],
+  "equityCashFlows": [
+   {
+    "year": 0,
+    "value": -21830000,
+    "find": "Total Levered Cash Flow"
+   },
+   {
+    "year": 1,
+    "value": 1232650,
+    "find": "Total Levered Cash Flow"
+   },
+   {
+    "year": 2,
+    "value": 1342150,
+    "find": "Total Levered Cash Flow"
+   },
+   {
+    "year": 3,
+    "value": 1455700,
+    "find": "Total Levered Cash Flow"
+   },
+   {
+    "year": 4,
+    "value": 1571300,
+    "find": "Total Levered Cash Flow"
+   },
+   {
+    "year": 5,
+    "value": 33430800,
+    "find": "Total Levered Cash Flow"
+   }
+  ]
+ },
+ "expected": {
+  "units": 148,
+  "yearBuilt": 2023,
+  "askingPrice": 52540000,
+  "pricePerUnit": 355000,
+  "occupancy": 94.6,
+  "capRate": 5.2,
+  "averageRent": 2485,
+  "noi": 2732080,
+  "projectedNoi": 2886400,
+  "annualDebtService": 1653750,
+  "dscr": 1.75,
+  "equityMultiple": 1.79,
+  "irr": 13.487432461112647
+ },
+ "attacks": [
+  {
+   "kind": "Wrong label",
+   "id": "yearBuilt",
+   "value": 2020,
+   "find": "Site Acquired",
+   "period": "Current",
+   "note": "land purchase year"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "occupancy",
+   "value": 96.6,
+   "find": "Occupied: 94.6%",
+   "period": "Current",
+   "note": "leased, including homes not yet occupied"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "averageRent",
+   "value": 2570,
+   "find": "Leases signed",
+   "period": "Current",
+   "note": "recent leases only"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "pricePerUnit",
+   "value": 431000,
+   "find": "median resale home",
+   "period": "Current",
+   "note": "median home sale price in the area"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "irr",
+   "value": 8.4,
+   "find": "Unlevered IRR",
+   "period": "Projected / pro forma",
+   "note": "unlevered return"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "capRate",
+   "value": 5.4,
+   "find": "Residual Cap",
+   "period": "Current",
+   "note": "exit cap rate"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 2886400,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "Year 1 column"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "projectedNoi",
+   "value": 4579710,
+   "find": "Effective Gross Income",
+   "period": "Projected / pro forma",
+   "note": "income before expenses"
+  },
+  {
+   "kind": "Broken cash flows",
+   "note": "years 3 and 4 are swapped",
+   "equityCashFlows": [
+    {
+     "year": 0,
+     "value": -21830000,
+     "find": "Total Levered Cash Flow"
+    },
+    {
+     "year": 1,
+     "value": 1232650,
+     "find": "Total Levered Cash Flow"
+    },
+    {
+     "year": 2,
+     "value": 1342150,
+     "find": "Total Levered Cash Flow"
+    },
+    {
+     "year": 3,
+     "value": 1571300,
+     "find": "Total Levered Cash Flow"
+    },
+    {
+     "year": 4,
+     "value": 1455700,
+     "find": "Total Levered Cash Flow"
+    },
+    {
+     "year": 5,
+     "value": 33430800,
+     "find": "Total Levered Cash Flow"
+    }
+   ]
+  },
+  {
+   "kind": "Broken cash flows",
+   "note": "operating row used for every year, so the sale proceeds are missing",
+   "equityCashFlows": [
+    {
+     "year": 0,
+     "value": -21830000,
+     "find": "Total Levered Cash Flow"
+    },
+    {
+     "year": 1,
+     "value": 1232650,
+     "find": "Operating Cash Flow After Debt"
+    },
+    {
+     "year": 2,
+     "value": 1342150,
+     "find": "Operating Cash Flow After Debt"
+    },
+    {
+     "year": 3,
+     "value": 1455700,
+     "find": "Operating Cash Flow After Debt"
+    },
+    {
+     "year": 4,
+     "value": 1571300,
+     "find": "Operating Cash Flow After Debt"
+    },
+    {
+     "year": 5,
+     "value": 1690800,
+     "find": "Operating Cash Flow After Debt"
+    }
+   ]
+  }
+ ]
+}

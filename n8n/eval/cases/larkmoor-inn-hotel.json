@@ -1,0 +1,198 @@
+{
+ "name": "larkmoor-inn-hotel",
+ "pages": [
+  "LARKMOOR INN & SUITES\nConfidential Offering Memorandum\n112-Key Select-Service Hotel | Dunmere, North Carolina\nAll names, places and figures are fictional and were written for software testing.\nINVESTMENT HIGHLIGHTS\n\u2022 Price guidance of $14,560,000 equates to $130,000 per key\n\u2022 Replacement cost for a comparable new-build hotel is estimated at $198,000 per key\n\u2022 Opened in 2009, the hotel completed a $3.1 million property improvement plan in 2021\n\u2022 Going-in capitalization rate of 8.10% on trailing NOI\n\u2022 Capitalization rate grows to 10.25% on stabilized Year 3 NOI\n\u2022 A 96-key extended-stay competitor opened 1.4 miles away in May 2024",
+  "STATEMENT OF OPERATIONS\nFiscal 2023 Fiscal 2024 TTM Jun-25 Year 1 Budget Year 3 Stabilized\nAvailable Room Nights 40,880 40,992 40,880 40,880 40,880\nOccupancy 66.9% 69.3% 71.8% 72.5% 74.0%\nADR $118.40 $121.75 $124.10 $127.80 $134.60\nRevPAR $79.21 $84.37 $89.10 $92.66 $99.60\nTotal Operating Revenue $3,371,000 $3,602,300 $3,795,800 $3,948,200 $4,245,900\nGross Operating Profit $1,389,700 $1,513,200 $1,642,900 $1,748,300 $1,982,600\nMgmt Fee, Fixed Charges & 4% FF&E Reserve $428,400 $444,300 $463,540 $473,500 $490,200\nNet Operating Income $961,300 $1,068,900 $1,179,360 $1,274,800 $1,492,400\nThe competitive set ran at 68.4% occupancy with an ADR of $117.90 over the same trailing period.",
+  "FINANCING & RETURNS\nSenior Loan Proceeds $9,100,000 (62.5% LTV)\nRate / Amortization 7.15% / 25 years\nAnnual Debt Service $782,280\nDSCR on TTM NOI 1.51x\nDebt Yield 12.96%\nUnlevered IRR (5-Year Hold) 11.3%\nLevered IRR / Equity Multiple (5-Year Hold) 17.6% / 2.05x"
+ ],
+ "answer": {
+  "fields": [
+   {
+    "id": "propertyName",
+    "value": "Larkmoor Inn & Suites",
+    "find": "LARKMOOR INN",
+    "period": "Current"
+   },
+   {
+    "id": "location",
+    "value": "Dunmere, North Carolina",
+    "find": "Dunmere",
+    "period": "Current"
+   },
+   {
+    "id": "assetType",
+    "value": "Select-Service Hotel",
+    "find": "112-Key",
+    "period": "Current"
+   },
+   {
+    "id": "units",
+    "value": 112,
+    "find": "112-Key",
+    "period": "Current"
+   },
+   {
+    "id": "askingPrice",
+    "value": 14560000,
+    "find": "Price guidance",
+    "period": "Current"
+   },
+   {
+    "id": "pricePerUnit",
+    "value": 130000,
+    "find": "Price guidance",
+    "period": "Current"
+   },
+   {
+    "id": "yearBuilt",
+    "value": 2009,
+    "find": "Opened in 2009",
+    "period": "Current"
+   },
+   {
+    "id": "capRate",
+    "value": 8.1,
+    "find": "Going-in capitalization",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "occupancy",
+    "value": 71.8,
+    "find": "Occupancy 66.9%",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "noi",
+    "value": 1179360,
+    "find": "Net Operating Income",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "projectedNoi",
+    "value": 1274800,
+    "find": "Net Operating Income",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "annualDebtService",
+    "value": 782280,
+    "find": "Annual Debt Service",
+    "period": "Underwriting"
+   },
+   {
+    "id": "dscr",
+    "value": 1.51,
+    "find": "DSCR on TTM",
+    "period": "Trailing / historical"
+   },
+   {
+    "id": "irr",
+    "value": 17.6,
+    "find": "Levered IRR / Equity",
+    "period": "Projected / pro forma"
+   },
+   {
+    "id": "equityMultiple",
+    "value": 2.05,
+    "find": "Levered IRR / Equity",
+    "period": "Projected / pro forma"
+   }
+  ]
+ },
+ "expected": {
+  "units": 112,
+  "askingPrice": 14560000,
+  "pricePerUnit": 130000,
+  "yearBuilt": 2009,
+  "capRate": 8.1,
+  "occupancy": 71.8,
+  "noi": 1179360,
+  "projectedNoi": 1274800,
+  "annualDebtService": 782280,
+  "dscr": 1.51,
+  "irr": 17.6,
+  "equityMultiple": 2.05
+ },
+ "attacks": [
+  {
+   "kind": "Wrong period column",
+   "id": "occupancy",
+   "value": 69.3,
+   "find": "Occupancy 66.9%",
+   "period": "Trailing / historical",
+   "note": "fiscal 2024 column, older than the TTM"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "occupancy",
+   "value": 68.4,
+   "find": "competitive set",
+   "period": "Current",
+   "note": "competitive set average"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "noi",
+   "value": 1642900,
+   "find": "Gross Operating Profit",
+   "period": "Trailing / historical",
+   "note": "gross operating profit, before fees, fixed charges and reserve"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "noi",
+   "value": 1068900,
+   "find": "Net Operating Income",
+   "period": "Trailing / historical",
+   "note": "fiscal 2024 column, older than the TTM"
+  },
+  {
+   "kind": "Wrong period column",
+   "id": "capRate",
+   "value": 10.25,
+   "find": "grows to 10.25%",
+   "period": "Current",
+   "note": "Year 3 stabilized cap rate"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "units",
+   "value": 96,
+   "find": "96-key",
+   "period": "Current",
+   "note": "competitor hotel"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "yearBuilt",
+   "value": 2021,
+   "find": "Opened in 2009",
+   "period": "Current",
+   "note": "improvement plan year"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "irr",
+   "value": 11.3,
+   "find": "Unlevered IRR",
+   "period": "Projected / pro forma",
+   "note": "unlevered return"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "pricePerUnit",
+   "value": 198000,
+   "find": "Replacement cost",
+   "period": "Current",
+   "note": "replacement cost per key"
+  },
+  {
+   "kind": "Wrong label",
+   "id": "askingPrice",
+   "value": 9100000,
+   "find": "Senior Loan Proceeds",
+   "period": "Current",
+   "note": "loan amount"
+  }
+ ]
+}
