@@ -1,0 +1,20 @@
+{
+  "name": "p3-single-hotels",
+  "pages": [
+    "Pavilion Hotel Offering Memorandum. The offering is a 150-key hotel. Demand covers three hotels within one mile.\nT-12 NOI $3,300,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $3,300",
+        "value": 3300000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 3300000
+  },
+  "attacks": []
+}

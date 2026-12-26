@@ -1,0 +1,26 @@
+{
+  "name": "pf-inline",
+  "pages": [
+    "Crescent Portfolio Offering Memorandum. The sale covers two assets.\nMaple Court T-12 NOI $420,000\nBirch Court T-12 NOI $515,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": []
+  },
+  "expected": {},
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "Maple",
+      "value": 420000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "Birch",
+      "value": 515000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

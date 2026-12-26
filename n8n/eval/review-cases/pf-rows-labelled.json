@@ -1,0 +1,35 @@
+{
+  "name": "pf-rows-labelled",
+  "pages": [
+    "Orchard Pair Portfolio Offering Memorandum. The sale covers two assets.\nPortfolio Summary\nMaple Court T-12 NOI $1,120,000\nBirch Court T-12 NOI $815,000\nPortfolio T-12 NOI $1,935,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "Portfolio T-12",
+        "value": 1935000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1935000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "Maple",
+      "value": 1120000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "Birch",
+      "value": 815000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

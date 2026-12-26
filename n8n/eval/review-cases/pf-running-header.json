@@ -1,0 +1,28 @@
+{
+  "name": "pf-running-header",
+  "pages": [
+    "Orchard Pair Portfolio\nThe offering includes two communities, Maple Court and Birch Court.\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer.",
+    "Orchard Pair Portfolio\nMaple Court\nOperating Statement\nT-12 NOI $1,120,000",
+    "Orchard Pair Portfolio\nBirch Court\nOperating Statement\nT-12 NOI $815,000"
+  ],
+  "answer": {
+    "fields": []
+  },
+  "expected": {},
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $1,120",
+      "value": 1120000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $815",
+      "value": 815000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

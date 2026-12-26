@@ -1,0 +1,35 @@
+{
+  "name": "p2-colon",
+  "pages": [
+    "Ferry Portfolio Offering Memorandum\nLark Terrace: T-12 NOI $450,000\nWren Terrace: T-12 NOI $380,000\nCombined T-12 NOI: $830,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "Combined",
+        "value": 830000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 830000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "Lark",
+      "value": 450000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "Wren",
+      "value": 380000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

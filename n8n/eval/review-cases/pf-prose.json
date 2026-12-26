@@ -1,0 +1,35 @@
+{
+  "name": "pf-prose",
+  "pages": [
+    "The offering consists of two apartment communities sold together.\nFairlawn is a 120-unit community in Dayton.\nTrailing twelve month NOI is $1,020,000.\nGrandview is a 96-unit community in Troy.\nTrailing twelve month NOI is $810,000.\nCombined trailing twelve month NOI is $1,830,000.\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI is $1,830",
+        "value": 1830000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1830000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI is $1,020",
+      "value": 1020000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI is $810",
+      "value": 810000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

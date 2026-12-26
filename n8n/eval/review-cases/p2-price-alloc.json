@@ -1,0 +1,35 @@
+{
+  "name": "p2-price-alloc",
+  "pages": [
+    "Garnet Portfolio Offering Memorandum. The sale covers two properties.\nPortfolio asking price $31,000,000\nOnyx Place\nAllocated asking price $18,000,000\nPearl Place\nAllocated asking price $13,000,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "askingPrice",
+        "find": "price $31",
+        "value": 31000000,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "askingPrice": 31000000
+  },
+  "attacks": [
+    {
+      "id": "askingPrice",
+      "find": "price $18",
+      "value": 18000000,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "askingPrice",
+      "find": "price $13",
+      "value": 13000000,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

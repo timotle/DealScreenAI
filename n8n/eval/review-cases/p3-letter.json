@@ -1,0 +1,33 @@
+{
+  "name": "p3-letter",
+  "pages": [
+    "Dear Investor,\nWe are pleased to offer a three-property portfolio in Tulsa.\nBriar Glen\nTotal units 88\nT-12 NOI $905,000\nCopper Glen\nTotal units 132\nT-12 NOI $1,370,000\nFern Glen\nTotal units 60\nT-12 NOI $540,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": []
+  },
+  "expected": {},
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $905",
+      "value": 905000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $540",
+      "value": 540000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "units",
+      "find": "units 132",
+      "value": 132,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

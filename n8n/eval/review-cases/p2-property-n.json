@@ -1,0 +1,35 @@
+{
+  "name": "p2-property-n",
+  "pages": [
+    "Investment Summary\nThe portfolio comprises 2 properties in Ohio.\nProperty 1\nT-12 NOI $610,000\nProperty 2\nT-12 NOI $730,000\nTotal\nT-12 NOI $1,340,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,340",
+        "value": 1340000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1340000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $610",
+      "value": 610000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $730",
+      "value": 730000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

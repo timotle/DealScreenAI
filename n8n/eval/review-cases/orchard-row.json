@@ -1,0 +1,7 @@
+{
+  "name":"orchard-row",
+  "pages":["Orchard Row Offering Memorandum. Financial schedule reflects the subject asset only. Forecast assumptions are illustrative and remain subject to diligence. Actual results were prepared from the owner ledger.\nOperating statement\nDecember 2023 December 2024 December 2025\nActual Actual Budget\nNOI $713,000 $805,000 $955,000"],
+  "answer":{"fields":[{"id":"noi","find":"NOI $713","value":805000,"period":"Trailing / historical"}]},
+  "expected":{"noi":805000},
+  "attacks":[{"id":"noi","find":"NOI $713","value":955000,"period":"Trailing / historical","kind":"Wrong period column"}]
+}

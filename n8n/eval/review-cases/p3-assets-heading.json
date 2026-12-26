@@ -1,0 +1,35 @@
+{
+  "name": "p3-assets-heading",
+  "pages": [
+    "Harrow Offering Memorandum. The offering consists of two industrial assets.\nHarrow East Financial Summary\nIn-place NOI $2,050,000\nHarrow West Financial Summary\nIn-place NOI $1,480,000\nConsolidated Financial Summary\nIn-place NOI $3,530,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $3,530",
+        "value": 3530000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 3530000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $2,050",
+      "value": 2050000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $1,480",
+      "value": 1480000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

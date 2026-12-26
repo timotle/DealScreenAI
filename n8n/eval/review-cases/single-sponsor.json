@@ -1,0 +1,27 @@
+{
+  "name": "single-sponsor",
+  "pages": [
+    "Willow Bend Apartments Offering Memorandum. The sponsor owns twelve communities in the region.\nOperating Statement\nT-12 NOI $930,000\nOccupancy 94.0%\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $930",
+        "value": 930000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "occupancy",
+        "find": "Occupancy 94",
+        "value": 94,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 930000,
+    "occupancy": 94
+  },
+  "attacks": []
+}

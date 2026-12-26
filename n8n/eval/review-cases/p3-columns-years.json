@@ -1,0 +1,35 @@
+{
+  "name": "p3-columns-years",
+  "pages": [
+    "Sable Portfolio Offering Memorandum\nSable North Operating Statement\n2024 Actual 2025 Actual\nNOI $700,000 $745,000\nPortfolio Operating Statement\n2024 Actual 2025 Actual\nNOI $1,500,000 $1,610,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,500",
+        "value": 1610000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1610000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $700",
+      "value": 745000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $1,500",
+      "value": 1500000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

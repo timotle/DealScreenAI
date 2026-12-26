@@ -1,0 +1,59 @@
+{
+  "name": "p2-occ-dscr",
+  "pages": [
+    "Bluff Street Portfolio Investment Offering\nThis offering includes three properties sold as a package.\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer.",
+    "The Alder\nPhysical occupancy 88.0%\nGoing-in cap rate 6.10%\nDSCR 1.31x",
+    "The Rowan\nPhysical occupancy 97.0%\nGoing-in cap rate 5.40%\nDSCR 1.22x",
+    "Portfolio Overview\nPhysical occupancy 92.5%\nGoing-in cap rate 5.75%"
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "occupancy",
+        "find": "occupancy 92",
+        "value": 92.5,
+        "period": "Current"
+      },
+      {
+        "id": "capRate",
+        "find": "cap rate 5.75",
+        "value": 5.75,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "occupancy": 92.5,
+    "capRate": 5.75
+  },
+  "attacks": [
+    {
+      "id": "occupancy",
+      "find": "occupancy 88",
+      "value": 88,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "occupancy",
+      "find": "occupancy 97",
+      "value": 97,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "capRate",
+      "find": "cap rate 6",
+      "value": 6.1,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "dscr",
+      "find": "DSCR 1.31",
+      "value": 1.31,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

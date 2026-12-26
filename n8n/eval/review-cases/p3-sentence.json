@@ -1,0 +1,35 @@
+{
+  "name": "p3-sentence",
+  "pages": [
+    "The sale includes four self-storage facilities.\nThe Dover facility produced T-12 NOI of $310,000.\nThe Milford facility produced T-12 NOI of $265,000.\nTogether the four facilities produced T-12 NOI of $1,150,000.\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI of $1,150",
+        "value": 1150000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1150000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI of $310",
+      "value": 310000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI of $265",
+      "value": 265000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

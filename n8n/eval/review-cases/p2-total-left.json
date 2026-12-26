@@ -1,0 +1,35 @@
+{
+  "name": "p2-total-left",
+  "pages": [
+    "Quayside Portfolio\nOperating Statement\nPortfolio Total Dock House Mast House\nT-12 NOI $1,900,000 $1,100,000 $800,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,900",
+        "value": 1900000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1900000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $1,900",
+      "value": 1100000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $1,900",
+      "value": 800000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

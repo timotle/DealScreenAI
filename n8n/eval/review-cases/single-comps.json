@@ -1,0 +1,27 @@
+{
+  "name": "single-comps",
+  "pages": [
+    "Aspen Ridge Offering Memorandum. The offering is a 140-unit community.\nThree comparable properties sold nearby in 2025.\nT-12 NOI $1,250,000\nAsking price $20,500,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,250",
+        "value": 1250000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "askingPrice",
+        "find": "price $20",
+        "value": 20500000,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1250000,
+    "askingPrice": 20500000
+  },
+  "attacks": []
+}

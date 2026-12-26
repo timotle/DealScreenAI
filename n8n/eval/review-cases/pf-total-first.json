@@ -1,0 +1,53 @@
+{
+  "name": "pf-total-first",
+  "pages": [
+    "Lake and Hill Portfolio Offering Memorandum. The offering comprises three communities.\nPortfolio Summary\nTotal units 410\nIn-place NOI $4,100,000\nAsking price $68,000,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer.",
+    "Lake House\nTotal units 150\nIn-place NOI $1,500,000",
+    "Hill House\nTotal units 260\nIn-place NOI $2,600,000"
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $4,100",
+        "value": 4100000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "units",
+        "find": "units 410",
+        "value": 410,
+        "period": "Current"
+      },
+      {
+        "id": "askingPrice",
+        "find": "price $68",
+        "value": 68000000,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 4100000,
+    "units": 410,
+    "askingPrice": 68000000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $1,500",
+      "value": 1500000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope",
+      "page": 2
+    },
+    {
+      "id": "units",
+      "find": "units 260",
+      "value": 260,
+      "period": "Current",
+      "kind": "Wrong property scope",
+      "page": 3
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "name": "pf-columns",
+  "pages": [
+    "Two Mills Portfolio Offering Memorandum\nOperating Statement\nEast Mill West Mill Portfolio Total\nT-12 NOI $500,000 $640,000 $1,140,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $500",
+        "value": 1140000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1140000
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $500",
+      "value": 500000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $500",
+      "value": 640000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

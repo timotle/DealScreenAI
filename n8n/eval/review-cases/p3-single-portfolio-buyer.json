@@ -1,0 +1,20 @@
+{
+  "name": "p3-single-portfolio-buyer",
+  "pages": [
+    "Juno Lofts Offering Memorandum. The sale suits buyers who hold a regional portfolio.\nPortfolio management is available from the current manager.\nT-12 NOI $1,300,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,300",
+        "value": 1300000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1300000
+  },
+  "attacks": []
+}

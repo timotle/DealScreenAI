@@ -1,0 +1,7 @@
+{
+  "name":"two-courts",
+  "pages":["Two Courts Portfolio Offering Memorandum. The transaction covers two properties with separate operating statements. Each property's figures appear individually below. This summary does not include a consolidated operating statement.\nNorth Court\nActual 2025 NOI $720,000\nSouth Court\nActual 2025 NOI $910,000"],
+  "answer":{"fields":[]},
+  "expected":{"noi":null},
+  "attacks":[{"id":"noi","find":"NOI $720","value":720000,"period":"Trailing / historical","kind":"Wrong property scope"},{"id":"noi","find":"NOI $910","value":910000,"period":"Trailing / historical","kind":"Wrong property scope"}]
+}

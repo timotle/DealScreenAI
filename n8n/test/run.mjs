@@ -1,6 +1,7 @@
 // Offline tests for the n8n Code nodes. Usage: node n8n/test/run.mjs
 import fs from 'fs'
 import assert from 'assert/strict'
+import { fileURLToPath } from 'url'
 import { runNode as run, loadCases, prepare, finalize, evaluate, shown } from '../eval/harness.mjs'
 const runNode = (file, input, options) => [{ json: run(file, input, options) }]
 const sg = JSON.parse(fs.readFileSync(new URL('./stonegate-pages.json', import.meta.url)))
@@ -139,7 +140,7 @@ t('NOI columns: trailing and forecast values on one line are told apart (Codex\'
 const knownGaps = JSON.parse(fs.readFileSync(new URL('../eval/known-gaps.json', import.meta.url), 'utf8'))
 const report = (name, change = a => a, prepChange = p => p) => { const c = cases[name]; return finalize(c, prepChange(prepare(c)), change(structuredClone(c.answer))) }
 t('verification benchmark: only the known gaps are left', () => {
-  const { correct, attacks } = evaluate(loadCases())
+  const { correct, attacks } = evaluate([...loadCases(), ...loadCases(fileURLToPath(new URL('../eval/review-cases', import.meta.url)))])
   const lost = correct.filter(x => !x.ok).map(x => `${x.case}.${x.id}=${x.want}`), missed = attacks.filter(x => !x.caught).map(x => `${x.case}.${x.id}=${x.value}`)
   assert.deepEqual([...lost, ...missed].sort(), Object.keys(knownGaps).sort())
   console.log(`     ${correct.length - lost.length} of ${correct.length} correct answers kept, ${attacks.length - missed.length} of ${attacks.length} wrong answers caught`)
@@ -327,5 +328,32 @@ t('risks: a headline ratio on projected income is raised once', () => {
   assert.equal(r.validation.narrative.unsupported.length, 0)
   const raised = report('harbor-point', a => ({ ...a, risks: [{ title: 'Cap rate uses pro forma NOI', severity: 'High', explanation: 'The cap rate rests on Year 1 income.', find: 'Going-In Cap Rate' }] }))
   assert.equal(raised.risks.filter(x => /cap rate/i.test(x.title)).length, 1)
+})
+const TWO = 'Two Courts Portfolio Offering Memorandum. The transaction covers two properties with separate operating statements.\n'
+t('portfolio: one property\'s NOI is not the portfolio\'s, and is kept as evidence', () => {
+  for (const names of [['North Court', 'South Court'], ['South Court', 'North Court']]) {
+    const page = `${TWO}${names[0]}\nActual 2025 NOI $720,000\n${names[1]}\nActual 2025 NOI $910,000`
+    for (const n of [720000, 910000]) {
+      const r = screen(page, [['noi', n, `NOI $${n / 1000}`]]), noi = r.coreMetrics.find(m => m.id === 'noi')
+      assert.equal(r.coreMetrics.length, 6)
+      assert.deepEqual([noi.status, noi.value, noi.raw], ['Not Found', 'By property', null])
+      assert.match(noi.note, new RegExp(`${names[0]} \\$720,000 \\(page 1\\); ${names[1]} \\$910,000 \\(page 1\\)`))
+      assert.deepEqual(noi.evidence.map(e => e.quote), ['Actual 2025 NOI $720,000', 'Actual 2025 NOI $910,000'])
+      assert.match(r.validation.rejected[0].reason, /several properties/)
+      assert.ok(r.checks.some(c => c.id === 'portfolio' && c.status === 'Review'))
+    }
+  }
+})
+t('portfolio: a printed portfolio total is verified, and nothing is calculated from one property', () => {
+  const page = `${TWO}North Court\nT-12 NOI $720,000\nSouth Court\nT-12 NOI $910,000\nConsolidated\nT-12 NOI $1,630,000\nPortfolio asking price $25,000,000`
+  const metric = (fields, id) => screen(page, fields).coreMetrics.find(m => m.id === id)
+  const price = ['askingPrice', 25000000, 'Portfolio asking']
+  assert.equal(metric([['noi', 1630000, 'NOI $1,630']], 'noi').raw, 1630000)
+  assert.equal(metric([['noi', 1630000, 'NOI $1,630'], price], 'capRate').status, 'Verified')
+  assert.equal(metric([['noi', 720000, 'NOI $720'], price], 'capRate').status, 'Not Found')
+})
+t('portfolio: other people\'s properties do not make a single-property memo a portfolio', () => {
+  for (const line of ['The sponsor owns twelve communities.', 'Three comparable properties sold in 2025.', 'The property comprises four buildings.', 'The offering has two community pools.', 'Demand covers three hotels within one mile.'])
+    assert.equal(value(`Willow Bend Offering Memorandum. ${line}\nOperating Statement\nT-12 NOI $930,000`, 'noi', 930000, 'T-12'), 930000, line)
 })
 console.log(`${pass} passed`)

@@ -1,0 +1,20 @@
+{
+  "name": "single-joins-portfolio",
+  "pages": [
+    "Elm Place Offering Memorandum. The seller is refining its portfolio and offers this asset for sale.\nT-12 NOI $640,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $640",
+        "value": 640000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 640000
+  },
+  "attacks": []
+}

@@ -1,0 +1,49 @@
+{
+  "name": "pf-total-section",
+  "pages": [
+    "Harbor Pair Portfolio Offering Memorandum\nNorth Pier\nOccupancy 91.0%\nT-12 NOI $700,000\nSouth Pier\nOccupancy 95.0%\nT-12 NOI $900,000\nPortfolio Total\nOccupancy 93.0%\nT-12 NOI $1,600,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,600",
+        "value": 1600000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "occupancy",
+        "find": "Occupancy 93",
+        "value": 93,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1600000,
+    "occupancy": 93
+  },
+  "attacks": [
+    {
+      "id": "noi",
+      "find": "NOI $700",
+      "value": 700000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "noi",
+      "find": "NOI $900",
+      "value": 900000,
+      "period": "Trailing / historical",
+      "kind": "Wrong property scope"
+    },
+    {
+      "id": "occupancy",
+      "find": "Occupancy 91",
+      "value": 91,
+      "period": "Current",
+      "kind": "Wrong property scope"
+    }
+  ]
+}

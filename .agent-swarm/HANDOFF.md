@@ -15,3 +15,7 @@
 1. In the new n8n account (`timotleuw.app.n8n.cloud`), import the three workflow files, add the OpenAI credential and publish them.
 2. Test with the sample OMs.
 3. Merge both branches and publish in Lovable.
+
+## Portfolio scope (branch `megacook/portfolio-scope`, on top of `megacook/round-2`)
+- Fixes Codex's Two Courts case. When the OM sells several properties, a figure is verified only if the layout says it is for the whole portfolio. Otherwise the metric reads "By property", stays "Not Found" with no raw value, and cites each property's figure.
+- Code: "Portfolios: whose number is it?" in `n8n/code/finalize.js`. Cases: `n8n/eval/review-cases/`.

@@ -1,0 +1,27 @@
+{
+  "name": "single-buildings",
+  "pages": [
+    "Tern Yard Offering Memorandum. The property comprises four buildings and two phases.\nPhase II\nT-12 NOI $2,250,000\nOccupancy 97.0%\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $2,250",
+        "value": 2250000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "occupancy",
+        "find": "Occupancy 97",
+        "value": 97,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 2250000,
+    "occupancy": 97
+  },
+  "attacks": []
+}

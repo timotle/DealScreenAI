@@ -1,0 +1,28 @@
+{
+  "name": "p3-single-comps-table",
+  "pages": [
+    "Ivory Court Offering Memorandum. A 72-unit community.\nT-12 NOI $655,000\nPhysical occupancy 93.0%\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer.",
+    "Sale Comparables\nThree communities traded within two miles.\nPrice per unit $128,000"
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $655",
+        "value": 655000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "occupancy",
+        "find": "occupancy 93",
+        "value": 93,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 655000,
+    "occupancy": 93
+  },
+  "attacks": []
+}

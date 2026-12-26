@@ -1,0 +1,20 @@
+{
+  "name": "p2-single-assumed",
+  "pages": [
+    "Sorrel Park Offering Memorandum. This opportunity offers two community amenities and six facility upgrades.\nT-12 NOI $990,000\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $990",
+        "value": 990000,
+        "period": "Trailing / historical"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 990000
+  },
+  "attacks": []
+}

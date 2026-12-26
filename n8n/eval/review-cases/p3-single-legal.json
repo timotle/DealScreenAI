@@ -1,0 +1,27 @@
+{
+  "name": "p3-single-legal",
+  "pages": [
+    "Tamarack Offering Memorandum. The property consists of two tax parcels and is one of six assets the fund has owned.\nT-12 NOI $1,120,000\nTotal units 104\nConfidential. Prospective buyers should verify every figure independently and rely on their own review of the records, leases and physical condition before submitting an offer."
+  ],
+  "answer": {
+    "fields": [
+      {
+        "id": "noi",
+        "find": "NOI $1,120",
+        "value": 1120000,
+        "period": "Trailing / historical"
+      },
+      {
+        "id": "units",
+        "find": "units 104",
+        "value": 104,
+        "period": "Current"
+      }
+    ]
+  },
+  "expected": {
+    "noi": 1120000,
+    "units": 104
+  },
+  "attacks": []
+}
