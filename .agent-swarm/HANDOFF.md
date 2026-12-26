@@ -1,20 +1,21 @@
 # Handoff
 
+**Start with [INTEGRATION.md](INTEGRATION.md):** final branches, go-live order, and what still needs a live test.
+
 ## To whoever continues (Codex, Claude or a person)
-- Start from `megacook/verification` here and `megacook/app` in offering-oracle-scout. Do not push to `main` there: Lovable syncs it.
-- Codex worked in parallel on a local branch, `codex/reliability`. Its useful parts were ported here, so merge this branch and not both: they rewrite the same files.
+- The final branches are `megacook/chat-scope` here and `megacook/app-round-2` in offering-oracle-scout. Do not push to `main` there without approval: Lovable syncs it.
+- Codex's fixes were ported here, so do not merge its local branches as well.
 - Edit `n8n/code/`, never the workflow JSON. Then run `assemble.mjs`, `assemble-extras.mjs`, `sync.mjs`, `run.mjs` and `n8n/eval/run.mjs`.
 - After a change that affects report content, rebuild the app's sample reports with `node n8n/eval/sample-reports.mjs ../offering-oracle-scout`.
 
 ## Suggested for a technical second lead
-1. Review `n8n/code/finalize.js` with your own unseen OMs. Write them before reading the rules.
+1. Review `n8n/code/scope.js` and `n8n/code/finalize.js` with your own unseen OMs. Write them before reading the rules.
 2. Review `src/lib/underwriting.ts` against a spreadsheet model.
 3. Plan sign-in and storage for the team pipeline.
 
 ## Only the owner can do
-1. In the new n8n account (`timotleuw.app.n8n.cloud`), import the three workflow files, add the OpenAI credential and publish them.
-2. Test with the sample OMs.
-3. Merge both branches and publish in Lovable.
+1. Approve going live and the paid test calls.
+2. Decide on n8n before the trial ends, around January 9, 2027.
 
 ## Portfolio scope (branch `megacook/portfolio-scope`, on top of `megacook/round-2`)
 - Fixes Codex's Two Courts case. When the OM sells several properties, a figure is verified only if the layout says it is for the whole portfolio. Otherwise the metric reads "By property", stays "Not Found" with no raw value, and cites each property's figure.
