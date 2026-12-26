@@ -30,7 +30,7 @@ const RULES = {
   askingPrice: { name: 'asking price', own: /\bask|price|pricing|offered (at|for)|guidance|seeking/i, not: /assessed|loan|mortgage|per unit|per sf|replacement|last (sale|sold)|purchased|sold for|traded/i, kinds: ['usd', 'plain'], money: true, per: [] },
   pricePerUnit: { name: 'price per unit', own: /per (unit|door|key|site|apartment|home)|\/\s?(unit|door|key|site)|price/i, not: /rent|noi|expense|reserve|per bed|tax|sold|traded|comparable/i, kinds: ['usd', 'plain'], per: ['unit', 'door', 'key', 'site', 'apartment', 'home', 'townhome'] },
   annualDebtService: { name: 'annual debt service', own: /debt service|payments?\b|principal (and|&) interest|\bp\s?&\s?i\b/i, not: /month|quarter|semi-?annual|coverage|dscr|after debt|cash flow|once |amortization (begins|starts)|after (the )?(interest|io)\b/i, kinds: ['usd', 'plain'], money: true, per: ['year'] },
-  averageRent: { name: 'average rent', own: /rents?\b|residents pay|average (monthly )?rate/i, not: /growth|newest|per (sf|square)|psf|concession|gross|retail|market|bed/i, kinds: ['usd', 'plain'], per: ['month', 'mo', 'unit', 'site', 'apartment', 'home', 'townhome'] },
+  averageRent: { name: 'average rent', own: /rents?\b|residents pay|average (monthly )?rate/i, not: /growth|newest|per (sf|square)|psf|concession|gross|retail|market|bed|(park|community|resident|tenant|company)[- ]owned|\bpoh\b|rental homes?|home[- ]only/i, kinds: ['usd', 'plain'], per: ['month', 'mo', 'unit', 'bed', 'site', 'apartment', 'home', 'townhome'] },
   occupancy: { name: 'occupancy', own: /occup|\bleased/i, not: new RegExp(`parking|garage|vacan|economic|pre-?leas|break-?even|\\b(${OTHER_MARKET})\\b`, 'i'), kinds: ['pct'] },
   vacancy: { name: 'vacancy', own: /vacan/i, not: new RegExp(`\\b(${OTHER_MARKET})\\b`, 'i'), kinds: ['pct'] },
   parkingUtilization: { name: 'parking utilization', own: /parking|garage|stalls|spaces|utiliz/i, not: /ratio|residential/i, kinds: ['pct'] },
@@ -61,7 +61,7 @@ const adjacent = (a, b, step) => a && b && a.page === b.page && (a.n === undefin
 const neighbour = (src, step) => { const n = prep.lines[indexOf.get(src.id) + step]; return adjacent(src, n, step) ? n.text : ''; };
 
 // Is a line the continuation of the sentence above? A bullet always starts a new one.
-const wraps = (up, text) => isProse(up) && !/[.:!?]$/.test(up) && !/^\s*[•·▪*–-]\s/.test(text);
+const wraps = (up, text) => (isProse(up) || (/[a-z].*,$/i.test(up) && /^(or|and|with|to|of|plus)\b/.test(text))) && !/[.:!?]$/.test(up) && !/^\s*[•·▪*–-]\s/.test(text);
 /** The words before and after a number that describe it, not the number next to it. */
 function around(src, text, tokens, k) {
   const t = tokens[k], prev = tokens[k - 1], next = tokens[k + 1];
@@ -71,7 +71,7 @@ function around(src, text, tokens, k) {
   else {
     // A sentence wrapped over two lines: its start is on the line above.
     const up = neighbour(src, -1);
-    if (wraps(up, text)) { const u = digitsForWords(up); const ut = numberTokens(u); const tail = u.slice(ut.length ? ut[ut.length - 1].end : 0).split(/\. /).pop(); before = tail + ' ' + before; }
+    if (wraps(up, text)) { const u = digitsForWords(up); const ut = numberTokens(u); let tail = u.slice(ut.length ? ut[ut.length - 1].end : 0).split(/\. /).pop(); const c = ut.length ? cutFirst(tail) : null; if (c) tail = c[1]; before = tail + ' ' + before; }
   }
   if (before.includes('. ')) before = before.split('. ').pop();
   const c = cutFirst(after); if (c) after = c[0];
@@ -102,24 +102,51 @@ function stackedLabel(src) {
 // ---------- Period columns ("T12 Actual | Year 1 Pro Forma") ----------
 const HIST = /\b(12|twelve) months end|\bt-?\s?12\b|\bttm\b|\btrailing\b|\bactuals?\b|\bhistorical\b|\bin-?place\b|\bcurrent\b|\b20\d\d\s?a\b/i;
 const PROJ = /pro[- ]?forma|\by(ea)?r\.?\s?(1|one)\b|\bforecast\w*|\bproject(ed|ion)\b|\bstabilized\b|\bunderwr\w+|\bbudget\w*|\b20\d\d\s?[ef]\b|\bfirst[- ]year\b/i;
+/**
+ * Reads the column names in a header line. A year can follow its label ("Actual 2025 Budget 2026") or come first
+ * ("2025 Actual 2026 Budget"). Two or more labels followed by a year settle it. With one, both readings are returned,
+ * and the number of amounts in the row decides.
+ */
 function headerCells(text) {
-  const re = /(t-?\s?3(?:\s*annualized)?\b)|(t-?\s?12\b|ttm\b|trailing(?:\s*(?:12|twelve)[- ]?months?)?)|(20\d\d)(?:[-–/]\d\d)?\s?(a|e|f)?\b|(y(?:ea)?r\.?\s?(?:\d{1,2}|one)\b)|(%\s*(?:of\s+\w+|chg|change|var\w*|egi)?|\bvariance\b|\bchange\b)|((?:\$\s?\/|\$\s?per\s|per\s|\/)\s*(?:unit|sf|rsf|bed|door|key)\b|\bpsf\b)|(pro[- ]?forma|stabilized|projected|forecast|budget|underwriting|underwritten)|(actuals?|historical|in-?place|current|annualized)/gi;
-  const cells = []; let m, end = 0, used = 0;
-  while ((m = re.exec(text))) {
-    const cell = m[1] ? { cls: 'hist', rank: 1 } : m[2] ? { cls: 'hist', rank: 9999 } : m[3] ? { cls: /[ef]/i.test(m[4] || '') ? 'proj' : 'hist', rank: Number(m[3]), bare: !m[4] }
-      : m[5] ? { cls: /[^\d]1$|one$/i.test(m[5]) ? 'proj' : 'later' } : m[6] ? { cls: 'pct' } : m[7] ? { cls: 'per' } : m[8] ? { cls: 'proj', word: true, lead: true } : { cls: 'hist', rank: 9998, word: true };
-    const last = cells[cells.length - 1];
-    // "T12 Actual", "2025 Budget" and "Year 1 Pro Forma" are one column each.
-    const joined = last && !text.slice(end, m.index).replace(/[()\s]/g, '');
-    // "Pro Forma/Unit" is a per-unit column.
-    if (joined && cell.cls === 'per' && m[0].startsWith('/') && last.word) last.cls = 'per';
-    else if (joined && cell.word && !last.word && !['pct', 'per'].includes(last.cls)) { if (last.bare) last.cls = cell.cls; last.word = true; }
-    // "Pro Forma Yr 1"
-    else if (joined && last.lead && m[5]) { last.cls = cell.cls; last.lead = false; }
-    else cells.push(cell);
-    used += m[0].length; end = m.index + m[0].length;
+  // Each part between pipes is one column.
+  const parts = text.split('|').filter(p => p.trim());
+  if (parts.length > 1) {
+    const read = parts.map(headerCells), cells = read.flatMap(h => h.layouts.find(l => l.length === 1) || h.cells);
+    return { cells, layouts: [cells], rest: read.reduce((n, h) => n + h.rest, 0) };
   }
-  return { cells, rest: letters(text) - letters((text.match(re) || []).join('')) };
+  const re = /(t-?\s?3(?:\s*annualized)?\b)|(t-?\s?12\b|ttm\b|trailing(?:\s*(?:12|twelve)[- ]?months?)?)|(20\d\d)(?:[-–/]\d\d)?\s?(a|e|f)?\b|(y(?:ea)?r\.?\s?(?:\d{1,2}|one)\b)|(%\s*(?:of\s+\w+|chg|change|var\w*|egi)?|\bvariance\b|\bchange\b)|((?:\$\s?\/|\$\s?per\s|per\s|\/)\s*(?:unit|sf|rsf|bed|door|key)\b|\bpsf\b)|(pro[- ]?forma|stabilized|projected|forecast|budget|underwriting|underwritten)|(actuals?|historical|in-?place|current|annualized)/gi;
+  const found = [...text.matchAll(re)];
+  const isYear = m => m && m[3] && !m[4], isLabel = m => m && (m[2] || m[8] || m[9]), isWord = m => m[8] || m[9];
+  const gap = i => (i ? text.slice(found[i - 1].index + found[i - 1][0].length, found[i].index) : '|');
+  const joined = i => !gap(i).replace(/[()\s]/g, '');
+  const dated = i => !gap(i).replace(new RegExp(`\\b(${MONTH}|fy|fiscal|year|ending|ended)\\b|\\bfy$|[()\\s,.'’-]`, 'gi'), '');
+  const read = labelFirst => {
+    const cells = [];
+    found.forEach((m, i) => {
+      const cell = m[1] ? { cls: 'hist', rank: 1 } : m[2] ? { cls: 'hist', rank: 9999, open: true } : m[3] ? { cls: /[ef]/i.test(m[4] || '') ? 'proj' : 'hist', rank: Number(m[3]), bare: !m[4] }
+        : m[5] ? { cls: /[^\d]1$|one$/i.test(m[5]) ? 'proj' : 'later' } : m[6] ? { cls: 'pct' } : m[7] ? { cls: 'per' } : m[8] ? { cls: 'proj', word: true, lead: true, open: true } : { cls: 'hist', rank: 9998, word: true, open: true };
+      const last = cells[cells.length - 1];
+      // "Actual 2025" and "T-12 Sep 2025": the year belongs to the label before it. In "Actual 2024 2025", so does the next year.
+      if (isYear(m) && last?.open && dated(i) && (labelFirst || !joined(i))) { if (last.word && last.cls === 'hist') last.rank = cell.rank; last.open = false; last.dated = true; return; }
+      if (labelFirst && isYear(m) && last?.dated && joined(i)) { cells.push({ cls: last.cls, rank: cell.rank, dated: true }); return; }
+      const join = last && joined(i) && !last.dated && !(labelFirst && last.bare && isYear(found[i + 1]) && dated(i + 1));
+      // "Pro Forma/Unit" is a per-unit column.
+      if (join && cell.cls === 'per' && m[0].startsWith('/') && last.word) last.cls = 'per';
+      // "T12 Actual", "2025 Budget" and "Year 1 Pro Forma" are one column each.
+      else if (join && cell.word && !last.word && !['pct', 'per'].includes(last.cls)) { if (last.bare) last.cls = cell.cls; last.word = true; last.open = last.rank === 9999; }
+      // "Pro Forma Yr 1"
+      else if (join && last.lead && m[5]) { last.cls = cell.cls; last.lead = false; last.open = false; }
+      else cells.push(cell);
+    });
+    return cells;
+  };
+  const periods = found.filter(m => !m[6] && !m[7]);
+  const pairs = found.filter((m, i) => isLabel(m) && isYear(found[i + 1]) && dated(i + 1)).length;
+  // "2025 Actual 2026 Budget" ends with a label, so its years come first. "2024 2025 Budget 2026" ends with a year.
+  const starts = isYear(periods[0]), last = periods[periods.length - 1];
+  const labelFirst = pairs > 0 && !isWord(last) && (!starts || isYear(last));
+  const layouts = !labelFirst ? [read(false)] : pairs > 1 || starts ? [read(true)] : [read(false), read(true)];
+  return { cells: layouts[0], layouts, rest: letters(text) - letters(found.map(m => m[0]).join('')) };
 }
 const memo = fn => { const seen = new Map(); return key => { if (!seen.has(key)) seen.set(key, fn(key)); return seen.get(key); }; };
 const cellsOf = memo(headerCells);
@@ -131,6 +158,21 @@ const singleHeader = memo(text => {
   const cells = named.length ? named : h.cells;
   return cells.length && h.rest <= 6 && cells.every(c => c.cls === cells[0].cls) ? cells[0] : null;
 });
+/** "2024 2025 2026" with "Actual Actual Budget" on the line above or below it. */
+function twoLineHeader(i) {
+  const years = cells => cells.every(c => c.bare), words = cells => cells.every(c => c.word && !c.dated && c.rank !== 9999);
+  const here = cellsOf(prep.lines[i].text);
+  if (here.cells.length < 2 || here.rest > 24) return null;
+  for (const step of [-1, 1]) {
+    const other = prep.lines[i + step];
+    if (!other || other.page !== prep.lines[i].page) continue;
+    const there = cellsOf(other.text);
+    if (there.cells.length !== here.cells.length || there.rest > 24) continue;
+    const [y, w] = years(here.cells) && words(there.cells) ? [here, there] : words(here.cells) && years(there.cells) ? [there, here] : [];
+    if (y) return w.cells.map((c, k) => (c.cls === 'hist' ? { ...c, rank: y.cells[k].rank } : c));
+  }
+  return null;
+}
 /** Which column a number in a table row belongs to, or null when the layout does not say. */
 function columnOf(src, tokens, k) {
   if (tokens.length > 30) return null;
@@ -146,7 +188,7 @@ function columnOf(src, tokens, k) {
     if (l.page !== src.page) break;
     if (isProse(l.text)) continue;
     const h = cellsOf(l.text);
-    if (h.cells.length >= 2 && h.rest <= 24) { const r = fit(h.cells); if (r) return r; }
+    if (h.rest <= 24) for (const cells of [twoLineHeader(i) || [], ...h.layouts]) { const r = cells.length >= 2 && fit(cells); if (r) return r; }
     // One header per line, stacked.
     if (!singleHeader(l.text)) continue;
     const stack = [];
@@ -172,16 +214,19 @@ const thousandsFrom = new Map();
 const IN_THOUSANDS = /\(\s*(in\s+)?\$?\s?(000['’]?s?|thousands)\s*\)|\$\s?in thousands\b|\bin (us )?(\$|dollars? )?thousands\b(?! of)|(^|\s)\$\s?000['’]?s?(\s|\)|$)|(^|\s)\$?000['’]s\b/i;
 prep.lines.forEach((l, i) => { if (!thousandsFrom.has(l.page) && !isProse(l.text) && IN_THOUSANDS.test(l.text)) thousandsFrom.set(l.page, i); });
 const inThousands = src => { const from = thousandsFrom.get(src.page), at = indexOf.get(src.id); return from !== undefined && at >= from && at - from <= 60; };
-const moneyValue = (t, src) => (inThousands(src) && !t.scaled && Math.abs(t.value) < 1e6 ? t.value * 1000 : t.value);
+// "In thousands" is about the table. A sentence below it ("or $656,880 per year.") prints whole dollars.
+const inSentence = src => /[a-z][.,;]$/.test(src.text) || wraps(neighbour(src, -1), src.text);
+const moneyValue = (t, src) => (inThousands(src) && !inSentence(src) && !t.scaled && Math.abs(t.value) < 1e6 ? t.value * 1000 : t.value);
 const wholeDoc = prep.lines.map(l => l.text).join('\n');
 const hasHomes = /apartment|multifamily|residential/i.test(wholeDoc);
 const hasLevered = /(^|[^n])levered (irr|cash flow)/im.test(wholeDoc);
 
+const NOT_PRINTED = 'Value not found on the cited line';
 /** Checks one extracted number against its cited line: same value, same kind, right label, right period. */
 function checkNumber(id, value, src) {
   const rule = RULES[id];
   const variants = [...(spaced(src.text) ? [flat(src.text)] : []), hideNotes(src.text), src.text];
-  let reason = 'Value not found on the cited line', best = null;
+  let reason = NOT_PRINTED, best = null;
   let seen = false;
   for (const raw of variants) {
     // Only read inside the side notes when the number is nowhere else on the line.
@@ -246,7 +291,7 @@ function checkNumber(id, value, src) {
       }
       else if (id === 'parkingUtilization' && parkingRow) level = 'Medium';
       else if (!inBefore && !inAfter) {
-        if (!unexplained(text)) {
+        if (!unexplained(text) && !wraps(neighbour(src, -1), text)) {
           // A number on its own line: its label is the line above or below it.
           const label = stackedLabel(src).find(s => rule.own.test(s) && (id === 'yearBuilt' || !(rule.not && rule.not.test(s))));
           if (!label) return no(`Nothing next to the number labels it as ${rule.name}`);
@@ -254,7 +299,7 @@ function checkNumber(id, value, src) {
           level = 'Medium';
         } else {
           // The label is earlier in the row or sentence. Any other words next to the number would be a different label.
-          if (!(isProse(text) ? rule.own.test(sentence) : rule.own.test(text))) return no(`The cited line does not label this number as ${rule.name}`);
+          if (!(isProse(text) || wraps(neighbour(src, -1), text) ? rule.own.test(sentence) : rule.own.test(text))) return no(`The cited line does not label this number as ${rule.name}`);
           if (unexplained(letters(before) > 2 ? before : after) || (rule.not && rule.not.test(near)) || (rule.kinds.includes('pct') && MARKET.test(sentence))) return no(`The cited line labels this number as something other than ${rule.name}`);
         }
       }
@@ -268,6 +313,8 @@ function checkNumber(id, value, src) {
           if (col.cell.cls === 'later') return no('This column is a later year');
           if (col.cell.cls !== rule.period) return no(rule.period === 'hist' ? 'This is the pro forma column, not trailing NOI' : 'This is the trailing column, not pro forma NOI');
           if (rule.period === 'hist' && col.cells.some(c => c.cls === 'hist' && c.rank > col.cell.rank)) return no('The OM prints a more recent trailing period');
+          // "Actual | Actual | Budget" with no years: either column could be the latest.
+          if (rule.period === 'hist' && col.cells.filter(c => c.cls === 'hist' && c.rank === col.cell.rank).length > 1) level = 'Low';
         } else {
           const several = tokens.filter(x => x.kind !== 'pct' && !x.per).length > 1;
           if (LATER_YEAR.test(near)) return no('This is a later year');
@@ -295,7 +342,7 @@ function checkNumber(id, value, src) {
         const twin = o => o && o.kind === t.kind && !!o.per === !!t.per && !sameNumber(o.value, t.value) && letters(text.slice(Math.min(o.end, t.end), Math.max(o.index, t.index))) === 0 && !/[|;•,(\/]/.test(text.slice(Math.min(o.end, t.end), Math.max(o.index, t.index)));
         if (twin(tokens[k - 1]) || twin(tokens[k + 1])) level = 'Low';
       }
-      const found = { value: rule.money ? v : t.value, level, scaledFromThousands: rule.money && v !== t.value, step: t.step };
+      const found = { value: rule.money ? v : t.value, level, per: t.per, scaledFromThousands: rule.money && v !== t.value, step: t.step };
       if (!best || RANK[level] > RANK[best.level]) best = found;
     });
     if (best) break;
@@ -315,7 +362,7 @@ const accepted = {}; const rejected = [];
 for (const f of out.fields || []) {
   if (accepted[f.id]) continue;
   let src = lines.get(f.line);
-  let ok = false, value = f.value, level = 'High', reason = src ? 'Value not found on the cited line' : 'Cited line does not exist', scaledFromThousands = false, step = 0;
+  let ok = false, value = f.value, level = 'High', reason = src ? NOT_PRINTED : 'Cited line does not exist', scaledFromThousands = false, step = 0, per = null;
   if (src) {
     if (f.id === 'askingPrice' && typeof value === 'string' && /unpriced|not priced|market|tbd|to be determined/i.test(value)) {
       ok = /unpriced|not priced|no (asking|list|stated|set) price|without (an? )?(asking|stated|set|list)|market[- ]driven|call for offers|tbd|to be determined|determined by (the )?market/i.test(both(src.text)); value = 'Unpriced';
@@ -323,7 +370,12 @@ for (const f of out.fields || []) {
       ok = printsText(src.text, value);
     } else {
       const n = toNum(value);
-      if (n !== null && RULES[f.id]) { const r = checkNumber(f.id, n, src); ok = r.ok; if (ok) { value = r.value; level = r.level; scaledFromThousands = r.scaledFromThousands; step = r.step || 0; } else reason = r.reason; }
+      if (n !== null && RULES[f.id]) {
+        let r = checkNumber(f.id, n, src);
+        // The sentence goes on, and the number is on its next line. That line has to pass every check itself.
+        const next = r.reason === NOT_PRINTED ? prep.lines[indexOf.get(src.id) + 1] : null;
+        if (next && wraps(src.text, neighbour(src, 1))) { const r2 = checkNumber(f.id, n, next); if (r2.ok) { r = r2; src = next; } }
+        ok = r.ok; if (ok) { value = r.value; level = r.level; scaledFromThousands = r.scaledFromThousands; step = r.step || 0; per = r.per; } else reason = r.reason; }
     }
   }
   // Text fields cited on the wrong line: re-anchor to the first line that actually contains the value
@@ -332,7 +384,7 @@ for (const f of out.fields || []) {
     if (hit) { ok = true; src = hit; }
   }
   if (ok && ocr.has(src.page) && level === 'High') level = 'Medium';
-  if (ok && !accepted[f.id]) accepted[f.id] = { value, page: src.page, quote: src.text, period: f.period, level, ocr: ocr.has(src.page), scaledFromThousands, step };
+  if (ok && !accepted[f.id]) accepted[f.id] = { value, page: src.page, quote: src.text, period: f.period, level, ocr: ocr.has(src.page), scaledFromThousands, step, per };
   else if (!ok) rejected.push({ field: f.id, value: f.value, line: f.line, reason });
 }
 const confidenceOf = (...ids) => {
@@ -515,11 +567,36 @@ for (const m of metrics) {
 const labels = { propertyName: 'Property name', location: 'Location', assetType: 'Asset type', units: 'Units', yearBuilt: 'Year built', askingPrice: 'Asking price', projectedNoi: 'Year 1 pro forma NOI', annualDebtService: 'Annual debt service', equityMultiple: 'Equity multiple', averageRent: 'Average rent', parkingUtilization: 'Parking utilization', retailArea: 'Retail area (SF)', rentGrowth: 'Projected rent growth', vacancy: 'Vacancy' };
 const fmtAny = (id, v) => typeof v !== 'number' ? String(v) : ['askingPrice','projectedNoi','annualDebtService','averageRent'].includes(id) ? fmtUSD(v) : ['parkingUtilization','rentGrowth','vacancy'].includes(id) ? fmtPct(v) : id === 'equityMultiple' ? v + 'x' : id === 'yearBuilt' ? String(v) : v.toLocaleString('en-US');
 const otherFacts = Object.keys(labels).map(id => accepted[id]
-  ? { id, label: labels[id], value: fmtAny(id, accepted[id].value), sourceType: 'Explicit', status: 'Verified', period: accepted[id].period, evidence: ev(id), ...confidenceOf(id) }
+  ? { id, label: id === 'averageRent' && accepted[id].per === 'bed' ? 'Average rent per bed' : labels[id], value: fmtAny(id, accepted[id].value), sourceType: 'Explicit', status: 'Verified', period: accepted[id].period, evidence: ev(id), ...confidenceOf(id) }
   : { id, label: labels[id], value: 'Not Found', sourceType: 'Missing', status: 'Not Found', evidence: [] });
 
-const cite = arr => (arr || []).map(r => { const src = lines.get(r.line); return src ? { title: r.title, severity: r.severity, explanation: r.explanation, evidence: [{ page: src.page, quote: src.text }] } : null; }).filter(Boolean);
+/** The rest of a sentence that the PDF wraps onto the next lines, so a quote never stops at "has not been". */
+const restOfSentence = src => {
+  let rest = '', text = src.text;
+  for (let step = 1; step <= 3; step++) {
+    const next = neighbour(src, step);
+    if (!next || !(isProse(src.text) && !/[.:!?]$/.test(text)) || !/^[a-z0-9$(]/.test(next)) break;
+    const end = /[.!?](?=\s|$)/.exec(next);
+    rest += (rest ? ' ' : '') + (end ? next.slice(0, end.index + 1) : next);
+    if (end) return rest;
+    text = next;
+  }
+  return '';
+};
+const quoteOf = src => { const continues = restOfSentence(src); return { page: src.page, quote: src.text, ...(continues ? { continues } : {}) }; };
+const cite = arr => (arr || []).map(r => { const src = lines.get(r.line); return src ? { title: r.title, severity: r.severity, explanation: r.explanation, evidence: [quoteOf(src)] } : null; }).filter(Boolean);
 const risks = cite(out.risks); const opportunities = cite(out.opportunities);
+// What the model wrote is checked for numbers below. Findings from the cross-checks are worked out in code.
+const written = [...risks.map(x => [`Risk: ${x.title}`, x.explanation]), ...opportunities.map(x => [`Opportunity: ${x.title}`, x.explanation])];
+const TOPIC = { capRate: /cap(italization)? rate/i, dscr: /dscr|debt (service )?coverage/i, irr: /\birr\b/i, pricePerUnit: /price per unit/i, operatingStatement: /noi|expenses|operating statement/i, 'repeat-occupancy': /occupan/i, 'repeat-units': /unit count|number of units|total units/i, 'repeat-yearBuilt': /year built|vintage/i, 'repeat-askingPrice': /asking price|offering price/i };
+for (const c of checks) {
+  if (!TOPIC[c.id] || c.status === 'Pass') continue;
+  const conflict = c.status === 'Conflict';
+  // Left out when the model already raised it.
+  const angle = conflict ? /conflict|contradict|inconsisten|discrepan|differ|mismatch|does not match|reconcil/i : /pro[- ]?forma|projected|forecast|year 1|trailing/i;
+  if (risks.some(x => { const t = `${x.title} ${x.explanation}`; return TOPIC[c.id].test(t) && angle.test(t); })) continue;
+  risks.push({ title: conflict ? `The OM contradicts itself: ${c.label.replace(/ appears twice$/, '').replace(/^Stated /, 'stated ')}` : `${c.label} relies on projected income`, severity: 'Medium', explanation: c.detail, evidence: c.evidence });
+}
 const sev = { High: 0, Medium: 1, Low: 2 }; risks.sort((a, b) => sev[a.severity] - sev[b.severity]);
 if (unpriced && !risks.some(r => /unpriced|pricing|price/i.test(r.title))) risks.push({ title: 'Unpriced offering', severity: 'Medium', explanation: 'No asking price is given, so cap rate, price per unit and returns cannot be underwritten from the OM.', evidence: ev('askingPrice') });
 if (!debt && !accepted.dscr && !metrics.some(m => m.id === 'dscr' && m.externalReference) && !risks.some(r => /financ|debt|loan/i.test(r.title))) risks.push({ title: 'No financing assumptions', severity: 'Low', explanation: 'The OM does not provide debt terms, so DSCR and levered returns cannot be evaluated.', evidence: [] });
@@ -531,7 +608,7 @@ const KIND = { noi: 'usd', capRate: 'pct', irr: 'pct', dscr: 'x', occupancy: 'pc
 const known = [...printed, ...metrics.filter(m => typeof m.raw === 'number').map(m => ({ value: m.raw, kind: KIND[m.id], exact: false })), { value: prep.pageCount, kind: 'plain' }];
 if (noi && proj) known.push({ value: (proj / noi - 1) * 100, kind: 'pct', exact: false }, { value: proj - noi, kind: 'usd', exact: false });
 const narrative = { checked: 0, unsupported: [] };
-for (const [section, text] of [['Executive summary', out.executiveSummary], ['Investment thesis', out.investmentThesis], ['Recommendation', out.recommendationRationale], ...risks.map(r2 => [`Risk: ${r2.title}`, r2.explanation]), ...opportunities.map(r2 => [`Opportunity: ${r2.title}`, r2.explanation])]) {
+for (const [section, text] of [['Executive summary', out.executiveSummary], ['Investment thesis', out.investmentThesis], ['Recommendation', out.recommendationRationale], ...written]) {
   for (const t of proseNumbers(text)) {
     if (t.kind === 'plain' && !t.scaled && Number.isInteger(t.value) && Math.abs(t.value) < 10) continue;
     narrative.checked += 1;

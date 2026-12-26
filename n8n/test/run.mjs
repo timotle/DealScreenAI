@@ -266,4 +266,66 @@ t('pipeline: a retry with other spacing or capitals is still the same deal, and 
   assert.equal(others.length, 0); assert.equal(d.stage, 'Diligence'); assert.equal(d.notes[0].text, 'Check rent roll')
   assert.equal(call({ action: 'save', deal: { property: { name: '  ' } } }).status, 400)
 })
+t('NOI columns: pipe-delimited budget and actual headers work in either order', () => {
+  for (const page of [
+    'Actual 2025 | Budget 2026\nNOI | $810,000 | $920,000',
+    'Budget 2026 | Actual 2025\nNOI | $920,000 | $810,000',
+  ]) {
+    const correct = screen(page, [['noi', 810000, 'NOI |']])
+    const swapped = screen(page, [['noi', 920000, 'NOI |']])
+    assert.equal(correct.coreMetrics.find(metric => metric.id === 'noi').raw, 810000)
+    assert.equal(swapped.coreMetrics.find(metric => metric.id === 'noi').raw, null)
+  }
+})
+t('NOI columns: years before or after their labels, with or without pipes, on one line or two', () => {
+  const [T, P, OLD] = [810000, 920000, 790000], usd = n => '$' + n.toLocaleString('en-US')
+  const layouts = [
+    ['Actual 2025 Budget 2026', [T, P]], ['Budget 2026 Actual 2025', [P, T]], ['2025 Actual 2026 Budget', [T, P]],
+    ['Operating Account | Actual 2025 | Budget 2026', [T, P]], ['T-12 Sep 2025 Pro Forma 2026', [T, P]], ['Actual FY 2025 Budget FY 2026', [T, P]],
+    ['In-Place (2025) Pro Forma (2026)', [T, P]], ['2025 Budget 2026', [T, P]], ['Trailing 12 Months Ending Sep 2025 Year 1 Pro Forma', [T, P]],
+    ['Actual 2024 Actual 2025 Pro Forma 2026', [OLD, T, P]], ['2024 2025 Budget 2026', [OLD, T, P]], ['2024 Actual | T-12 Sep 2025 | Year 1', [OLD, T, P]],
+    ['Actual 2024 2025 Budget 2026', [OLD, T, P]], ['2024 2025 2026\nActual Actual Budget', [OLD, T, P]], ['Actual Actual Budget\n2024 2025 2026', [OLD, T, P]],
+  ]
+  for (const [header, amounts] of layouts) {
+    const page = `${header}\nNOI ${amounts.map(usd).join(' ')}`
+    for (const n of amounts) {
+      assert.equal(value(page, 'noi', n), n === T ? T : undefined, `${header}: trailing ${n}`)
+      assert.equal(value(page, 'projectedNoi', n), n === P ? P : undefined, `${header}: pro forma ${n}`)
+    }
+  }
+  const r = screen('Actual Actual Budget\nNOI $790,000 $810,000 $920,000', [['noi', 810000, 'NOI']])
+  assert.equal(r.coreMetrics.find(m => m.id === 'noi').confidence, 'Low')
+})
+t('average rent: park-owned homes are not site rent, and rent per bed says so', () => {
+  assert.equal(value('Park-owned homes rent for an average of $1,045 per month including the site.', 'averageRent', 1045), undefined)
+  assert.equal(value('Average rent for community-owned homes: $1,180', 'averageRent', 1180), undefined)
+  assert.equal(value('Average site rent is $512 per month.', 'averageRent', 512), 512)
+  const fact = r => r.otherFacts.find(f => f.id === 'averageRent')
+  assert.equal(fact(screen('Average in-place rent is $742 per bed per month.', [['averageRent', 742, 'Average']])).label, 'Average rent per bed')
+  assert.equal(fact(screen('Average rent: $1,615 per month', [['averageRent', 1615, 'Average']])).label, 'Average rent')
+})
+t('a number on the next line of the same sentence is found, and still has to be the right one', () => {
+  const page = 'Debt service is $54,740 per month,\nor $656,880 per year.'
+  assert.equal(value(page, 'annualDebtService', 656880, 'Debt service'), 656880)
+  assert.equal(value(page, 'annualDebtService', 54740, 'Debt service'), undefined)
+  assert.equal(value('Debt service is $54,740 per month.\nReserves are $656,880 per year.', 'annualDebtService', 656880, 'Debt service'), undefined)
+})
+t('thousands: a sentence under a table in thousands prints whole dollars', () => {
+  const page = 'Statement ($ in thousands)\nNOI (T-12) 1,168.4\nThe annual debt service is $656,880 per year.'
+  assert.equal(value(page, 'annualDebtService', 656880, 'The annual'), 656880)
+  assert.equal(value(page, 'noi', 1168400, 'NOI (T-12)'), 1168400)
+})
+t('findings: a quote that wraps keeps the rest of its sentence', () => {
+  const page = 'Broker underwriting assumes rent growth of 7.0% in Year 1. The projected rent growth has not been\nearned as trailing rent. A second sentence follows.\nLease terms'
+  const quote = (text, find) => screen(text, [], { risks: [{ title: 'Rent growth', severity: 'High', explanation: 'x', find }] }).risks[0].evidence[0]
+  assert.equal(quote(page, 'Broker').continues, 'earned as trailing rent.')
+  assert.equal(quote('Offering Price: Unpriced\nmarket pricing applies.', 'Offering').continues, undefined)
+})
+t('risks: a headline ratio on projected income is raised once', () => {
+  const r = report('harbor-point', a => ({ ...a, risks: [] }))
+  assert.ok(r.risks.some(x => /cap rate relies on projected income/.test(x.title)) && r.risks.some(x => /DSCR relies on projected income/.test(x.title)) && r.risks.some(x => /contradicts itself: Occupancy/.test(x.title)))
+  assert.equal(r.validation.narrative.unsupported.length, 0)
+  const raised = report('harbor-point', a => ({ ...a, risks: [{ title: 'Cap rate uses pro forma NOI', severity: 'High', explanation: 'The cap rate rests on Year 1 income.', find: 'Going-In Cap Rate' }] }))
+  assert.equal(raised.risks.filter(x => /cap rate/i.test(x.title)).length, 1)
+})
 console.log(`${pass} passed`)
