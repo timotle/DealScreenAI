@@ -12,8 +12,8 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 | Full video (slides + demo) | [`docs/dealscreen-demo-full.mp4`](docs/dealscreen-demo-full.mp4) (5:03) |
 | Feature walkthrough | [`docs/walkthrough/dealscreen-feature-walkthrough.mp4`](docs/walkthrough/dealscreen-feature-walkthrough.mp4) (3:44, captioned) and slides [`docs/walkthrough/DealScreen-AI-feature-walkthrough.pptx`](docs/walkthrough/DealScreen-AI-feature-walkthrough.pptx) |
 
-> [!WARNING]
-> **Uploads in the live app don't work right now.** The app sends every analysis to an n8n Cloud trial that was due to end around December 22, 2026. On December 26 that address answered "No instance here", so analysis, Ask the OM and the team pipeline are offline. A new n8n account is ready. The features come back once the workflows are imported there and the app is published with the new address. The built-in sample report, saved comparisons and the Underwriting tab don't need it.
+> [!NOTE]
+> **The live app runs on an n8n Cloud trial that ends around January 9, 2027.** After that, uploads, Ask the OM and the team pipeline stop working unless the account is upgraded or moved. The built-in sample report, saved comparisons and the Underwriting tab don't need it.
 >
 > To run DealScreen yourself, create your own accounts (n8n, OpenAI and Lovable), import the workflow from this repo, and point the app at your own webhook. See [Run your own copy](#run-your-own-copy).
 

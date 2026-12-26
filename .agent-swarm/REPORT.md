@@ -5,7 +5,9 @@ DealScreen now checks what a number means, not only that it is printed. On 18 fi
 
 The app gained an Underwriting tab, checks of the OM against itself, a page view that highlights the cited line, a sample report and CSV downloads.
 
-Nothing is live. The work is on two branches, and the running n8n workflows are unchanged. **The live backend is offline.** On December 26 the n8n address answered "No instance here", so uploads, Ask the OM and the team pipeline do not work in the live app. A new account is running at `timotleuw.app.n8n.cloud`, but it had no DealScreen workflows when checked. Codex worked separately on `codex/reliability`; its best fixes are now in this branch.
+**Update, December 26, 2026, 3:15 AM PT: resolved.** The three workflows are published on `timotleuw.app.n8n.cloud`, both branches are merged, and the app is published with the new address. Three sample memorandums and one Ask the OM question passed with the real model.
+
+As first reported: nothing is live. The work is on two branches, and the running n8n workflows are unchanged. **The live backend is offline.** On December 26 the n8n address answered "No instance here", so uploads, Ask the OM and the team pipeline do not work in the live app. A new account is running at `timotleuw.app.n8n.cloud`, but it had no DealScreen workflows when checked. Codex worked separately on `codex/reliability`; its best fixes are now in this branch.
 
 ## Completed features
 1. **Stricter verification.** A number must have the right kind, label and period. Changes, targets, market averages and per-unit figures are rejected.
@@ -73,7 +75,7 @@ First try on OMs written without access to the code:
 One existing test was edited, because the app now also sends the list of scanned pages. The two test reports were rebuilt with the new verification code. No existing test was removed.
 
 ## Remaining bugs and technical debt
-- The live backend is offline, as described above. The new n8n account starts empty, so deals saved in the old team pipeline are not in it.
+- The new n8n account starts empty, so deals saved in the old team pipeline are not in it.
 - The new workflows have not run in n8n or with the live model.
 - Unusual layouts will still get past the checks, and some correct values will be dropped.
 - The team pipeline has no sign-in, and the webhooks are public.
