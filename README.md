@@ -82,7 +82,7 @@ n8n/test/run.mjs                       Offline tests for the Code nodes (node n8
 n8n/test/sync.mjs                      Checks the workflow JSON still matches n8n/code/ (runs in CI)
 lovable/lovable-prompt.md              Prompt that builds the frontend in a new Lovable project
 lovable/lovable-prompt-large-pdf.md    Follow-up prompt: read PDF text in the browser so 20+ MB OMs work
-samples/                               Three synthetic OMs + ground-truth JSON for the first two
+samples/                               Four synthetic OMs (twin-mills has two properties) + ground-truth JSON for the first two
 docs/                                  Demo videos, slides (.pptx), screenshots, architecture diagram
 docs/walkthrough/                      Feature walkthrough video and slides
 .agent-swarm/                          Notes from the December 2026 upgrade: roadmap, decisions, bugs, reviews, report
