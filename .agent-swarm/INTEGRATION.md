@@ -1,6 +1,14 @@
 # Integration notes: round 2 and several-property memos
 
-Nothing here is live. Going live needs the owner's approval, and so does every paid AI call.
+**Live since December 27, 2026, approved by the owner.** The three n8n nodes were replaced (hashes checked against `ba88fdc`), and both branches were merged. The notes below were written before that.
+
+Live test, eight paid calls, all as expected:
+- The three sample memos: all 18 core metrics unchanged, 9 to 12 seconds each.
+- `samples/twin-mills.pdf`, a made-up memo with two properties: the AI did offer one property's NOI and occupancy as the deal's. The check held them back and showed "By property" with the right pages.
+- Three chat questions on it: the combined NOI ("Not in OM", with both properties cited), one property's NOI ("Verified"), and "What is the NOI?" ("Verified", both properties named).
+- One chat question on a memo of 712,000 characters: "Verified" in 3.1 seconds.
+
+This is a setup test on four made-up memos, not an accuracy figure.
 
 ## Final branches
 | Repository | Branch | Code verified at | On top of |

@@ -3,7 +3,7 @@
 **Start with [INTEGRATION.md](INTEGRATION.md):** final branches, go-live order, and what still needs a live test.
 
 ## To whoever continues (Codex, Claude or a person)
-- The final branches are `megacook/chat-scope` here and `megacook/app-round-2` in offering-oracle-scout. Do not push to `main` there without approval: Lovable syncs it.
+- Round 2 is live and merged. Start new work from `main`. Do not push to `main` there without approval: Lovable syncs it.
 - Codex's fixes were ported here, so do not merge its local branches as well.
 - Edit `n8n/code/`, never the workflow JSON. Then run `assemble.mjs`, `assemble-extras.mjs`, `sync.mjs`, `run.mjs` and `n8n/eval/run.mjs`.
 - After a change that affects report content, rebuild the app's sample reports with `node n8n/eval/sample-reports.mjs ../offering-oracle-scout`.
@@ -14,8 +14,7 @@
 3. Plan sign-in and storage for the team pipeline.
 
 ## Only the owner can do
-1. Approve going live and the paid test calls.
-2. Decide on n8n before the trial ends, around January 9, 2027.
+1. Decide on n8n before the trial ends, around January 9, 2027.
 
 ## Portfolio scope (branch `megacook/portfolio-scope`, on top of `megacook/round-2`)
 - Fixes Codex's Two Courts case. When the OM sells several properties, a figure is verified only if the layout says it is for the whole portfolio. Otherwise the metric reads "By property", stays "Not Found" with no raw value, and cites each property's figure.
