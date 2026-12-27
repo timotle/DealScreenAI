@@ -79,6 +79,7 @@ n8n/dealscreen-pipeline.workflow.json  Team pipeline workflow
 n8n/code/                              Source of the Code nodes; assemble.mjs and assemble-extras.mjs rebuild the workflow JSON. numbers.js and scope.js are shared by the analysis and the chat
 n8n/eval/                              Verification benchmark: 22 fictional OMs with correct answers and wrong ones (node n8n/eval/run.mjs)
 n8n/test/run.mjs                       Offline tests for the Code nodes (node n8n/test/run.mjs)
+server/                                Runs the workflows without n8n, on Vercel or your computer (node server/test/run.mjs)
 n8n/test/sync.mjs                      Checks the workflow JSON still matches n8n/code/ (runs in CI)
 lovable/lovable-prompt.md              Prompt that builds the frontend in a new Lovable project
 lovable/lovable-prompt-large-pdf.md    Follow-up prompt: read PDF text in the browser so 20+ MB OMs work
@@ -107,6 +108,15 @@ You need your own accounts. The live app is tied to the author's trial accounts.
 4. Test with `samples/cedar-junction.pdf` and `samples/stonegate-commons.pdf`, and compare the results with `samples/synthetic-ground-truth.json`.
 
 To change the workflow logic, edit the files in `n8n/code/`, run `node n8n/code/assemble.mjs` and `node n8n/code/assemble-extras.mjs` to regenerate the workflow JSON, and import it into n8n again. Changes in this repo don't reach a running n8n on their own. When you change the prompt, raise `PROMPT_VERSION` in `prepare.js`; it is stored in every report.
+
+### Running without n8n
+
+`server/` runs the same three workflow files without an n8n account. It reads `n8n/*.workflow.json` and answers at the same `/webhook/...` addresses, so the app only needs a new base address (`VITE_N8N_BASE_URL`).
+
+- **On Vercel:** import this repository, connect an Upstash Redis store, add `OPENAI_API_KEY` as an environment variable, and redeploy. The store keeps the daily limits and the team pipeline. Without it the service refuses to run, so the limits always hold.
+- **On your computer:** `OPENAI_API_KEY=... node server/local.mjs` (Node 22 or newer), then use `http://localhost:5678`.
+
+It takes the page text the app sends, not PDF files.
 
 ### API
 

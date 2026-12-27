@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "server/public",
+  "functions": {
+    "api/webhook/[name].mjs": { "maxDuration": 300, "includeFiles": "n8n/*.workflow.json" }
+  },
+  "rewrites": [{ "source": "/webhook/:name", "destination": "/api/webhook/:name" }]
+}

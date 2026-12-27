@@ -28,3 +28,6 @@ jobs:
 
       - name: Verification benchmark (scripted model answers)
         run: node n8n/eval/run.mjs
+
+      - name: Server tests (runs the workflows without n8n)
+        run: node server/test/run.mjs
