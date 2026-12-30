@@ -13,7 +13,7 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 | Feature walkthrough | [`docs/walkthrough/dealscreen-feature-walkthrough.mp4`](docs/walkthrough/dealscreen-feature-walkthrough.mp4) (3:44, captioned) and slides [`docs/walkthrough/DealScreen-AI-feature-walkthrough.pptx`](docs/walkthrough/DealScreen-AI-feature-walkthrough.pptx) |
 
 > [!NOTE]
-> **The live app runs on an n8n Cloud trial that ends around January 9, 2027.** After that, uploads, Ask the OM and the team pipeline stop working unless the account is upgraded or moved. The built-in sample report, saved comparisons and the Underwriting tab don't need it.
+> **The live app runs these n8n workflows on a small server on Vercel** (see [Running without n8n](#running-without-n8n)). The workflow files also import into n8n unchanged. The built-in sample report, saved comparisons and the Underwriting tab need no server.
 >
 > To run DealScreen yourself, create your own accounts (n8n, OpenAI and Lovable), import the workflow from this repo, and point the app at your own webhook. See [Run your own copy](#run-your-own-copy).
 
@@ -92,7 +92,7 @@ docs/walkthrough/                      Feature walkthrough video and slides
 
 ## Run your own copy
 
-You need your own accounts. The live app is tied to the author's trial accounts.
+You need your own accounts. The live app is tied to the author's accounts.
 
 1. **OpenAI:** create an API key at https://platform.openai.com/api-keys. Setting a monthly budget on the project is a good idea.
 2. **n8n:** create an n8n account (Cloud or self-hosted).
