@@ -116,6 +116,8 @@ To change the workflow logic, edit the files in `n8n/code/`, run `node n8n/code/
 - **On Vercel:** import this repository, connect an Upstash Redis store, add `OPENAI_API_KEY` as an environment variable, and redeploy. The store keeps the daily limits and the team pipeline. Without it the service refuses to run, so the limits always hold.
 - **On your computer:** `OPENAI_API_KEY=... node server/local.mjs` (Node 22 or newer), then use `http://localhost:5678`.
 
+Open `/webhook/status` to see whether the storage and the key work. That check is free.
+
 It takes the page text the app sends, not PDF files.
 
 ### API

@@ -78,6 +78,13 @@ await t('set-up: nothing runs without a store, or without a key', async () => {
   assert.equal(storeFromEnv({}), null)
   assert.ok(storeFromEnv({ KV_REST_API_URL: 'https://x.test', KV_REST_API_TOKEN: 't' }))
 })
+await t('status: says what is missing, without calling the model', async () => {
+  const ask = async options => (await createApp({ store: memoryStore(), callModel: never, hasKey: () => true, keyWorks: async () => true, ...options })(new Request('https://x.test/webhook/status'))).json()
+  assert.deepEqual(await ask({}), { ok: true, storage: true, key: true })
+  assert.deepEqual(await ask({ store: null }), { ok: false, storage: false, key: true })
+  assert.deepEqual(await ask({ hasKey: () => false }), { ok: false, storage: true, key: false })
+  assert.deepEqual(await ask({ keyWorks: async () => { throw new Error('no network') } }), { ok: false, storage: true, key: false })
+})
 await t('limits: the 51st analysis of the day is refused, also when they arrive together', async () => {
   let calls = 0
   const { response } = scripted(cases[0])

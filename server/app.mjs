@@ -21,9 +21,21 @@ export function storeFromEnv(env = process.env) {
   return url && token ? redisStore(url, token) : null
 }
 
-export function createApp({ store, callModel = callOpenAI, hasKey = () => Boolean(process.env.OPENAI_API_KEY) }) {
+/** Asks OpenAI whether it knows the key. Listing models is free. A key limited to other permissions answers 403 and still works. */
+export async function checkKey() {
+  const res = await fetch('https://api.openai.com/v1/models', { headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` }, signal: AbortSignal.timeout(10000) })
+  return res.status !== 401
+}
+
+export function createApp({ store, callModel = callOpenAI, hasKey = () => Boolean(process.env.OPENAI_API_KEY), keyWorks = checkKey }) {
+  const works = async f => { try { return Boolean(await f()) } catch { return false } }
   return async function handle(request) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS })
+    // GET /webhook/status: is everything set up? It runs no analysis and costs nothing.
+    if (request.method === 'GET' && new URL(request.url).pathname.endsWith('/status')) {
+      const [storage, key] = await Promise.all([works(async () => { await store.get('status'); return true }), works(async () => hasKey() && await keyWorks())])
+      return json(storage && key ? 200 : 503, { ok: storage && key, storage, key })
+    }
     if (request.method !== 'POST') return json(405, { ok: false, error: 'Send a POST request.' })
     const name = new URL(request.url).pathname.split('/').pop()
     const workflow = workflows.get(name)
