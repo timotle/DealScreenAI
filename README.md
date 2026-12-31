@@ -41,7 +41,7 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 
 ![Architecture](docs/img/architecture.png)
 
-1. The **Lovable app** (React + TypeScript) reads the PDF text in the browser (OCR for scanned pages) and sends the page text to an n8n webhook. If the browser can't read the file, it uploads the PDF itself (up to 15 MB).
+1. The **Lovable app** (React + TypeScript) reads the PDF text in the browser (OCR for scanned pages) and sends the page text to the workflow's webhook. The live app runs the workflow on a small Vercel server. With your own n8n, a file the browser can't read is uploaded as a PDF instead (up to 15 MB).
 2. The **n8n workflow** splits the text into numbered lines tagged with page numbers (`[L12 p3]`).
 3. **OpenAI** (Responses API, strict JSON schema) returns each value together with the line it came from.
 4. A **Code node validates every value**. A number is accepted only if it is printed on its cited line with the right kind ($, %, x or a count), next to a label that fits the field, and in the right period column (trailing or pro forma). Changes, targets, market averages and per-unit figures are rejected. Cap rate, DSCR, price per unit and IRR are calculated in code from verified inputs only.
@@ -174,12 +174,12 @@ Every pull request and every push to `main` runs GitHub Actions in both reposito
 
 ## Limits and guardrails
 
-- **File size:** up to 100 MB, because only the text is uploaded. A file the browser can't read falls back to a direct upload, capped at 15 MB.
+- **File size:** up to 100 MB, because only the text is uploaded. A file the browser can't read falls back to a direct upload, capped at 15 MB, which works with n8n but not with the live Vercel server.
 - **Scanned PDFs:** OCR runs in the browser, up to 40 image-only pages, a few seconds per page. OCR text can contain errors, and the report flags which pages were read this way.
 - **Team pipeline storage** uses n8n workflow static data (Upstash Redis on the live server), and a shared team code is the only access control. It fits a demo or a small team. Use a real database with sign-in before storing sensitive deals.
 - **Long OMs:** text beyond about 60,000 characters is trimmed to the most relevant lines, and the report flags this.
 - **Cost controls:** 60k-character input cap and 6k output tokens per analysis; daily caps of 50 analyses and 150 Ask the OM questions.
-- **Security:** the OpenAI key lives only in n8n credentials and never in the frontend. Requests use `store: false`. The webhooks are public, so anyone who finds them could use up the daily caps; set a monthly budget on the OpenAI project.
+- **Security:** the OpenAI key lives only on the server (or in your n8n credentials) and never in the frontend. Requests use `store: false`. The webhooks are public, so anyone who finds them could use up the daily caps; set a monthly budget on the OpenAI project.
 - **Underwriting** is a screening model: yearly cash flows, one loan, no taxes or refinancing. It isn't a forecast or investment advice.
 - **Accuracy:** risk lists can vary slightly between runs. Numbers are always checked against their cited lines, but the check can still accept a wrong one or drop a right one, so confirm against the OM.
 
