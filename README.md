@@ -9,8 +9,8 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 | Live app | https://offering-oracle-scout.lovable.app |
 | App code | [timotle/offering-oracle-scout](https://github.com/timotle/offering-oracle-scout) (React + TypeScript; this repo holds the workflows, number checks and docs) |
 | Slides | [Google Slides deck](https://docs.google.com/presentation/d/1eaoMWmBzbuSt5mxno-EvatY5eoqNN-QoWgAlQNczXnI/edit?usp=sharing) (PowerPoint copy: [`docs/DealScreen-AI-slides.pptx`](docs/DealScreen-AI-slides.pptx)) |
-| Demo video | [`docs/dealscreen-demo-only.mp4`](docs/dealscreen-demo-only.mp4) (3:08, silent with captions) |
-| Full video (slides + demo) | [`docs/dealscreen-demo-full.mp4`](docs/dealscreen-demo-full.mp4) (4:31) |
+| Demo video | [`docs/dealscreen-demo-only.mp4`](docs/dealscreen-demo-only.mp4) (3:10, silent with captions) |
+| Full video (slides + demo) | [`docs/dealscreen-demo-full.mp4`](docs/dealscreen-demo-full.mp4) (4:33) |
 | Feature walkthrough | Slides that cover every screen: [`docs/walkthrough/DealScreen-AI-feature-walkthrough.pptx`](docs/walkthrough/DealScreen-AI-feature-walkthrough.pptx) |
 
 > [!NOTE]
@@ -33,7 +33,7 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 - **Cited page view:** "Show in PDF" opens the page behind a quote with the line highlighted.
 - **Sample report:** a fictional OM that opens without the backend.
 - **Evidence tab:** click any page button on a metric to jump to its highlighted quote. Search the evidence by keyword and filter by type (core metric, fact, risk or opportunity). Export the report to **PDF** or **JSON**.
-- **Large and scanned PDFs:** the browser reads the PDF text itself (pdf.js), so only text is uploaded and OMs up to 100 MB work. Pages with no text layer are read with OCR (tesseract.js) in the browser.
+- **Large and scanned PDFs:** the browser reads the PDF text itself (pdf.js), so only text is uploaded and OMs up to 100 MB work. Pages with no text layer are read with OCR (tesseract.js) in the browser. While you wait, the memo's first pages are shown and ticked off as they are read.
 - **Ask the OM:** follow-up questions answered only from the memorandum. Code checks every quote against its line and flags numbers the quotes don't support. Each answer is labelled Verified, Partly verified, Not in OM or Unverified.
 - **Compare deals:** up to 6 analyzed OMs side by side, with the best verified value in each row marked. Kept in the browser. Re-analyzing the same OM replaces its older copy. Downloads as CSV for Excel.
 - **Team pipeline:** create or join a shared board with a team code, and the app confirms when it is set up. Save report summaries to it, move deals through New, Screening, Diligence, Offer and Passed, and add notes (up to 100 per deal). An open board picks up teammates' changes by itself within about 20 seconds. The same deal can only be saved once per team (checked in the app and in the n8n workflow), and switching team codes opens a different board.
