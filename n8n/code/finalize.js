@@ -78,14 +78,41 @@ if (!portfolioLine) {
     if (all.length && all.every(x => Math.abs(x.value - all[0].value) <= 0.001 * Math.abs(all[0].value))) accept(id, all[0], PERIODS[id] || 'Current');
   }
 }
+// T-3 next to T-12, or one month next to six: the longest trailing period is the safest to lead with.
+if (!portfolioLine) {
+  const months = c => Number(/\bt-?\s?(\d{1,2})\b/i.exec(c || '')?.[1] || /trailing[- ](\d{1,2})\b/i.exec(c || '')?.[1] || 0), mine = accepted.noi ? months(accepted.noi.column) : 0;
+  const longest = taggedFigures('noi').filter(x => months(x.column) > mine && (!accepted.noi || (x.src.text === accepted.noi.quote && x.src.page === accepted.noi.page))).sort((a, b) => months(b.column) - months(a.column));
+  const top = longest.filter(x => months(x.column) === months(longest[0].column));
+  if ((mine || !accepted.noi) && top.length && top.every(x => sameNumber(x.value, top[0].value))) accept('noi', top[0], PERIODS.noi);
+}
+if (!accepted.noi) {
+  // "Current NOI of $310,000 grows to a pro forma $402,000": one current amount, said in words.
+  const said = prep.lines.flatMap(l => [...l.text.matchAll(/\b(?:current|in-place|trailing|historical|t-?12) (?:noi|net operating income)(?: is| was| of|:)? (?:of )?(\$ ?[\d,]{5,}(?:\.\d+)?)(?![\d,]*\s?(?:k|m|million)\b)/gi)].map(m => ({ src: l, value: toNum(m[1]) }))).filter(x => typeof x.value === 'number');
+  if (!portfolioLine && said.length && said.every(x => sameNumber(x.value, said[0].value))) accept('noi', { ...said[0], level: 'Medium' }, PERIODS.noi);
+}
+if (!accepted.noi) {
+  // The only NOI in the memo is called just "NOI". It is shown, and the report says that the period is not stated.
+  const forecastPage = page => prep.lines.some(l => l.page === page && /^(pro[- ]?forma|projections?|proforma (income|cash).{0,30})$/i.test(l.text.trim()));
+  const plain = taggedFigures('noi').filter(x => (portfolioLine ? /^total (portfolio )?(noi|net operating income):?$/i : /^(total )?(noi|net operating income|annual noi)( \(noi\))?:?$/i).test(x.label.trim()) && (!x.column || columnClass(x.column) === null) && !(x.src.tags || []).some(t => t.column && columnClass(t.column) === 'proj'));
+  const v = plain[0]?.value, near = l => numberTokens(l.text).some(t => sameNumber(moneyValue(t, l), v));
+  const forecast = plain.length && prep.lines.some(l => near(l) && (/year[- ]?(1|one)\b|yr\.? ?1\b|pro[- ]?forma|project|stabili[sz]ed|forecast/i.test(l.text) || (l.tags || []).some(t => sameNumber(toNum(t.text), v) && (/year[- ]?1|pro[- ]?forma|project|stabili/i.test(t.label) || (t.column && ['proj', 'later'].includes(columnClass(t.column)))))));
+  if (plain.length && !forecast && !plain.some(x => forecastPage(x.src.page)) && plain.every(x => Math.abs(x.value - v) <= Math.max(1, 0.001 * Math.abs(v)))) accept('noi', { ...plain[0], level: 'Medium' }, 'Period not stated');
+}
 // A building with nobody in it is 0% occupied, although the memo rarely prints the number.
 if (!accepted.occupancy && !portfolioLine) {
   const empty = prep.lines.find(l => /\b(property|asset|building|community)( is|,)? (currently |now |100% |completely |entirely )+vacant\b|\bdelivered (100% )?vacant\b|\bvacant (asset|building|property) opportunity\b/i.test(l.text));
   if (empty && (out.fields || []).some(f => f.id === 'occupancy' && (/vacant/i.test(String(f.value)) || toNum(f.value) === 0))) accept('occupancy', { value: 0, src: empty, level: 'Medium' }, 'Current');
 }
 /** The occupancy the rent roll adds up to, when it lists every unit. */
-const roll = prep.rentRoll || { occupied: 0, vacant: 0 }, rows = roll.occupied + roll.vacant;
-const rollOccupancy = !portfolioLine && rows >= 5 && (typeof accepted.units?.value !== 'number' || rows === accepted.units.value) ? { value: roll.occupied / rows * 100, page: roll.page, quote: roll.quote } : null;
+const byStatus = prep.rentRoll || { occupied: 0, vacant: 0 }, sum = r => r.occupied + r.vacant;
+// Rows with a rent but no status word count only when they add up to a unit count the memo states: its own, or the total under the rent roll.
+const byRent = (() => {
+  const add = pages => ({ occupied: 0, vacant: 0, ...pages.reduce((a, p) => ({ occupied: a.occupied + p.occupied, vacant: a.vacant + p.vacant, page: a.vacant || (a.page && !p.vacant) ? a.page : p.page, quote: a.vacant || (a.page && !p.vacant) ? a.quote : p.quote }), { occupied: 0, vacant: 0 }) });
+  const pages = prep.rentRows || [], stated = [accepted.units?.value, ...pages.flatMap(p => p.totals)].filter(n => typeof n === 'number');
+  return [add(pages), add(pages.filter(p => sum(p) >= 4))].find(r => sum(r) >= 4 && stated.includes(sum(r)) && (typeof accepted.units?.value !== 'number' || sum(r) === accepted.units.value)) || null;
+})();
+const roll = sum(byStatus) >= 5 || !byRent ? byStatus : byRent, rows = sum(roll);
+const rollOccupancy = !portfolioLine && rows >= 4 && (typeof accepted.units?.value !== 'number' || rows === accepted.units.value) ? { value: roll.occupied / rows * 100, page: roll.page, quote: roll.quote } : null;
 /** A stated ratio that only works on forecast NOI is shown as a forecast, next to what trailing income gives. The verdict uses the trailing one. */
 const trailingRatio = {};
 const markForecastRatio = (id, calc, tolerance) => {
@@ -188,7 +215,7 @@ else {
   if (freeLine) metrics.push({ id: 'dscr', label: 'DSCR', value: 'Debt-free', raw: null, sourceType: 'Missing', status: 'Not Found', period: 'Underwriting', evidence: [{ page: freeLine.page, quote: freeLine.text }], note: 'The OM offers the property free and clear of existing debt and gives no loan terms, so DSCR depends on the buyer\'s own financing.' });
   else metrics.push({ id: 'dscr', label: 'DSCR', value: 'Not Found', raw: null, sourceType: 'Missing', status: 'Not Found', period: 'Underwriting', evidence: [], note: 'No financing assumptions (annual debt service) are provided in the OM.' });
 }
-if (!accepted.occupancy && rollOccupancy) metrics.push({ id: 'occupancy', label: 'Occupancy', value: fmtPct(rollOccupancy.value), raw: rollOccupancy.value, sourceType: 'Calculated', status: 'Verified', period: 'Current', evidence: [{ page: rollOccupancy.page, quote: rollOccupancy.quote }], note: `${roll.occupied} of ${rows} units on the rent roll are occupied`, confidence: 'Medium', confidenceReason: 'Counted from the rent roll rows. The memo prints no occupancy figure.' });
+if (!accepted.occupancy && rollOccupancy) metrics.push({ id: 'occupancy', label: 'Occupancy', value: fmtPct(rollOccupancy.value), raw: rollOccupancy.value, sourceType: 'Calculated', status: 'Verified', period: 'Current', evidence: [{ page: rollOccupancy.page, quote: rollOccupancy.quote }], note: roll === byRent ? `${roll.occupied} of ${rows} units on the rent roll show a current rent` : `${roll.occupied} of ${rows} units on the rent roll are occupied`, confidence: 'Medium', confidenceReason: 'Counted from the rent roll rows. The memo prints no occupancy figure.' });
 else metrics.push(explicit('occupancy', 'Occupancy', fmtPct, 'No occupancy figure is printed.', 'Current'));
 // Price per unit
 if (accepted.pricePerUnit) metrics.push(explicit('pricePerUnit', 'Price per unit', fmtUSD, '', 'Underwriting'));

@@ -483,6 +483,8 @@ function readOffering(prep) {
     if (/\bper\b|\bpsf\b|\/\s?(unit|sf|bed|key|door|site)|^\$ ?\//i.test(n)) return /\b(total|t-?\d+|y(ea)?r)\b/i.test(n) && !/\bper\b|psf|\//i.test(n) ? null : 'per';
     if (/%/.test(n)) return 'pct';
     if (LATER_YEAR.test(n)) return 'later';
+    // A heading over both columns, such as "Current vs. Pro Forma", says nothing about one of them.
+    if (/\bvs\b|\bversus\b/i.test(n)) return null;
     if (/\bt-?\s?\d{1,2}\b|\bttm\b|trailing|current|actual|historical|in-?place/i.test(n)) return 'hist';
     if (/pro[- ]?forma|\by(ea)?r\.?\s?(1|one)\b|projected|forecast|budget|stabili[sz]ed|adjusted|\bmarket\b/i.test(n)) return 'proj';
     const year = /\b(20\d\d)\b/.exec(n);
@@ -586,7 +588,7 @@ function readOffering(prep) {
     prep.lines.forEach((l, i) => {
       const a = ADDRESS.exec(l.text);
       if (!a || isProse(l.text) || aboutOthers(i)) return;
-      const before = l.text.includes('|') ? pipes(l.text).find(c => letters(c) > 3 && !ADDRESS.test(c)) : l.text.slice(0, a.index).replace(/\s+[\d-]+\s*$/, '');
+      const before = l.text.includes('|') ? pipes(l.text).find(c => letters(c) > 3 && !ADDRESS.test(c)) || '' : l.text.slice(0, a.index).replace(/\s+[\d-]+\s*$/, '');
       const above = [1, 2].map(n => neighbour(l, -n)).find(x => x && !isProse(x) && !numberTokens(x).length);
       const name = plainName(before.replace(/\s+(is|was|has|offers|features|contains|includes|sits)\b.*$/, '')) || (letters(before) < 3 ? plainName(above) : '');
       if (!name || places.some(p => sameName(p.name, name))) return;

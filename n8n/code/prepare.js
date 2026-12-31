@@ -35,6 +35,22 @@ const skipped = new Set(foreignPages);
 // Rent roll rows end with "Occupied" or "Vacant". Counted here because a long rent roll is trimmed below.
 const rentRoll = { occupied: 0, vacant: 0, page: null, quote: '' };
 
+/** Rent roll rows without a status word: a unit, its size and its current rent. A dash or "vacant" where the rent goes means empty. */
+const rentRows = [];
+pageTexts.forEach((text, i) => {
+  const page = String(text || '').replace(/[ \t]+/g, ' ');
+  if (skipped.has(i + 1) || !/rent roll/i.test(page) || !/\b(current|contract|actual|in-?place)\b[^$]{0,40}\brent/i.test(page)) return;
+  const here = { page: i + 1, occupied: 0, vacant: 0, quote: '', totals: [] };
+  for (const line of page.split(/\r?\n/).map(l => l.trim())) {
+    if (/^totals?\b/i.test(line)) here.totals.push(...line.split(' ').filter(w => /^\d{1,4}$/.test(w)).map(Number));
+    if (line.length > 200 || /total|average/i.test(line) || !/^(#? ?[A-Z]{0,2}-?\d{1,4}-?[A-Z]?\b|\d ?[+x\/] ?\d|studio\b)/i.test(line) || !/\s\d,?\d{2,3}\s/.test(line) || !/\$\s?\d/.test(line)) continue;
+    const rent = line.slice(0, line.indexOf('$')), k = /\bvacant\b/i.test(line) || /\s[-–—]\s/.test(rent) ? 'vacant' : 'occupied';
+    here[k] += 1;
+    if (!here.quote || (k === 'vacant' && here.vacant === 1)) here.quote = line.slice(0, MAX_LINE);
+  }
+  if (here.quote) rentRows.push(here);
+});
+
 const pageTags = item.json.tags || $('Check upload').first().json.tags || [];
 const KEY_ROW = /net operating|\bnoi\b|loan payment|debt service|cap rate|occupan|dscr|coverage|\birr\b/i;
 /** What the model reads: the line, with the label or the column names that sit next to its numbers. */
@@ -113,4 +129,4 @@ const request = {
   input: [{ role: 'developer', content: instructions }, { role: 'user', content: `OM file: ${fileName}\n${hasLayout ? LAYOUT_NOTE + '\n' : ''}\n${source}` }],
   text: { format: { type: 'json_schema', name: 'om_screen', strict: true, schema } },
 };
-return [{ json: { ok: true, request, lines, pageCount, fileName, promptVersion: PROMPT_VERSION, ocrPages: item.json.ocrPages || [], foreignPages, rentRoll, truncated: clipped || selected.length < entries.length, startedAt: $('Check upload').first().json.startedAt } }];
+return [{ json: { ok: true, request, lines, pageCount, fileName, promptVersion: PROMPT_VERSION, ocrPages: item.json.ocrPages || [], foreignPages, rentRoll, rentRows, truncated: clipped || selected.length < entries.length, startedAt: $('Check upload').first().json.startedAt } }];

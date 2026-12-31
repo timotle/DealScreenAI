@@ -2,6 +2,7 @@
 import fs from 'fs'
 import assert from 'assert/strict'
 import { fileURLToPath } from 'url'
+import { realMemoTests } from './real-memo-tests.mjs'
 import { runNode as run, loadCases, prepare, finalize, evaluate, shown } from '../eval/harness.mjs'
 const runNode = (file, input, options) => [{ json: run(file, input, options) }]
 const sg = JSON.parse(fs.readFileSync(new URL('./stonegate-pages.json', import.meta.url)))
@@ -135,6 +136,8 @@ t('NOI columns: trailing and forecast values on one line are told apart (Codex\'
   assert.equal(shown(answer('projectedNoi', 1170000, 'Projected / pro forma'), 'projectedNoi'), undefined)
   assert.equal(shown(answer('projectedNoi', 1275000, 'Projected / pro forma'), 'projectedNoi'), 1275000)
 })
+
+realMemoTests(t)
 
 // ---------- Verification of the analysis ----------
 const knownGaps = JSON.parse(fs.readFileSync(new URL('../eval/known-gaps.json', import.meta.url), 'utf8'))
