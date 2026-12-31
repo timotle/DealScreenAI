@@ -14,15 +14,21 @@ try {
 }
 
 // What the OM prints, and whose number it is: see scope.js.
-const { flat, both, toNum, RULES, RANK, isProse, indexOf, neighbour, wraps, moneyValue, portfolioLine, scopeOf, unstated, ONE_PROPERTY, NOT_PRINTED, checkNumber, checkInTable, forWholeDeal, printsText, figuresOf } = readOffering(prep);
+const { flat, both, toNum, RULES, RANK, isProse, indexOf, neighbour, wraps, moneyValue, portfolioLine, scopeOf, unstated, ONE_PROPERTY, NOT_PRINTED, checkNumber, checkInTable, taggedFigures, columnClass, forWholeDeal, printsText, figuresOf } = readOffering(prep);
 
 const TEXT_FIELDS = ['propertyName', 'location', 'assetType'];
 const ocr = new Set(prep.ocrPages || []);
 const accepted = {}; const rejected = [];
+/** The model sometimes finds the right number and cites the wrong line. The same number counts when it passes every check on its own line. */
+const elsewhere = (id, n, not) => {
+  const hits = prep.lines.filter(l => l !== not && numberTokens(l.text).some(t => sameNumber(Math.abs(RULES[id].money ? moneyValue(t, l) : t.value), Math.abs(n)))).map(l => ({ src: l, r: checkInTable(id, n, l) })).filter(x => x.r.ok);
+  return hits.sort((a, b) => RANK[b.r.level] - RANK[a.r.level])[0] || null;
+};
+const MISCITED = /not found on the cited line|^Nothing next to|does not label|not labelled as|something other than/;
 for (const f of out.fields || []) {
   if (accepted[f.id]) continue;
   let src = lines.get(f.line);
-  let ok = false, value = f.value, level = 'High', reason = src ? NOT_PRINTED : 'Cited line does not exist', scaledFromThousands = false, step = 0, per = null;
+  let ok = false, value = f.value, level = 'High', reason = src ? NOT_PRINTED : 'Cited line does not exist', scaledFromThousands = false, step = 0, per = null, column = null;
   if (src) {
     if (f.id === 'askingPrice' && typeof value === 'string' && /unpriced|not priced|market|tbd|to be determined/i.test(value)) {
       ok = /unpriced|not priced|no (asking|list|stated|set) price|without (an? )?(asking|stated|set|list)|market[- ]driven|call for offers|tbd|to be determined|determined by (the )?market/i.test(both(src.text)); value = 'Unpriced';
@@ -35,7 +41,8 @@ for (const f of out.fields || []) {
         // The sentence goes on, and the number is on its next line. That line has to pass every check itself.
         const next = r.reason === NOT_PRINTED ? prep.lines[indexOf.get(src.id) + 1] : null;
         if (next && wraps(src.text, neighbour(src, 1))) { const r2 = checkNumber(f.id, n, next); if (r2.ok) { r = r2; src = next; } }
-        ok = r.ok; if (ok) { value = r.value; level = r.level; scaledFromThousands = r.scaledFromThousands; step = r.step || 0; per = r.per; } else reason = r.reason;
+        if (!r.ok && !r.settled && MISCITED.test(r.reason)) { const hit = elsewhere(f.id, n, src); if (hit) { r = hit.r; src = hit.src; } }
+        ok = r.ok; if (ok) { column = r.column || null; value = r.value; level = r.level; scaledFromThousands = r.scaledFromThousands; step = r.step || 0; per = r.per; } else reason = r.reason;
         if (ok && portfolioLine) {
           const tokens = numberTokens(src.text), scope = r.scope || scopeOf(src, tokens, tokens.findIndex(t => sameNumber(Math.abs(RULES[f.id].money ? moneyValue(t, src) : t.value), Math.abs(value))));
           if (!forWholeDeal(f.id, src, scope)) { ok = false; reason = ONE_PROPERTY; } else if (level === 'High') level = 'Medium';
@@ -49,8 +56,50 @@ for (const f of out.fields || []) {
     if (hit) { ok = true; src = hit; }
   }
   if (ok && ocr.has(src.page) && level === 'High') level = 'Medium';
-  if (ok && !accepted[f.id]) accepted[f.id] = { value, page: src.page, quote: src.text, period: f.period, level, ocr: ocr.has(src.page), scaledFromThousands, step, per };
+  if (ok && !accepted[f.id]) accepted[f.id] = { value, page: src.page, quote: src.text, period: f.period, level, ocr: ocr.has(src.page), scaledFromThousands, step, per, column };
   else if (!ok) rejected.push({ field: f.id, value: f.value, line: f.line, reason });
+}
+const accept = (id, x, period) => { accepted[id] = { value: x.value, page: x.src.page, quote: x.src.text, period, level: x.level, ocr: ocr.has(x.src.page), scaledFromThousands: !!x.scaledFromThousands, step: x.step || 0, per: x.per || null, column: x.column || null }; };
+const PERIODS = { projectedNoi: 'Projected / pro forma', noi: 'Trailing / historical', annualDebtService: 'Underwriting', dscr: 'Underwriting', capRate: 'Underwriting', irr: 'Projected / pro forma' };
+if (!portfolioLine) {
+  // A plain "NOI" is trailing only when no statement in the memo prints the same amount as a forecast.
+  if (accepted.noi && !(accepted.noi.column && columnClass(accepted.noi.column) === 'hist') && !/\bt-?\s?\d{1,2}\b|ttm|trailing|current|actual|historical|in-?place/i.test(accepted.noi.quote)) {
+    const forecast = taggedFigures('projectedNoi').find(x => x.column && columnClass(x.column) === 'proj' && sameNumber(x.value, accepted.noi.value));
+    if (forecast && !taggedFigures('noi').some(x => x.column && columnClass(x.column) === 'hist' && sameNumber(x.value, accepted.noi.value))) {
+      rejected.push({ field: 'noi', value: accepted.noi.value, line: forecast.src.id, reason: `The income statement prints this amount under "${forecast.column}", so it is a forecast, not trailing NOI` });
+      delete accepted.noi; accept('projectedNoi', forecast, PERIODS.projectedNoi);
+    }
+  }
+  // What the page layout labels clearly and the model left out. Only when the memo prints one such value.
+  const EXACT = { askingPrice: /^(list|asking|offering|purchase|sale)? ?price:?$/i, units: /./, yearBuilt: /^(year )?built( ?\/ ?renovated)?:?$/i, capRate: /^(current |going-in |in-place |t-?\d+(\/t-?\d+)? )?cap rate:?$/i, irr: /^(levered )?(\d+[- ]ye?a?r )?(levered )?irr:?$/i, occupancy: /^(current |physical |unit |total )*occupancy( rate)?:?$/i, pricePerUnit: /^(list )?price ?(per|\/) ?unit:?$/i, annualDebtService: /^(annual debt service|debt service|loan payments?|total debt service)\b/i };
+  for (const id of ['noi', 'projectedNoi', 'askingPrice', 'units', 'yearBuilt', 'capRate', 'irr', 'occupancy', 'pricePerUnit', 'annualDebtService']) {
+    if (accepted[id]) continue;
+    const all = taggedFigures(id).filter(x => (!EXACT[id] || EXACT[id].test(x.label.trim())) && ((id !== 'noi' && id !== 'projectedNoi') || (x.column && columnClass(x.column)) || RULES[id].period === 'hist' && /\bt-?\s?\d{1,2}\b|trailing|current|historical|in-?place/i.test(x.label) || id === 'projectedNoi' && /y(ea)?r\.? ?1\b|pro ?forma/i.test(x.label)));
+    if (all.length && all.every(x => Math.abs(x.value - all[0].value) <= 0.001 * Math.abs(all[0].value))) accept(id, all[0], PERIODS[id] || 'Current');
+  }
+}
+// A building with nobody in it is 0% occupied, although the memo rarely prints the number.
+if (!accepted.occupancy && !portfolioLine) {
+  const empty = prep.lines.find(l => /\b(property|asset|building|community)( is|,)? (currently |now |100% |completely |entirely )+vacant\b|\bdelivered (100% )?vacant\b|\bvacant (asset|building|property) opportunity\b/i.test(l.text));
+  if (empty && (out.fields || []).some(f => f.id === 'occupancy' && (/vacant/i.test(String(f.value)) || toNum(f.value) === 0))) accept('occupancy', { value: 0, src: empty, level: 'Medium' }, 'Current');
+}
+/** The occupancy the rent roll adds up to, when it lists every unit. */
+const roll = prep.rentRoll || { occupied: 0, vacant: 0 }, rows = roll.occupied + roll.vacant;
+const rollOccupancy = !portfolioLine && rows >= 5 && (typeof accepted.units?.value !== 'number' || rows === accepted.units.value) ? { value: roll.occupied / rows * 100, page: roll.page, quote: roll.quote } : null;
+/** A stated ratio that only works on forecast NOI is shown as a forecast, next to what trailing income gives. The verdict uses the trailing one. */
+const trailingRatio = {};
+const markForecastRatio = (id, calc, tolerance) => {
+  const stated = accepted[id]?.value, t = accepted.noi?.value, f = accepted.projectedNoi?.value;
+  if (typeof stated !== 'number' || typeof t !== 'number' || typeof f !== 'number' || (accepted[id].column && columnClass(accepted[id].column) === 'hist') || /\bt-?\s?\d+|trailing|current|in-?place/i.test(accepted[id].quote)) return;
+  const near = n => Math.abs(calc(n) - stated) <= Math.max(tolerance, (accepted[id].step || 0) / 2 + tolerance / 5);
+  if (near(f) && !near(t)) { trailingRatio[id] = calc(t); accepted[id].period = 'Projected / pro forma'; }
+};
+if (typeof accepted.askingPrice?.value === 'number') markForecastRatio('capRate', n => n / accepted.askingPrice.value * 100, 0.06);
+if (typeof accepted.annualDebtService?.value === 'number' && accepted.annualDebtService.value > 0) markForecastRatio('dscr', n => n / accepted.annualDebtService.value, 0.011);
+// The memo prints no trailing or plain cap rate, only one for Year 1. It is shown, with its period.
+if (!accepted.capRate && !portfolioLine && !(accepted.noi && typeof accepted.askingPrice?.value === 'number')) {
+  const first = prep.lines.flatMap(l => (l.tags || []).map(tag => ({ l, tag, t: numberTokens(tag.text)[0] }))).filter(x => x.t?.kind === 'pct' && x.t.value > 1 && x.t.value < 20 && /^(year 1|yr\.? 1|first[- ]year|pro[- ]?forma) (going-in )?cap rate:?$/i.test(x.tag.label.trim()));
+  if (first.length && first.every(x => sameNumber(x.t.value, first[0].t.value))) accept('capRate', { value: first[0].t.value, src: first[0].l, level: 'High', step: first[0].t.step, column: 'Year 1' }, 'Projected / pro forma');
 }
 const confidenceOf = (...ids) => {
   const used = ids.map(i => accepted[i]).filter(Boolean);
@@ -139,7 +188,8 @@ else {
   if (freeLine) metrics.push({ id: 'dscr', label: 'DSCR', value: 'Debt-free', raw: null, sourceType: 'Missing', status: 'Not Found', period: 'Underwriting', evidence: [{ page: freeLine.page, quote: freeLine.text }], note: 'The OM offers the property free and clear of existing debt and gives no loan terms, so DSCR depends on the buyer\'s own financing.' });
   else metrics.push({ id: 'dscr', label: 'DSCR', value: 'Not Found', raw: null, sourceType: 'Missing', status: 'Not Found', period: 'Underwriting', evidence: [], note: 'No financing assumptions (annual debt service) are provided in the OM.' });
 }
-metrics.push(explicit('occupancy', 'Occupancy', fmtPct, 'No residential occupancy figure is printed.', 'Current'));
+if (!accepted.occupancy && rollOccupancy) metrics.push({ id: 'occupancy', label: 'Occupancy', value: fmtPct(rollOccupancy.value), raw: rollOccupancy.value, sourceType: 'Calculated', status: 'Verified', period: 'Current', evidence: [{ page: rollOccupancy.page, quote: rollOccupancy.quote }], note: `${roll.occupied} of ${rows} units on the rent roll are occupied`, confidence: 'Medium', confidenceReason: 'Counted from the rent roll rows. The memo prints no occupancy figure.' });
+else metrics.push(explicit('occupancy', 'Occupancy', fmtPct, 'No occupancy figure is printed.', 'Current'));
 // Price per unit
 if (accepted.pricePerUnit) metrics.push(explicit('pricePerUnit', 'Price per unit', fmtUSD, '', 'Underwriting'));
 else if (priceNum && units) metrics.push({ id: 'pricePerUnit', label: 'Price per unit', value: fmtUSD(priceNum / units), raw: priceNum / units, sourceType: 'Calculated', status: 'Verified', period: 'Underwriting', evidence: [...ev('askingPrice'), ...ev('units')], note: 'Asking price ÷ units', ...confidenceOf('askingPrice', 'units') });
@@ -163,10 +213,22 @@ if (portfolioLine) for (const m of metrics) {
 // External references: a missing metric the OM says is provided elsewhere (data room, on request, etc.)
 const pointerRe = /data room|upon request|on request|available (in|from|through|upon|via)|contact (the )?(broker|listing)|provided separately|separately|third[- ]party report|appraisal/i;
 const topicRe = { noi: /\bnoi\b|operating (statement|results)|financials|t-?12/i, capRate: /cap(italization)? rate|pricing|price/i, irr: /\birr\b|returns?|cash flows?|underwriting model/i, dscr: /dscr|debt service|financing|loan|debt/i, occupancy: /occupan|rent roll/i, pricePerUnit: /pricing|price/i };
+for (const m of metrics) if (trailingRatio[m.id] !== undefined) m.note = `The memo uses forecast NOI for this. On trailing NOI it is ${m.id === 'dscr' ? Math.round(trailingRatio.dscr * 100) / 100 + 'x' : fmtPct(trailingRatio.capRate)}.`;
 for (const m of metrics) {
   if (m.status !== 'Not Found' || m.byProperty || !topicRe[m.id]) continue;
   const hit = prep.lines.find(l => pointerRe.test(l.text) && topicRe[m.id].test(l.text));
   if (hit) Object.assign(m, { value: 'External Reference', evidence: [{ page: hit.page, quote: hit.text }], note: `Not printed in the OM. The OM says it is provided elsewhere (page ${hit.page}).`, externalReference: true });
+}
+
+// A number the model found but the checks could not confirm is not "not printed". Say what it was and where to look.
+const forecastNoi = typeof accepted.projectedNoi?.value === 'number' ? accepted.projectedNoi : null;
+for (const m of metrics) {
+  if (m.status !== 'Not Found' || m.byProperty) continue;
+  const show = { noi: fmtUSD, pricePerUnit: fmtUSD, dscr: n => n + 'x' }[m.id] || fmtPct;
+  if (m.id === 'noi' && forecastNoi) { Object.assign(m, { note: `The memo prints only a forecast: ${fmtUSD(forecastNoi.value)} (page ${forecastNoi.page}). No trailing NOI is given.` }); continue; }
+  if (m.id === 'capRate' && forecastNoi && priceNum && noi === null) { Object.assign(m, { note: `No trailing NOI is given. On forecast NOI of ${fmtUSD(forecastNoi.value)} the cap rate would be ${fmtPct(forecastNoi.value / priceNum * 100)}.` }); continue; }
+  const lost = rejected.find(r => r.field === m.id && toNum(r.value) !== null && lines.get(r.line) && !/later year|forecast|pro forma|per-unit column|several properties/i.test(r.reason));
+  if (lost) Object.assign(m, { note: `Possible value ${show(toNum(lost.value))} on page ${lines.get(lost.line).page}, but it could not be confirmed (${lost.reason.toLowerCase()}). Check the page.` });
 }
 
 // ---------- Cross-checks: does the OM agree with itself? ----------
@@ -189,6 +251,7 @@ const ratioCheck = (id, label, stated, calc, tolerance, fmt, formula, inputs) =>
   else addCheck(id, label, 'Conflict', `Stated ${fmt(stated)} does not match ${formula}: ${[trailing === null ? '' : `${fmt(trailing)} on trailing NOI`, forward === null ? '' : `${fmt(forward)} on pro forma NOI`].filter(Boolean).join(', ')}.`, [...ev(id), ...ev('noi'), ...ev('projectedNoi'), ...ev(inputs)]);
 };
 if (priceNum) ratioCheck('capRate', 'Stated cap rate', num('capRate'), n => n / priceNum * 100, 0.06, fmtPct, 'NOI ÷ asking price', 'askingPrice');
+if (accepted.occupancy && rollOccupancy && Math.abs(accepted.occupancy.value - rollOccupancy.value) > 3) addCheck('rentRoll', 'Occupancy against the rent roll', 'Review', `The memo states ${fmtPct(accepted.occupancy.value)}, but ${roll.occupied} of ${rows} units on the rent roll are occupied (${fmtPct(rollOccupancy.value)}).`, [...ev('occupancy'), { page: roll.page, quote: roll.quote }]);
 if (debt) ratioCheck('dscr', 'Stated DSCR', num('dscr'), n => n / debt, 0.011, mult, 'NOI ÷ annual debt service', 'annualDebtService');
 if (num('pricePerUnit') && priceNum && units) {
   const calc = priceNum / units, ok = Math.abs(calc - num('pricePerUnit')) <= Math.max(500, calc * 0.005, (accepted.pricePerUnit.step || 0) / 2);
@@ -248,6 +311,8 @@ for (const m of metrics) {
 }
 
 const labels = { propertyName: 'Property name', location: 'Location', assetType: 'Asset type', units: 'Units', yearBuilt: 'Year built', askingPrice: 'Asking price', projectedNoi: 'Year 1 pro forma NOI', annualDebtService: 'Annual debt service', equityMultiple: 'Equity multiple', averageRent: 'Average rent', parkingUtilization: 'Parking utilization', retailArea: 'Retail area (SF)', rentGrowth: 'Projected rent growth', vacancy: 'Vacancy' };
+// Name the forecast the way the memo does. "Year 1" only when the memo says so.
+{ const c = accepted.projectedNoi?.column; if (c && !/\by(ea)?r\.?\s?1\b/i.test(c)) labels.projectedNoi = `Pro forma NOI (${c})`; }
 const fmtAny = (id, v) => typeof v !== 'number' ? String(v) : ['askingPrice','projectedNoi','annualDebtService','averageRent'].includes(id) ? fmtUSD(v) : ['parkingUtilization','rentGrowth','vacancy'].includes(id) ? fmtPct(v) : id === 'equityMultiple' ? v + 'x' : id === 'yearBuilt' ? String(v) : v.toLocaleString('en-US');
 const otherFacts = Object.keys(labels).map(id => accepted[id]
   ? { id, label: id === 'averageRent' && accepted[id].per === 'bed' ? 'Average rent per bed' : labels[id], value: fmtAny(id, accepted[id].value), sourceType: 'Explicit', status: 'Verified', period: accepted[id].period, evidence: ev(id), ...confidenceOf(id) }
@@ -299,6 +364,29 @@ for (const [section, text] of [['Executive summary', out.executiveSummary], ['In
   }
 }
 
+// ---------- Verdict ----------
+// Fixed rules on verified numbers, so the same facts always give the same answer. The thresholds are screening defaults, not investment advice.
+const metricRaw = id => { if (trailingRatio[id] !== undefined) return trailingRatio[id]; const m = metrics.find(x => x.id === id); return m?.status === 'Verified' && typeof m.raw === 'number' ? m.raw : null; };
+const verdict = (() => {
+  const cap = metricRaw('capRate'), dscr = metricRaw('dscr'), occ = metricRaw('occupancy'), capIsForecast = accepted.capRate && trailingRatio.capRate === undefined && /pro forma/i.test(accepted.capRate.period || '');
+  const fails = [], concerns = [], unknown = [];
+  if (noi !== null && noi <= 0) fails.push(`trailing NOI is ${fmtUSD(noi)}`);
+  if (noi === null && proj !== null && proj <= 0) fails.push(`forecast NOI is ${fmtUSD(proj)}`);
+  if (occ === 0) fails.push('the property is vacant');
+  if (dscr !== null && dscr < 1) fails.push(`DSCR is ${mult(dscr)}, so income does not cover the debt`); else if (dscr !== null && dscr < 1.25) concerns.push(`DSCR of ${mult(dscr)} is under 1.25x`);
+  if (cap !== null && cap < 4) fails.push(`the cap rate is ${fmtPct(cap)}, under 4%`); else if (cap !== null && cap < 5.5) concerns.push(`the ${fmtPct(cap)} cap rate is under 5.5%`);
+  if (occ !== null && occ > 0 && occ < 60) fails.push(`only ${fmtPct(occ)} is occupied`); else if (occ !== null && occ > 0 && occ < 90) concerns.push(`${fmtPct(occ)} occupancy is under 90%`);
+  if (checks.some(c => c.status === 'Conflict')) concerns.push('the memo contradicts itself');
+  if (noi === null) unknown.push('trailing NOI');
+  if (cap === null || capIsForecast) unknown.push('a cap rate on trailing income');
+  if (occ === null) unknown.push('occupancy');
+  const list = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`, cap1 = t => t[0].toUpperCase() + t.slice(1);
+  if (portfolioLine && byProperty.length) return null;
+  if (fails.length) return ['Pass', `${cap1(list(fails))}. This fails the basic screen unless the plan is a turnaround.`];
+  if (!concerns.length && !unknown.length) return ['Buy', `Clears the basic screen: ${fmtPct(cap)} cap rate on trailing NOI, ${fmtPct(occ)} occupied${dscr === null ? '' : ` and ${mult(dscr)} DSCR`}. Worth full underwriting.`];
+  return ['Consider', [concerns.length ? `${cap1(list(concerns))}.` : '', unknown.length ? `The memo does not give ${list(unknown)}, so ask for ${unknown.length > 1 ? 'them' : 'it'} before underwriting.` : ''].filter(Boolean).join(' ')];
+})();
+
 const fact = id => accepted[id] ? fmtAny(id, accepted[id].value) : 'Not Found';
 const report = {
   ok: true,
@@ -309,12 +397,12 @@ const report = {
   checks,
   executiveSummary: out.executiveSummary || '',
   investmentThesis: out.investmentThesis || '',
-  recommendation: out.recommendation || 'Consider',
-  recommendationRationale: out.recommendationRationale || '',
+  recommendation: verdict ? verdict[0] : out.recommendation || 'Consider',
+  recommendationRationale: verdict ? verdict[1] : out.recommendationRationale || '',
   risks, opportunities,
   diligenceQuestions: out.diligenceQuestions || [],
   missingInformation: metrics.filter(m => m.status !== 'Verified').map(m => ({ metric: m.label, status: m.externalReference ? 'External Reference' : m.status, reason: m.note })),
-  validation: { acceptedFields: Object.keys(accepted).length, rejectedFields: rejected.length, rejected, textTruncated: prep.truncated, narrative },
+  validation: { acceptedFields: Object.keys(accepted).length, rejectedFields: rejected.length, rejected, textTruncated: prep.truncated, narrative, ...(prep.foreignPages?.length ? { skippedPages: prep.foreignPages } : {}) },
   meta: { fileName: prep.fileName, pageCount: prep.pageCount, model: res.model || 'unknown', promptVersion: prep.promptVersion || 'unknown', processedAt: new Date().toISOString(), durationMs: Date.now() - prep.startedAt, inputTokens: res.usage?.input_tokens ?? null, outputTokens: res.usage?.output_tokens ?? null },
 };
 return [{ json: report }];

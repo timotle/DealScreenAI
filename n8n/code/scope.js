@@ -476,8 +476,60 @@ function readOffering(prep) {
     if (/^((entire|combined|consolidated|total|overall) )?(portfolio|combined|consolidated)( totals?)?(\s*[/(&].*)?$/i.test(s)) return { whole: true };
     return letters(s) >= 3 ? { name: s } : {};
   }
-  /** checkNumber, and for a portfolio also the label in the table header. */
+  // ---------- Labels and columns read from the page layout ----------
+  /** The period or kind of a column name: 'hist', 'proj', 'later', 'per', 'pct' or null. */
+  const columnClass = memo(name => {
+    const n = String(name).replace(/w\/.*$/i, '');
+    if (/\bper\b|\bpsf\b|\/\s?(unit|sf|bed|key|door|site)|^\$ ?\//i.test(n)) return /\b(total|t-?\d+|y(ea)?r)\b/i.test(n) && !/\bper\b|psf|\//i.test(n) ? null : 'per';
+    if (/%/.test(n)) return 'pct';
+    if (LATER_YEAR.test(n)) return 'later';
+    if (/\bt-?\s?\d{1,2}\b|\bttm\b|trailing|current|actual|historical|in-?place/i.test(n)) return 'hist';
+    if (/pro[- ]?forma|\by(ea)?r\.?\s?(1|one)\b|projected|forecast|budget|stabili[sz]ed|adjusted|\bmarket\b/i.test(n)) return 'proj';
+    const year = /\b(20\d\d)\b/.exec(n);
+    return year ? (Number(year[1]) > new Date().getFullYear() ? 'proj' : 'hist') : null;
+  });
+  const WHOLE_COUNT = /^(total |number of |no\.? of |# of |total number of |residential |apartment )*(units|apartments|homes|doors|keys|sites|residences|townhomes|suites)( count)?:?$/i;
+  /**
+   * Checks a number against the label and column that sit next to it on the page.
+   * null: the layout does not say what this number is. settled: it does, and the number is something else.
+   */
+  function checkTagged(id, value, src) {
+    const rule = RULES[id];
+    let refused = null;
+    for (const tag of src.tags || []) {
+      const t = numberTokens(tag.text)[0];
+      if (!t || !rule) continue;
+      const v = rule.money ? moneyValue(t, src) : t.value;
+      if (!sameNumber(Math.abs(v), Math.abs(value))) continue;
+      const label = tag.label.replace(/([a-z])([A-Z])/g, '$1 $2');
+      if (!rule.own.test(label)) continue;
+      const no = reason => { refused ||= { ok: false, reason, settled: true }; };
+      const cls = tag.column ? columnClass(tag.column) : null;
+      if (cls === 'per' && id !== 'pricePerUnit') { no('This is the per-unit column'); continue; }
+      if (cls === 'later') { no('This column is a later year'); continue; }
+      if (rule.period && cls && cls !== 'pct' && cls !== rule.period) { no(rule.period === 'hist' ? 'This is the pro forma column, not trailing NOI' : 'This is the trailing column, not pro forma NOI'); continue; }
+      if (['occupancy', 'capRate', 'dscr'].includes(id) && cls === 'proj') { no(`This is the pro forma column, not the current ${rule.name}`); continue; }
+      if (id === 'units' && !WHOLE_COUNT.test(label.trim())) continue;
+      if (id === 'annualDebtService' && /principal reduction|after/i.test(label)) continue;
+      // The column has settled the period, so only the label is left to check.
+      const as = rule.period && cls === rule.period ? (cls === 'hist' ? 'Trailing ' : 'Year 1 ') : '';
+      const one = checkNumber(id, value, { ...src, tags: undefined, inTable: true, text: `${as}${label.replace(/[:\s]+$/, '')}: ${tag.text}` });
+      if (one.ok) return { ...one, level: 'High', column: tag.column || null, label };
+      if (one.reason !== NOT_PRINTED) no(one.reason);
+    }
+    return refused;
+  }
+  /** Every number of this kind that the page layout labels, outside pages about other properties. */
+  const taggedFigures = id => prep.lines.flatMap((l, i) => (l.tags && !aboutOthers(i) ? l.tags : []).flatMap(tag => {
+    const t = numberTokens(tag.text)[0];
+    if (!t) return [];
+    const v = RULES[id].money ? moneyValue(t, l) : t.value, r = checkTagged(id, v, l);
+    return r?.ok && RULES[id].own.test(tag.label.replace(/([a-z])([A-Z])/g, '$1 $2')) ? [{ ...r, value: v, src: l }] : [];
+  }));
+  /** checkNumber, first with the page layout, and for a portfolio also with the label in the table header. */
   function checkInTable(id, value, src) {
+    const laid = checkTagged(id, value, src);
+    if (laid) return laid;
     const r = checkNumber(id, value, src);
     if (r.ok || !portfolioLine) return r;
     const row = tableRow(src), rule = RULES[id];
@@ -512,7 +564,7 @@ function readOffering(prep) {
     }
     return false;
   };
-  const plainName = n => { const x = nameIn(String(n || '').replace(/[|:,;(–—-]+\s*$/, '').replace(/^\W*\d+[.)]\s*/, '').replace(/['’]s?\s*$/, '').trim()); return x && /^[A-Z]/.test(x) && letters(x) > 3 && !PART.test(x) && !NOT_A_NAME.test(x) && !cellsOf(x).cells.length ? x : ''; };
+  const plainName = n => { const x = nameIn(String(n || '').replace(/[|:,;(–—-]+\s*$/, '').replace(/^\W*\d+[.)]\s*/, '').replace(/['’]s?\s*$/, '').trim()); return x && /^[A-Z]/.test(x) && !/,\s*[A-Z]{2}\b(\s+\d{5})?\s*$/.test(x) && letters(x) > 3 && !PART.test(x) && !NOT_A_NAME.test(x) && !cellsOf(x).cells.length ? x : ''; };
   const sameName = (a, b) => { const [x, y] = [a, b].map(n => n.toLowerCase().replace(/['’]s?$/, '')); return x === y || x.startsWith(y + ' ') || y.startsWith(x + ' '); };
   /** The label is on the line itself or on one next to it. */
   const nearLabel = (id, i) => [i - 1, i, i + 1].some(j => prep.lines[j] && RULES[id].own.test(prep.lines[j].text));
@@ -640,5 +692,5 @@ function readOffering(prep) {
     }
     return {};
   }
-  return { flat, both, toNum, RULES, RANK, isProse, indexOf, neighbour, wraps, moneyValue, scopeOf, unstated, ONE_PROPERTY, NOT_PRINTED, checkNumber, checkInTable, forWholeDeal, printsText, figuresOf, portfolioLine, properties, ownerOf, sameName, WHOLE };
+  return { flat, both, toNum, RULES, RANK, isProse, indexOf, neighbour, wraps, moneyValue, scopeOf, unstated, ONE_PROPERTY, NOT_PRINTED, checkNumber, checkInTable, taggedFigures, columnClass, forWholeDeal, printsText, figuresOf, portfolioLine, properties, ownerOf, sameName, WHOLE };
 }

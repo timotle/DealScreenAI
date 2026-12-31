@@ -2,7 +2,7 @@
 const MAX_CHARS = 60000; // ~15k input tokens max per run
 const MODEL = 'gpt-6-luna';
 // Change this whenever the instructions or schema below change. Every report records it.
-const PROMPT_VERSION = '2026-12-26.1';
+const PROMPT_VERSION = '2026-12-31.1';
 const item = $input.first();
 const raw = item.json.text;
 let pageTexts;
@@ -14,28 +14,68 @@ const fileName = $('Check upload').first().json.fileName;
 
 const MAX_LINE = 500;
 let clipped = false;
+
+// Pages left in from another property: brokers reuse old memos, and a template page can stay behind at the end.
+// Its income statement shares no figure with this property's, or it still has blanks such as "$XXX".
+const foreignPages = (() => {
+  const texts = pageTexts.map(t => String(t || ''));
+  if (texts.length < 12 || texts.slice(0, 2).some(t => /portfolio/i.test(t))) return [];
+  const incomes = texts.map(t => t.split(/\r?\n/).filter(l => /^\s*net operating income/i.test(l)).flatMap(l => (l.match(/\d{1,3}(?:,\d{3})+/g) || []).map(n => Number(n.replace(/,/g, '')))).filter(n => n >= 20000));
+  const first = incomes.findIndex(x => x.length);
+  if (first < 0) return [];
+  const own = incomes[first], shares = x => x.some(n => own.some(o => Math.abs(n - o) <= 0.02 * o)), close = x => x.some(n => own.some(o => n / o > 0.55 && n / o < 1.8));
+  const late = i => i >= first + 6 && i >= texts.length * 0.55;
+  const start = texts.findIndex((t, i) => late(i) && ((t.match(/\$?X{2,3}\b|\bX\.x%/g) || []).length >= 5 || (incomes[i].length && !shares(incomes[i]) && !close(incomes[i]))));
+  if (start < 0) return [];
+  // The page before it is usually the unit mix that belongs to the same statement.
+  const from = start - 1 > first && /total\s+units|unit\s+mix/i.test(texts[start - 1]) ? start - 1 : start;
+  return texts.map((_, i) => i + 1).slice(from);
+})();
+const skipped = new Set(foreignPages);
+// Rent roll rows end with "Occupied" or "Vacant". Counted here because a long rent roll is trimmed below.
+const rentRoll = { occupied: 0, vacant: 0, page: null, quote: '' };
+
+const pageTags = item.json.tags || $('Check upload').first().json.tags || [];
+const KEY_ROW = /net operating|\bnoi\b|loan payment|debt service|cap rate|occupan|dscr|coverage|\birr\b/i;
+/** What the model reads: the line, with the label or the column names that sit next to its numbers. */
+const withLayout = (line, tags) => {
+  if (!tags?.length) return line;
+  if (tags.some(t => t.column) && KEY_ROW.test(line)) return `${line} {${tags.filter(t => t.column).slice(0, 8).map(t => `${t.column}: ${t.text}`).join('; ')}}`.slice(0, MAX_LINE);
+  const bare = line.replace(/[^a-z]/gi, '').length <= 4 || tags.length === 1 && line === tags[0].text;
+  return bare ? tags.filter(t => !t.column).reduce((out, t) => (out.includes(t.text) && !out.includes(`${t.text} [`) ? out.replace(t.text, () => `${t.text} [${t.label}]`) : out), line).slice(0, MAX_LINE) : line;
+};
 const entries = [];
 pageTexts.forEach((text, i) => {
-  String(text || '').split(/\r?\n/).map(l => l.replace(/\s+/g, ' ').trim()).filter(l => l.length > 1)
-    .forEach((line, index) => { if (line.length > MAX_LINE) clipped = true; entries.push({ page: Array.isArray(raw) || raw.includes?.('\f') ? i + 1 : null, index, line: line.slice(0, MAX_LINE) }); });
+  if (skipped.has(i + 1)) return;
+  String(text || '').split(/\r?\n/).map((l, at) => ({ at, l: l.replace(/\s+/g, ' ').trim() })).filter(x => x.l.length > 1)
+    .forEach(({ at, l: line }, index) => {
+      if (line.length > MAX_LINE) clipped = true;
+      const status = /\d.*\b(occupied|vacant)$/i.exec(line);
+      if (status && line.length < 160 && !/total|average/i.test(line)) { const k = status[1].toLowerCase(); rentRoll[k] += 1; if (!rentRoll.quote || (k === 'vacant' && rentRoll.vacant === 1)) { rentRoll.page = i + 1; rentRoll.quote = line; } }
+      const cut = line.slice(0, MAX_LINE), tags = pageTags[i]?.[at];
+      entries.push({ page: Array.isArray(raw) || raw.includes?.('\f') ? i + 1 : null, index, line: cut, ...(tags?.length ? { tags, shown: withLayout(cut, tags) } : {}) });
+    });
 });
+const size = e => (e.shown || e.line).length + 18;
 if (!entries.length || entries.reduce((n, e) => n + e.line.length, 0) < 200) {
   return [{ json: { ok: false, status: 422, error: 'This PDF has no readable text. Scanned image PDFs are not supported yet; upload a searchable PDF.' } }];
 }
 
 const high = /net operating income|\bnoi\b|gross (scheduled|potential) rent|effective gross income|operating expenses|cap(italization)? rate|occupan|average (unit|effective|rent)|parking|price per unit|acquisition price|asking price|purchase price|offering price|unpriced|unit count|residential units|units|year (built|completed)|debt service|loan|interest rate|internal rate of return|\birr\b|\bdscr\b|equity multiple|address|retail|vacancy|tenant|lease|abatement|capital|renovat|reserve|develop|rent growth|risk|concession|deferred|maintenance|submarket|pipeline/i;
 const context = /\bT-?12\b|trailing|year\s*1\b|pro[ -]?forma|operating statement|actual|underwrit|highlights|summary/i;
-let total = entries.reduce((n, e) => n + e.line.length + 18, 0);
+let total = entries.reduce((n, e) => n + size(e), 0);
 let selected = entries;
 if (total > MAX_CHARS) {
-  const scored = entries.map((e, k) => ({ ...e, k, score: (high.test(e.line) ? 7 : 0) + (context.test(e.line) ? 3 : 0) + ((e.page || 1) <= 3 ? 3 : 0) }));
+  const scored = entries.map((e, k) => ({ ...e, k, score: (high.test(e.shown || e.line) ? 7 : 0) + (context.test(e.shown || e.line) ? 3 : 0) + ((e.page || 1) <= 3 ? 3 : 0) }));
   scored.sort((a, b) => b.score - a.score || a.k - b.k);
   let remaining = MAX_CHARS; selected = [];
-  for (const e of scored) { const size = e.line.length + 18; if (size <= remaining) { selected.push(e); remaining -= size; } }
+  for (const e of scored) { if (size(e) <= remaining) { selected.push(e); remaining -= size(e); } }
   selected.sort((a, b) => a.k - b.k);
 }
-const lines = selected.map((e, i) => ({ id: i + 1, page: e.page, text: e.line, n: e.k ?? i }));
-const source = lines.map(l => `[L${l.id}${l.page ? ` p${l.page}` : ''}] ${l.text}`).join('\n');
+const lines = selected.map((e, i) => ({ id: i + 1, page: e.page, text: e.line, n: e.k ?? i, ...(e.tags ? { tags: e.tags, shown: e.shown } : {}) }));
+const source = lines.map(l => `[L${l.id}${l.page ? ` p${l.page}` : ''}] ${l.shown || l.text}`).join('\n');
+const LAYOUT_NOTE = 'Reading note: a label in [square brackets] is printed next to that number on the page. Text in {braces} lists the column each number of the row is in.';
+const hasLayout = lines.some(l => l.shown && l.shown !== l.text);
 
 const FIELD_IDS = ['propertyName','location','assetType','units','yearBuilt','askingPrice','noi','projectedNoi','occupancy','capRate','irr','dscr','pricePerUnit','annualDebtService','equityMultiple','averageRent','parkingUtilization','retailArea','rentGrowth','vacancy'];
 const evidenceItem = (extra) => ({ type: 'object', additionalProperties: false, required: ['title','severity','explanation','line', ...Object.keys(extra)], properties: { title: { type: 'string' }, severity: { type: 'string', enum: ['High','Medium','Low'] }, explanation: { type: 'string' }, line: { type: 'integer' }, ...extra } });
@@ -70,7 +110,7 @@ Rules:
 9. executiveSummary: 3-5 sentences. investmentThesis: 2-4 sentences. recommendation: Buy, Consider or Pass for initial screening, with a one-sentence rationale. diligenceQuestions: 3-6 concrete questions for the broker.`;
 const request = {
   model: MODEL, store: false, max_output_tokens: 6000, reasoning: { effort: 'low' },
-  input: [{ role: 'developer', content: instructions }, { role: 'user', content: `OM file: ${fileName}\n\n${source}` }],
+  input: [{ role: 'developer', content: instructions }, { role: 'user', content: `OM file: ${fileName}\n${hasLayout ? LAYOUT_NOTE + '\n' : ''}\n${source}` }],
   text: { format: { type: 'json_schema', name: 'om_screen', strict: true, schema } },
 };
-return [{ json: { ok: true, request, lines, pageCount, fileName, promptVersion: PROMPT_VERSION, ocrPages: item.json.ocrPages || [], truncated: clipped || selected.length < entries.length, startedAt: $('Check upload').first().json.startedAt } }];
+return [{ json: { ok: true, request, lines, pageCount, fileName, promptVersion: PROMPT_VERSION, ocrPages: item.json.ocrPages || [], foreignPages, rentRoll, truncated: clipped || selected.length < entries.length, startedAt: $('Check upload').first().json.startedAt } }];

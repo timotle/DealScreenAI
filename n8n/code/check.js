@@ -24,7 +24,16 @@ if (!bin && Array.isArray(pages)) {
   let scanned = body.ocrPages;
   if (typeof scanned === 'string') { try { scanned = JSON.parse(scanned); } catch (e) { scanned = []; } }
   const ocrPages = (Array.isArray(scanned) ? scanned : []).filter(n => Number.isInteger(n) && n >= 1 && n <= pages.length);
-  return accept({ json: { ok: true, mode: 'text', fileName: tname, sizeBytes: Number(body.sizeBytes) || null, startedAt, text: pages, numpages: pages.length, ocrPages } });
+  // Layout tags from the browser: which label and column sit next to each number. One object per page, by line index.
+  let layout = body.tags;
+  if (typeof layout === 'string') { try { layout = JSON.parse(layout); } catch (e) { layout = null; } }
+  const short = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 80);
+  const tags = pages.map((_, i) => {
+    const page = Array.isArray(layout) && layout[i] && typeof layout[i] === 'object' ? layout[i] : {}, clean = {};
+    for (const [line, list] of Object.entries(page).slice(0, 400)) if (/^\d+$/.test(line) && Array.isArray(list)) clean[line] = list.slice(0, 24).filter(t => t && typeof t === 'object').map(t => ({ text: short(t.text), label: short(t.label), ...(t.column ? { column: short(t.column) } : {}) })).filter(t => t.text && t.label);
+    return clean;
+  });
+  return accept({ json: { ok: true, mode: 'text', fileName: tname, sizeBytes: Number(body.sizeBytes) || null, startedAt, text: pages, numpages: pages.length, ocrPages, tags } });
 }
 if (!bin) return [{ json: { ok: false, status: 400, error: 'No file received. Send the PDF as multipart/form-data in a field named "data", or its page text as a JSON array in "pages".' } }];
 const name = bin.fileName || 'upload.pdf';
