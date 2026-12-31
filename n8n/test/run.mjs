@@ -258,6 +258,16 @@ t('pipeline: bad save requests take no team slot and do not crash', () => {
   assert.equal(send({ action: 'delete', teamCode: 'real-team', id: r.deals[0].id }).deals.length, 0)
   assert.equal(Object.keys(data.teams).length, 0)
 })
+t('pipeline: a full deal refuses a new note and keeps every old one', () => {
+  const store = {}, call = body => runNode('pipeline.js', { json: { body: { teamCode: 'notes-team', ...body } } }, { staticData: store })[0].json
+  const id = call({ action: 'save', deal: { property: { name: 'A' } } }).deals[0].id
+  for (let i = 1; i <= 100; i++) assert.equal(call({ action: 'update', id, note: 'n' + i }).status, 200)
+  const full = call({ action: 'update', id, note: 'one more', stage: 'Offer' })
+  assert.equal(full.status, 409); assert.match(full.error, /was not saved/)
+  const deal = call({ action: 'list' }).deals[0]
+  assert.equal(deal.notes.length, 100); assert.equal(deal.notes[0].text, 'n1'); assert.equal(deal.stage, 'New')
+  assert.equal(call({ action: 'update', id, stage: 'Offer' }).deals[0].stage, 'Offer')
+})
 t('pipeline: a retry with other spacing or capitals is still the same deal, and keeps its stage and notes', () => {
   const store = {}, call = body => runNode('pipeline.js', { json: { body: { teamCode: 'retry-team', ...body } } }, { staticData: store })[0].json
   const id = call({ action: 'save', deal: { property: { name: 'Harbor Commons' }, meta: { fileName: 'Harbor.pdf' } } }).deals[0].id

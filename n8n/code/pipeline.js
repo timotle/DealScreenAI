@@ -3,7 +3,7 @@
 // Storage: workflow static data (persists across production runs). Only report summaries are stored,
 // never the OM text. A team shares deals by using the same team code (6-40 characters).
 const STAGES = ['New', 'Screening', 'Diligence', 'Offer', 'Passed'];
-const MAX_DEALS_PER_TEAM = 200, MAX_TEAMS = 100;
+const MAX_DEALS_PER_TEAM = 200, MAX_TEAMS = 100, MAX_NOTES = 100;
 const b = $input.first().json.body || {};
 const reply = (status, json) => [{ json: { status, ...json } }];
 const team = String(b.teamCode || '').trim();
@@ -48,8 +48,10 @@ switch (b.action) {
   case 'update': {
     const d = deals.find(x => x.id === b.id);
     if (!d) return reply(404, { ok: false, error: 'Deal not found.' });
+    // A full deal refuses the note. Older notes are never removed to make room.
+    if (b.note && d.notes.length >= MAX_NOTES) return reply(409, { ok: false, error: `This deal already has ${MAX_NOTES} notes, which is the most it can hold. Your note was not saved.` });
     if (b.stage !== undefined) { if (!STAGES.includes(b.stage)) return reply(400, { ok: false, error: 'Unknown stage.' }); d.stage = b.stage; }
-    if (b.note) { d.notes.push({ at: now, by: clip(b.savedBy, 60), text: clip(b.note, 1000) }); d.notes = d.notes.slice(-30); }
+    if (b.note) { d.notes.push({ at: now, by: clip(b.savedBy, 60), text: clip(b.note, 1000) }); }
     d.updatedAt = now;
     break;
   }
