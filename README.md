@@ -7,6 +7,7 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 | | |
 |---|---|
 | Live app | https://offering-oracle-scout.lovable.app |
+| App code | [timotle/offering-oracle-scout](https://github.com/timotle/offering-oracle-scout) (React + TypeScript; this repo holds the workflows, number checks and docs) |
 | Slides | [Google Slides deck](https://docs.google.com/presentation/d/1eaoMWmBzbuSt5mxno-EvatY5eoqNN-QoWgAlQNczXnI/edit?usp=sharing) (PowerPoint copy: [`docs/DealScreen-AI-slides.pptx`](docs/DealScreen-AI-slides.pptx)) |
 | Demo video | [`docs/dealscreen-demo-only.mp4`](docs/dealscreen-demo-only.mp4) (3:08, silent with captions) |
 | Full video (slides + demo) | [`docs/dealscreen-demo-full.mp4`](docs/dealscreen-demo-full.mp4) (4:31) |
@@ -170,7 +171,7 @@ Each set was then used to improve the rules, so today's score on all 22 (all 288
 Every pull request and every push to `main` runs GitHub Actions in both repositories. No test calls the real n8n or OpenAI, so CI needs no secrets.
 
 - **This repo:** the workflow JSON files must parse, their Code nodes must match `n8n/code/` (`node n8n/test/sync.mjs`), the Code node tests must pass (`node n8n/test/run.mjs`), and the verification benchmark may only miss its known gaps (`node n8n/eval/run.mjs`).
-- **App repo:** unit tests, integration tests against an in-memory fake of the three webhooks, and Playwright end-to-end tests in Chromium (upload to report, citations, the cited PDF page, underwriting, evidence search, Ask the OM, compare, team pipeline), then coverage, type check, build and lint.
+- **[App repo](https://github.com/timotle/offering-oracle-scout):** unit tests, integration tests against an in-memory fake of the three webhooks, and Playwright end-to-end tests in Chromium (upload to report, citations, the cited PDF page, underwriting, evidence search, Ask the OM, compare, team pipeline), then coverage, type check, build and lint.
 
 ## Limits and guardrails
 
