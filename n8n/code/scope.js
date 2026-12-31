@@ -534,7 +534,7 @@ function readOffering(prep) {
     prep.lines.forEach((l, i) => {
       const a = ADDRESS.exec(l.text);
       if (!a || isProse(l.text) || aboutOthers(i)) return;
-      const before = l.text.includes('|') ? pipes(l.text).find(c => letters(c) > 3 && !ADDRESS.test(c)) : l.text.slice(0, a.index).replace(/\s+[\d-]+\s*$/, '');
+      const before = l.text.includes('|') ? pipes(l.text).find(c => letters(c) > 3 && !ADDRESS.test(c)) || '' : l.text.slice(0, a.index).replace(/\s+[\d-]+\s*$/, '');
       const above = [1, 2].map(n => neighbour(l, -n)).find(x => x && !isProse(x) && !numberTokens(x).length);
       const name = plainName(before.replace(/\s+(is|was|has|offers|features|contains|includes|sits)\b.*$/, '')) || (letters(before) < 3 ? plainName(above) : '');
       if (!name || places.some(p => sameName(p.name, name))) return;

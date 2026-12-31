@@ -136,6 +136,11 @@ t('NOI columns: trailing and forecast values on one line are told apart (Codex\'
   assert.equal(shown(answer('projectedNoi', 1275000, 'Projected / pro forma'), 'projectedNoi'), 1275000)
 })
 
+t('a table row that is only an address does not stop the report', () => {
+  const r = oneLine('Total Units: 40\n1200 Main Street | 40 | 95%\nTrailing NOI $300,000\nThe property is offered to qualified buyers. Tours are by appointment with the listing broker, who will confirm every detail before closing. Please do not contact the tenants.', [NOI(300000, 'NOI')])
+  assert.equal(noiOf(r), 300000)
+})
+
 // ---------- Verification of the analysis ----------
 const knownGaps = JSON.parse(fs.readFileSync(new URL('../eval/known-gaps.json', import.meta.url), 'utf8'))
 const report = (name, change = a => a, prepChange = p => p) => { const c = cases[name]; return finalize(c, prepChange(prepare(c)), change(structuredClone(c.answer))) }
