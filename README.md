@@ -8,9 +8,9 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 |---|---|
 | Live app | https://offering-oracle-scout.lovable.app |
 | Slides | [Google Slides deck](https://docs.google.com/presentation/d/1eaoMWmBzbuSt5mxno-EvatY5eoqNN-QoWgAlQNczXnI/edit?usp=sharing) (PowerPoint copy: [`docs/DealScreen-AI-slides.pptx`](docs/DealScreen-AI-slides.pptx)) |
-| Demo video | [`docs/dealscreen-demo-only.mp4`](docs/dealscreen-demo-only.mp4) (3:21, silent with captions) |
-| Full video (slides + demo) | [`docs/dealscreen-demo-full.mp4`](docs/dealscreen-demo-full.mp4) (5:03) |
-| Feature walkthrough | [`docs/walkthrough/dealscreen-feature-walkthrough.mp4`](docs/walkthrough/dealscreen-feature-walkthrough.mp4) (3:44, captioned) and slides [`docs/walkthrough/DealScreen-AI-feature-walkthrough.pptx`](docs/walkthrough/DealScreen-AI-feature-walkthrough.pptx) |
+| Demo video | [`docs/dealscreen-demo-only.mp4`](docs/dealscreen-demo-only.mp4) (3:08, silent with captions) |
+| Full video (slides + demo) | [`docs/dealscreen-demo-full.mp4`](docs/dealscreen-demo-full.mp4) (4:31) |
+| Feature walkthrough | Slides that cover every screen: [`docs/walkthrough/DealScreen-AI-feature-walkthrough.pptx`](docs/walkthrough/DealScreen-AI-feature-walkthrough.pptx) |
 
 > [!NOTE]
 > **The live app runs these n8n workflows on a small server on Vercel** (see [Running without n8n](#running-without-n8n)). The workflow files also import into n8n unchanged. The built-in sample report, saved comparisons and the Underwriting tab need no server.
@@ -35,7 +35,7 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 - **Large and scanned PDFs:** the browser reads the PDF text itself (pdf.js), so only text is uploaded and OMs up to 100 MB work. Pages with no text layer are read with OCR (tesseract.js) in the browser.
 - **Ask the OM:** follow-up questions answered only from the memorandum. Code checks every quote against its line and flags numbers the quotes don't support. Each answer is labelled Verified, Partly verified, Not in OM or Unverified.
 - **Compare deals:** up to 6 analyzed OMs side by side, with the best verified value in each row marked. Kept in the browser. Re-analyzing the same OM replaces its older copy. Downloads as CSV for Excel.
-- **Team pipeline:** create or join a shared board with a team code, and the app confirms when it is set up. Save report summaries to it, move deals through New, Screening, Diligence, Offer and Passed, and add notes. The same deal can only be saved once per team (checked in the app and in the n8n workflow), and switching team codes opens a different board.
+- **Team pipeline:** create or join a shared board with a team code, and the app confirms when it is set up. Save report summaries to it, move deals through New, Screening, Diligence, Offer and Passed, and add notes (up to 100 per deal). An open board picks up teammates' changes by itself within about 20 seconds. The same deal can only be saved once per team (checked in the app and in the n8n workflow), and switching team codes opens a different board.
 
 ## How it works
 
@@ -176,7 +176,7 @@ Every pull request and every push to `main` runs GitHub Actions in both reposito
 
 - **File size:** up to 100 MB, because only the text is uploaded. A file the browser can't read falls back to a direct upload, capped at 15 MB.
 - **Scanned PDFs:** OCR runs in the browser, up to 40 image-only pages, a few seconds per page. OCR text can contain errors, and the report flags which pages were read this way.
-- **Team pipeline storage** uses n8n workflow static data, and a shared team code is the only access control. It fits a demo or a small team. Use a real database with sign-in before storing sensitive deals.
+- **Team pipeline storage** uses n8n workflow static data (Upstash Redis on the live server), and a shared team code is the only access control. It fits a demo or a small team. Use a real database with sign-in before storing sensitive deals.
 - **Long OMs:** text beyond about 60,000 characters is trimmed to the most relevant lines, and the report flags this.
 - **Cost controls:** 60k-character input cap and 6k output tokens per analysis; daily caps of 50 analyses and 150 Ask the OM questions.
 - **Security:** the OpenAI key lives only in n8n credentials and never in the frontend. Requests use `store: false`. The webhooks are public, so anyone who finds them could use up the daily caps; set a monthly budget on the OpenAI project.
