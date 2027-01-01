@@ -39,11 +39,11 @@ const rentRoll = { occupied: 0, vacant: 0, page: null, quote: '' };
 const rentRows = [];
 pageTexts.forEach((text, i) => {
   const page = String(text || '').replace(/[ \t]+/g, ' ');
-  if (skipped.has(i + 1) || !/rent roll/i.test(page) || !/\b(current|contract|actual|in-?place)\b[^$]{0,40}\brent/i.test(page)) return;
+  if (skipped.has(i + 1) || !/rent roll|unit breakdown/i.test(page) || !/\b(current|contract|actual|in-?place)\b[^$]{0,60}\brent/i.test(page.replace(/\bi n ?- ?p l a c e\b/gi, 'in-place'))) return;
   const here = { page: i + 1, occupied: 0, vacant: 0, quote: '', totals: [] };
   for (const line of page.split(/\r?\n/).map(l => l.trim())) {
     if (/^totals?\b/i.test(line)) here.totals.push(...line.split(' ').filter(w => /^\d{1,4}$/.test(w)).map(Number));
-    if (line.length > 200 || /total|average/i.test(line) || !/^(#? ?[A-Z]{0,2}-?\d{1,4}-?[A-Z]?\b|\d ?[+x\/] ?\d|studio\b)/i.test(line) || !/\s\d,?\d{2,3}\s/.test(line) || !/\$\s?\d/.test(line)) continue;
+    if (line.length > 200 || /total|average/i.test(line) || !/^(?:unit |suite |apt\.? )?(#? ?[A-Z]{0,2}-?\d{1,4}-?[A-Z]?\b|\d ?[+x\/] ?\d|studio\b)/i.test(line) || !/\s\d,?\d{2,3}\s|^\S*\d\S* .*\b(\d ?(br|bd|bed)|studio)\b|^(unit|suite|apt)\b.*\b(\d ?(br|bd|bed)|studio)\b/i.test(line) || !/\$\s?\d/.test(line)) continue;
     const rent = line.slice(0, line.indexOf('$')), k = /\bvacant\b/i.test(line) || /\s[-–—]\s/.test(rent) ? 'vacant' : 'occupied';
     here[k] += 1;
     if (!here.quote || (k === 'vacant' && here.vacant === 1)) here.quote = line.slice(0, MAX_LINE);
@@ -51,7 +51,10 @@ pageTexts.forEach((text, i) => {
   if (here.quote) rentRows.push(here);
 });
 
-const pageTags = item.json.tags || $('Check upload').first().json.tags || [];
+/** Headings set with wide letter spacing lose their word breaks: "N E T O P E R AT I N G" arrives as one word. */
+const GLUED = { NETOPERATINGINCOME: 'NET OPERATING INCOME', TOTALINCOME: 'TOTAL INCOME', GROSSINCOME: 'GROSS INCOME', CAPRATE: 'CAP RATE', CURRENTCAPRATE: 'CURRENT CAP RATE', LISTPRICE: 'LIST PRICE', ASKINGPRICE: 'ASKING PRICE', OFFERINGPRICE: 'OFFERING PRICE', PURCHASEPRICE: 'PURCHASE PRICE', SALEPRICE: 'SALE PRICE', PRICEPERUNIT: 'PRICE PER UNIT', 'PRICE/UNIT': 'PRICE / UNIT', TOTALUNITS: 'TOTAL UNITS', NUMBEROFUNITS: 'NUMBER OF UNITS', YEARBUILT: 'YEAR BUILT' };
+const unglue = label => /[a-z]\s/i.test(String(label || '').trim()) ? label : GLUED[String(label || '').replace(/[\s:]/g, '').toUpperCase()] || label;
+const pageTags = (item.json.tags || $('Check upload').first().json.tags || []).map(page => Object.fromEntries(Object.entries(page || {}).map(([line, list]) => [line, list.map(t => ({ ...t, label: unglue(t.label) }))])));
 const KEY_ROW = /net operating|\bnoi\b|loan payment|debt service|cap rate|occupan|dscr|coverage|\birr\b/i;
 /** What the model reads: the line, with the label or the column names that sit next to its numbers. */
 const withLayout = (line, tags) => {

@@ -48,4 +48,36 @@ export function realMemoTests(t) {
   t('a table row that is only an address does not stop the report', () => {
     assert.equal(memo(['Total Units: 40', '1200 Main Street | 40 | 95%', 'T-12 NOI: $300,000'], {}, [['noi', 300000, 'T-12', 'Trailing / historical']]).m('noi').raw, 300000)
   })
+  t('a period that has not ended yet is a forecast, whatever year it is', () => {
+    const next = new Date(Date.UTC(new Date().getFullYear(), new Date().getMonth() + 2, 1)), past = new Date(Date.UTC(new Date().getFullYear(), new Date().getMonth() - 3, 1))
+    const name = d => `${d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })}-${d.getUTCFullYear()}`
+    const noi = d => memo([`For the year ending ${name(d)}\nNet Operating Income $310,000`], { 1: { 1: [{ text: '$310,000', label: 'Net Operating Income', column: name(d) }] } }, [['noi', 310000, 'Net Operating', 'Trailing / historical']]).m('noi').raw
+    assert.equal(noi(next), null)
+    assert.equal(noi(past), 310000)
+  })
+  t('a plain NOI that the text calls projected, rounded to millions, is not shown', () => {
+    const tags = { 1: { 0: [{ text: '$1,312,400', label: 'NOI' }] } }
+    assert.equal(memo(['$1,312,400\nNOI', 'The asset has a projected NOI of roughly $1.31M in the first year.'], tags).m('noi').raw, null)
+    assert.equal(memo(['$1,312,400\nNOI', 'The asset sits on 1.31 acres.'], tags).m('noi').raw, 1312400)
+  })
+  t('a heading set in wide letter spacing still labels its number', () => {
+    const r = memo(['N E T O P E R AT I N G I N C O M E $ 9 1 , 2 0 0'], { 1: { 0: [{ text: '$91,200', label: 'NETOPERATINGINCOME' }] } }, [['noi', 91200, 'N E T', 'Trailing / historical']])
+    assert.equal(r.m('noi').raw, 91200)
+  })
+  t('no price per unit for shop suites, or for homes sold with storage units', () => {
+    const price = ['askingPrice', 3000000, 'Asking']
+    assert.equal(memo(['Asking Price: $3,000,000\nNumber of Suites: 4'], {}, [price, ['units', 4, 'Suites']]).m('pricePerUnit').raw, null)
+    assert.equal(memo(['Asking Price: $3,000,000\nThe property has 12 apartment units and 30 mini storage units'], {}, [price, ['units', 12, 'apartment']]).m('pricePerUnit').raw, null)
+    assert.equal(memo(['Asking Price: $3,000,000\nNumber of Units: 12'], {}, [price, ['units', 12, 'Units']]).m('pricePerUnit').raw, 250000)
+  })
+  t('a portfolio with one summary for the whole deal gets headline numbers, when they agree', () => {
+    const page = (cap) => [['Maple Storage Portfolio', '$2,000,000', 'List Price', '$140,000', 'Current NOI', cap, 'T-12 Cap Rate'].join('\n')]
+    const tags = cap => ({ 1: { 1: [{ text: '$2,000,000', label: 'List Price' }], 3: [{ text: '$140,000', label: 'Current NOI' }], 5: [{ text: cap, label: 'T-12 Cap Rate' }] } })
+    assert.equal(memo(page('7.00%'), tags('7.00%')).m('capRate').raw, 7)
+    assert.equal(memo(page('8.10%'), tags('8.10%')).m('capRate').raw, null)
+  })
+  t('a shop in a residential neighborhood keeps its occupancy', () => {
+    const r = memo(['Five Tenants; 100% Occupancy\nRetail center in a residential neighborhood'], {}, [['occupancy', 100, 'Tenants']])
+    assert.equal(r.m('occupancy').raw, 100)
+  })
 }

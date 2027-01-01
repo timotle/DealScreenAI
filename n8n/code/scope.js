@@ -212,7 +212,8 @@ function readOffering(prep) {
   const inSentence = src => /[a-z][.,;]$/.test(src.text) || wraps(neighbour(src, -1), src.text);
   const moneyValue = (t, src) => (inThousands(src) && !inSentence(src) && !t.scaled && Math.abs(t.value) < 1e6 ? t.value * 1000 : t.value);
   const wholeDoc = prep.lines.map(l => l.text).join('\n');
-  const hasHomes = /apartment|multifamily|residential/i.test(wholeDoc);
+  // "A residential neighborhood" or "multifamily properties" in an agent's biography does not make a shop an apartment building.
+  const hasHomes = /apartment|multi-?family (property|community|asset|building|offering|investment|opportunity|complex|portfolio)\b|property type:? multi-?family|residential (unit|occupancy|building|component|space|propert|communit)|\d+ residential\b/i.test(wholeDoc);
   const hasLevered = /(^|[^n])levered (irr|cash flow)/im.test(wholeDoc);
 
   // ---------- Portfolios: whose number is it? ----------
@@ -478,6 +479,9 @@ function readOffering(prep) {
   }
   // ---------- Labels and columns read from the page layout ----------
   /** The period or kind of a column name: 'hist', 'proj', 'later', 'per', 'pct' or null. */
+  const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  /** A row that runs for five or more years, past today, is a projection from its first year on, even when that year has since gone by. */
+  const yearsAhead = src => { const ys = [...new Set((src.tags || []).map(t => Number(/\b(20\d\d)\b/.exec(t.column || '')?.[1])).filter(Boolean))].sort(); return ys.length >= 5 && ys[ys.length - 1] >= new Date().getFullYear() + 2 && ys.every((y, i) => !i || y === ys[i - 1] + 1); };
   const columnClass = memo(name => {
     const n = String(name).replace(/w\/.*$/i, '');
     if (/\bper\b|\bpsf\b|\/\s?(unit|sf|bed|key|door|site)|^\$ ?\//i.test(n)) return /\b(total|t-?\d+|y(ea)?r)\b/i.test(n) && !/\bper\b|psf|\//i.test(n) ? null : 'per';
@@ -487,8 +491,11 @@ function readOffering(prep) {
     if (/\bvs\b|\bversus\b/i.test(n)) return null;
     if (/\bt-?\s?\d{1,2}\b|\bttm\b|trailing|current|actual|historical|in-?place/i.test(n)) return 'hist';
     if (/pro[- ]?forma|\by(ea)?r\.?\s?(1|one)\b|projected|forecast|budget|stabili[sz]ed|adjusted|\bmarket\b/i.test(n)) return 'proj';
-    const year = /\b(20\d\d)\b/.exec(n);
-    return year ? (Number(year[1]) > new Date().getFullYear() ? 'proj' : 'hist') : null;
+    // A period that has not ended yet is a forecast: "Mar-2027" in January 2027. The current year alone could be either.
+    const now = new Date(), year = Number(/\b(20\d\d)\b/.exec(n)?.[1]), month = MONTHS.findIndex(m => new RegExp(`\\b${m}[a-z]*\\b`, 'i').test(n));
+    if (!year) return null;
+    if (month >= 0) return Date.UTC(year, month + 1, 1) > now.getTime() ? 'proj' : 'hist';
+    return year > now.getFullYear() ? 'proj' : year < now.getFullYear() ? 'hist' : null;
   });
   const WHOLE_COUNT = /^(total |number of |no\.? of |# of |total number of |residential |apartment )*(units|apartments|homes|doors|keys|sites|residences|townhomes|suites)( count)?:?$/i;
   /**
@@ -506,7 +513,8 @@ function readOffering(prep) {
       const label = tag.label.replace(/([a-z])([A-Z])/g, '$1 $2');
       if (!rule.own.test(label)) continue;
       const no = reason => { refused ||= { ok: false, reason, settled: true }; };
-      const cls = tag.column ? columnClass(tag.column) : null;
+      let cls = tag.column ? columnClass(tag.column) : null;
+      if (cls !== 'proj' && /\b20\d\d\b/.test(tag.column || '') && !/\bt-?\s?\d{1,2}\b|trailing|actual|historical|in-?place/i.test(tag.column) && yearsAhead(src)) cls = Number(/\b(20\d\d)\b/.exec(tag.column)[1]) === Math.min(...src.tags.map(t => Number(/\b(20\d\d)\b/.exec(t.column || '')?.[1]) || 9999)) ? 'proj' : 'later';
       if (cls === 'per' && id !== 'pricePerUnit') { no('This is the per-unit column'); continue; }
       if (cls === 'later') { no('This column is a later year'); continue; }
       if (rule.period && cls && cls !== 'pct' && cls !== rule.period) { no(rule.period === 'hist' ? 'This is the pro forma column, not trailing NOI' : 'This is the trailing column, not pro forma NOI'); continue; }

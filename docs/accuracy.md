@@ -21,6 +21,9 @@ DealScreen is scored on public brokerage offering memorandums (OMs). The memos, 
 | Every deal came out as "Consider" | Fixed rules on verified numbers, listed below. The model no longer picks the verdict |
 | Template pages left over from another property were read | Detected and skipped |
 | A stated cap rate or DSCR that only works on forecast NOI looked like today's figure | Marked as a forecast, with the trailing figure in the note |
+| Month columns such as "Mar-2027" counted as past once the calendar year began | A period that has not ended is a forecast |
+| Price per unit was worked out from shop suites, or from homes sold with storage units | Left blank, with the reason |
+| A portfolio with one summary for the whole deal was split by property | Shown as headline numbers when its price, NOI and cap rate agree |
 | One memo crashed the report (a table row with only an address) | Fixed and tested |
 
 ## Verdict rules

@@ -95,8 +95,21 @@ if (!accepted.noi) {
   const forecastPage = page => prep.lines.some(l => l.page === page && /^(pro[- ]?forma|projections?|proforma (income|cash).{0,30})$/i.test(l.text.trim()));
   const plain = taggedFigures('noi').filter(x => (portfolioLine ? /^total (portfolio )?(noi|net operating income):?$/i : /^(total )?(noi|net operating income|annual noi)( \(noi\))?:?$/i).test(x.label.trim()) && (!x.column || columnClass(x.column) === null) && !(x.src.tags || []).some(t => t.column && columnClass(t.column) === 'proj'));
   const v = plain[0]?.value, near = l => numberTokens(l.text).some(t => sameNumber(moneyValue(t, l), v));
-  const forecast = plain.length && prep.lines.some(l => near(l) && (/year[- ]?(1|one)\b|yr\.? ?1\b|pro[- ]?forma|project|stabili[sz]ed|forecast/i.test(l.text) || (l.tags || []).some(t => sameNumber(toNum(t.text), v) && (/year[- ]?1|pro[- ]?forma|project|stabili/i.test(t.label) || (t.column && ['proj', 'later'].includes(columnClass(t.column)))))));
+  // "Projected NOI of roughly $1.21M" is the same figure, rounded.
+  const rounded = l => [...l.text.matchAll(/\$ ?(\d+(?:\.(\d+))?) ?(?:m|mm|million)\b/gi)].some(m => Math.abs(Number(m[1]) * 1e6 - v) <= 0.5 * 1e6 / 10 ** (m[2] || '').length);
+  const forecast = plain.length && prep.lines.some(l => (near(l) || rounded(l)) && (/year[- ]?(1|one)\b|yr\.? ?1\b|pro[- ]?forma|project|stabili[sz]ed|forecast/i.test(l.text) || (l.tags || []).some(t => sameNumber(toNum(t.text), v) && (/year[- ]?1|pro[- ]?forma|project|stabili/i.test(t.label) || (t.column && ['proj', 'later'].includes(columnClass(t.column)))))));
   if (plain.length && !forecast && !plain.some(x => forecastPage(x.src.page)) && plain.every(x => Math.abs(x.value - v) <= Math.max(1, 0.001 * Math.abs(v)))) accept('noi', { ...plain[0], level: 'Medium' }, 'Period not stated');
+}
+// A portfolio sold as one deal, with one summary for all of it: its price, NOI and cap rate must agree with each other.
+if (portfolioLine && !unstated.length) {
+  const only = (id, label) => { const all = taggedFigures(id).filter(x => label.test(x.label.trim()) && !(x.column && columnClass(x.column) !== 'hist')); return all.length && all.every(x => sameNumber(x.value, all[0].value)) ? all[0] : null; };
+  const p = only('askingPrice', /^(list|asking|offering|portfolio|total) price:?$/i), n = only('noi', /^(current|t-?12|in-place|total|portfolio) (noi|net operating income):?$/i), c = only('capRate', /^(current |t-?12 |in-place )?cap rate:?$/i);
+  if (p && n && c && Math.abs(n.value / p.value * 100 - c.value) <= Math.max(0.01, (c.step || 0) / 2 + 0.005)) {
+    const rest = { askingPrice: p, noi: n, capRate: c, occupancy: only('occupancy', /^(current |physical |unit |total )*occupancy( rate)?:?$/i), units: null };
+    const counts = prep.lines.flatMap(l => (l.tags || []).filter(t => /^(total |number of )units:?$/i.test(t.label.trim()) && /^\d[\d,]*$/.test(t.text)).map(t => ({ value: toNum(t.text), src: l, level: 'High' })));
+    if (counts.length && counts.every(x => x.value === counts[0].value)) rest.units = counts[0];
+    for (const [id, x] of Object.entries(rest)) if (x && !accepted[id]) accept(id, x, PERIODS[id] || 'Current');
+  }
 }
 // A building with nobody in it is 0% occupied, although the memo rarely prints the number.
 if (!accepted.occupancy && !portfolioLine) {
@@ -217,10 +230,13 @@ else {
 }
 if (!accepted.occupancy && rollOccupancy) metrics.push({ id: 'occupancy', label: 'Occupancy', value: fmtPct(rollOccupancy.value), raw: rollOccupancy.value, sourceType: 'Calculated', status: 'Verified', period: 'Current', evidence: [{ page: rollOccupancy.page, quote: rollOccupancy.quote }], note: roll === byRent ? `${roll.occupied} of ${rows} units on the rent roll show a current rent` : `${roll.occupied} of ${rows} units on the rent roll are occupied`, confidence: 'Medium', confidenceReason: 'Counted from the rent roll rows. The memo prints no occupancy figure.' });
 else metrics.push(explicit('occupancy', 'Occupancy', fmtPct, 'No occupancy figure is printed.', 'Current'));
-// Price per unit
+// Price per unit. Shop or office suites differ too much in size for it, and homes sold together with storage units share one price.
+const unitLine = accepted.units?.quote || '';
+const oddUnits = /\bsuites?\b/i.test(unitLine) && !/\bunits?\b|apartment|hotel/i.test(unitLine) ? 'The memo counts suites, so a price per unit would not mean much. Use price per square foot.'
+  : /\b\d+\b[^.]*\bunits?\b and \(?\d+\b[^.]*\b(storage|commercial|retail|office)\b/i.test(unitLine) ? 'The price also covers other kinds of units, so it cannot be divided by the homes alone.' : '';
 if (accepted.pricePerUnit) metrics.push(explicit('pricePerUnit', 'Price per unit', fmtUSD, '', 'Underwriting'));
-else if (priceNum && units) metrics.push({ id: 'pricePerUnit', label: 'Price per unit', value: fmtUSD(priceNum / units), raw: priceNum / units, sourceType: 'Calculated', status: 'Verified', period: 'Underwriting', evidence: [...ev('askingPrice'), ...ev('units')], note: 'Asking price ÷ units', ...confidenceOf('askingPrice', 'units') });
-else metrics.push(blocked('pricePerUnit', 'Price per unit', unpriced ? 'The offering is unpriced, so price per unit cannot be calculated.' : 'Requires an asking price and unit count.'));
+else if (priceNum && units && !oddUnits) metrics.push({ id: 'pricePerUnit', label: 'Price per unit', value: fmtUSD(priceNum / units), raw: priceNum / units, sourceType: 'Calculated', status: 'Verified', period: 'Underwriting', evidence: [...ev('askingPrice'), ...ev('units')], note: 'Asking price ÷ units', ...confidenceOf('askingPrice', 'units') });
+else metrics.push(blocked('pricePerUnit', 'Price per unit', unpriced ? 'The offering is unpriced, so price per unit cannot be calculated.' : oddUnits && priceNum ? oddUnits : 'Requires an asking price and unit count.'));
 
 // A portfolio without a combined figure: show what is printed for each property, and no headline number.
 const byProperty = [];
