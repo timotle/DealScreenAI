@@ -43,8 +43,8 @@ pageTexts.forEach((text, i) => {
   const here = { page: i + 1, occupied: 0, vacant: 0, quote: '', totals: [] };
   for (const line of page.split(/\r?\n/).map(l => l.trim())) {
     if (/^totals?\b/i.test(line)) here.totals.push(...line.split(' ').filter(w => /^\d{1,4}$/.test(w)).map(Number));
-    if (line.length > 200 || /total|average/i.test(line) || !/^(?:unit |suite |apt\.? )?(#? ?[A-Z]{0,2}-?\d{1,4}-?[A-Z]?\b|\d ?[+x\/] ?\d|studio\b)/i.test(line) || !/\s\d,?\d{2,3}\s|^\S*\d\S* .*\b(\d ?(br|bd|bed)|studio)\b|^(unit|suite|apt)\b.*\b(\d ?(br|bd|bed)|studio)\b/i.test(line) || !/\$\s?\d/.test(line)) continue;
-    const rent = line.slice(0, line.indexOf('$')), k = /\bvacant\b/i.test(line) || /\s[-–—]\s/.test(rent) ? 'vacant' : 'occupied';
+    if (line.length > 200 || /total|average/i.test(line) || !/^(?:unit |suite |apt\.? )?(#? ?[A-Z]{0,2}-?\d{1,4}-?[A-Z]?\b|\d ?[+x\/] ?\d|studio\b)/i.test(line) || !/\s\d,?\d{2,3}\s|^\S*\d\S* .*\b(\d ?(br|bd|bed(room)?s?)|studio)\b|^(unit|suite|apt)\b.*\b(\d ?(br|bd|bed)|studio)\b/i.test(line) || !/\$\s?\d/.test(line)) continue;
+    const rent = line.slice(0, line.indexOf('$')), k = /\bvacant\b/i.test(line) || /\s[-–—]\s(?![a-z])/i.test(rent) ? 'vacant' : 'occupied';
     here[k] += 1;
     if (!here.quote || (k === 'vacant' && here.vacant === 1)) here.quote = line.slice(0, MAX_LINE);
   }
@@ -66,7 +66,8 @@ const withLayout = (line, tags) => {
 const entries = [];
 pageTexts.forEach((text, i) => {
   if (skipped.has(i + 1)) return;
-  String(text || '').split(/\r?\n/).map((l, at) => ({ at, l: l.replace(/\s+/g, ' ').trim() })).filter(x => x.l.length > 1)
+  // A single digit alone on a line is usually a page number. With "Total Units" next to it, it is the unit count.
+  String(text || '').split(/\r?\n/).map((l, at) => ({ at, l: l.replace(/\s+/g, ' ').trim() })).filter(x => x.l.length > 1 || (/\d/.test(x.l) && pageTags[i]?.[x.at]?.some(t => /\bunits?:?$/i.test(t.label))))
     .forEach(({ at, l: line }, index) => {
       if (line.length > MAX_LINE) clipped = true;
       const status = /\d.*\b(occupied|vacant)$/i.exec(line);

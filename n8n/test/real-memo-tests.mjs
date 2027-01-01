@@ -80,4 +80,33 @@ export function realMemoTests(t) {
     const r = memo(['Five Tenants; 100% Occupancy\nRetail center in a residential neighborhood'], {}, [['occupancy', 100, 'Tenants']])
     assert.equal(r.m('occupancy').raw, 100)
   })
+  t('a loan payment in parentheses gives a positive DSCR', () => {
+    const r = memo(['Current NOI $150,000\nAnnual Debt Service ($100,000)'], {}, [['noi', 150000, 'Current NOI', 'Trailing / historical'], ['annualDebtService', -100000, 'Debt Service']])
+    assert.equal(r.m('dscr').raw, 1.5)
+  })
+  t('a statement for a period that has not ended is a forecast, even under "Current"', () => {
+    const y = new Date().getFullYear(), noi = (from, to) => memo([`Operating Statement\nFor the period 2/1/${from} - 1/31/${to}\nNet Operating Income $310,000`], { 1: { 2: [{ text: '$310,000', label: 'Net Operating Income', column: 'Current' }] } }, [['noi', 310000, 'Net Operating', 'Trailing / historical']]).m('noi').raw
+    assert.equal(noi(y + 1, y + 2), null)
+    assert.equal(noi(y - 3, y - 2), 310000)
+  })
+  t('a small portfolio gets headline numbers when its unit count ties them together', () => {
+    const page = perUnit => ['Linden Duplex Portfolio', '$1,200,000', 'List Price', '$150,000', 'Price Per Unit', '8', 'Total Units', `Net Operating Income $84,000 ${perUnit} $90,000`].join('\n')
+    const tags = { 1: { 1: [{ text: '$1,200,000', label: 'List Price' }], 3: [{ text: '$150,000', label: 'Price Per Unit' }], 5: [{ text: '8', label: 'Total Units' }], 7: [{ text: '$84,000', label: 'Net Operating Income', column: 'T-12' }, { text: '$90,000', label: 'Net Operating Income', column: 'Pro Forma' }] } }
+    const good = memo([page('$10,500')], tags), other = memo([page('$21,000')], tags)
+    assert.equal(good.m('noi').raw, 84000)
+    assert.equal(good.m('capRate').value, '7%')
+    assert.equal(good.m('pricePerUnit').raw, 150000)
+    assert.equal(other.m('noi').raw, null) // $84,000 is the income of four units, so of one property
+  })
+  t('the current cap rate shows which NOI is today\'s', () => {
+    const pages = plain => [`List Price: $2,000,000\nCap Rate ${plain}%\nPro Forma Cap Rate 7.50%`, 'Annual\nPro Forma\nNet Operating Income: $120,000 $150,000']
+    const tags = { 2: { 2: [{ text: '$150,000', label: 'Net Operating Income', column: 'Pro Forma' }] } }, price = ['askingPrice', 2000000, 'List Price']
+    assert.equal(memo(pages('6.00'), tags, [price]).m('noi').raw, 120000)
+    assert.equal(memo(pages('5.10'), tags, [price]).m('noi').raw, null)
+  })
+  t('a rent roll that spells out "Bedroom" is counted, and a dash in a note is not a vacancy', () => {
+    const rows = ['1 1 Bedroom + 1 Bath RUBS 3/1/2023 $1,400 $1,600', '2 2 Bedroom + 1 Bath RUBS - Junior 4/1/2022 $1,700 $1,900', '3 1 Bedroom + 1 Bath 5/1/2021 $1,350 $1,600', '4 1 Bedroom + 1 Bath 6/1/2020 $1,300 $1,600']
+    const r = memo([['Rent Roll', 'Unit Type Note Move-In Current Rent Pro Forma', ...rows, 'Total 4 $5,750 $6,700'].join('\n')])
+    assert.equal(r.m('occupancy').raw, 100)
+  })
 }

@@ -10,6 +10,22 @@ DealScreen is scored on public brokerage offering memorandums (OMs). The memos, 
 - The right answers are written down before the reports are read.
 - A set only counts the first time it is scored. Once its misses have been used to improve the code, it is a practice set, and the next score needs new memos.
 
+## Scores
+
+Each row is a set of memos the code had not been tuned on, scored once. Every miss counts, including a memo that crashed the report. The answer key is a second reading by Claude, not by a person.
+
+| Set | Memos | Shown and right | Found |
+| --- | --- | --- | --- |
+| 1, before the changes | 20, one brokerage | 42 of 44 (95%) | 42 of 63 (67%) |
+| 2 | 21, several brokerages | 61 of 62 (98%) | 61 of 75 (81%) |
+| 3 | 25, several brokerages | 67 of 72 (93%) | 67 of 76 (88%) |
+| 4 | 18, several brokerages | 53 of 58 (91%) | 53 of 63 (84%) |
+| **2 to 4 together** | **64** | **181 of 192 (94%)** | **181 of 214 (85%)** |
+
+The code was improved between sets, so sets 2 to 4 each measure the version before the next round of fixes.
+
+The scores are against the key as it was written beforehand. In set 4 the key left out six numbers that can be worked out from the memo. The report showed three of them correctly, which the table counts as wrong. With those six added, set 4 is 56 of 58 shown (97%) and 56 of 69 found (81%). The fixes made after set 4 have not been scored on new memos yet.
+
 ## What changed, and why
 
 | Problem seen on real memos | Change |
@@ -24,6 +40,10 @@ DealScreen is scored on public brokerage offering memorandums (OMs). The memos, 
 | Month columns such as "Mar-2027" counted as past once the calendar year began | A period that has not ended is a forecast |
 | Price per unit was worked out from shop suites, or from homes sold with storage units | Left blank, with the reason |
 | A portfolio with one summary for the whole deal was split by property | Shown as headline numbers when its price, NOI and cap rate agree |
+| A portfolio of a few small buildings was left blank | Shown when price, price per unit and unit count agree, and the NOI per unit in the same row matches that count |
+| A loan payment printed in parentheses gave a negative DSCR | Read as the amount to cover |
+| A statement for the coming year named its column "Current" | The dates above it decide: a period that has not ended is a forecast |
+| Today's NOI sat under a bare or misleading heading | Accepted when it equals the price times the current cap rate the memo prints |
 | One memo crashed the report (a table row with only an address) | Fixed and tested |
 
 ## Verdict rules

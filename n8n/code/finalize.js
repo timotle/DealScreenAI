@@ -74,7 +74,7 @@ if (!portfolioLine) {
   const EXACT = { askingPrice: /^(list|asking|offering|purchase|sale)? ?price:?$/i, units: /./, yearBuilt: /^(year )?built( ?\/ ?renovated)?:?$/i, capRate: /^(current |going-in |in-place |t-?\d+(\/t-?\d+)? )?cap rate:?$/i, irr: /^(levered )?(\d+[- ]ye?a?r )?(levered )?irr:?$/i, occupancy: /^(current |physical |unit |total )*occupancy( rate)?:?$/i, pricePerUnit: /^(list )?price ?(per|\/) ?unit:?$/i, annualDebtService: /^(annual debt service|debt service|loan payments?|total debt service)\b/i };
   for (const id of ['noi', 'projectedNoi', 'askingPrice', 'units', 'yearBuilt', 'capRate', 'irr', 'occupancy', 'pricePerUnit', 'annualDebtService']) {
     if (accepted[id]) continue;
-    const all = taggedFigures(id).filter(x => (!EXACT[id] || EXACT[id].test(x.label.trim())) && ((id !== 'noi' && id !== 'projectedNoi') || (x.column && columnClass(x.column)) || RULES[id].period === 'hist' && /\bt-?\s?\d{1,2}\b|trailing|current|historical|in-?place/i.test(x.label) || id === 'projectedNoi' && /y(ea)?r\.? ?1\b|pro ?forma/i.test(x.label)));
+    const all = taggedFigures(id).filter(x => (id !== 'units' || x.value > 1) && (!EXACT[id] || EXACT[id].test(x.label.trim())) && ((id !== 'noi' && id !== 'projectedNoi') || (x.column && columnClass(x.column)) || RULES[id].period === 'hist' && /\bt-?\s?\d{1,2}\b|trailing|current|historical|in-?place/i.test(x.label) || id === 'projectedNoi' && /y(ea)?r\.? ?1\b|pro ?forma/i.test(x.label)));
     if (all.length && all.every(x => Math.abs(x.value - all[0].value) <= 0.001 * Math.abs(all[0].value))) accept(id, all[0], PERIODS[id] || 'Current');
   }
 }
@@ -90,6 +90,18 @@ if (!accepted.noi) {
   const said = prep.lines.flatMap(l => [...l.text.matchAll(/\b(?:current|in-place|trailing|historical|t-?12) (?:noi|net operating income)(?: is| was| of|:)? (?:of )?(\$ ?[\d,]{5,}(?:\.\d+)?)(?![\d,]*\s?(?:k|m|million)\b)/gi)].map(m => ({ src: l, value: toNum(m[1]) }))).filter(x => typeof x.value === 'number');
   if (!portfolioLine && said.length && said.every(x => sameNumber(x.value, said[0].value))) accept('noi', { ...said[0], level: 'Medium' }, PERIODS.noi);
 }
+if (!accepted.noi && !portfolioLine && typeof accepted.askingPrice?.value === 'number') {
+  // Today's NOI can sit under a bare or misleading heading ("Annual", or "Proforma" above "Actual Rents"). The memo's own current
+  // cap rate says which NOI is today's: price times that rate. A rate is current when it is called so, or when a pro forma one is printed too.
+  const caps = prep.lines.flatMap(l => [...l.text.matchAll(/\b((?:current|in-?place) )?cap(?:italization)? rate:?(?: of)? (\d{1,2}\.\d{1,2}) ?%/gi)].map(m => ({ now: !!m[1], value: Number(m[2]), before: l.text.slice(0, m.index), src: l }))).filter(c => !/year|yr|exit|terminal|average|market|stabili|comp/i.test(c.before.slice(-30)));
+  const forecast = caps.filter(c => /pro[- ]?forma\s*$/i.test(c.before)), plain = caps.filter(c => /^\W*$/.test(c.before) && forecast.some(f => f.src.page === c.src.page)), now = caps.filter(c => c.now);
+  const cap = now.length ? now : forecast.length ? plain : [];
+  if (cap.length && cap.every(c => c.value === cap[0].value) && !forecast.some(c => c.value === cap[0].value)) {
+    const due = accepted.askingPrice.value * cap[0].value / 100, room = accepted.askingPrice.value * 0.00006;
+    const hits = prep.lines.filter(l => /^(total )?(net operating income|noi)\b/i.test(l.text)).flatMap(l => numberTokens(l.text).filter(t => t.kind !== 'pct' && Math.abs(moneyValue(t, l) - due) <= room).map(t => ({ value: moneyValue(t, l), src: l, level: 'Medium' })));
+    if (hits.length && hits.every(x => sameNumber(x.value, hits[0].value))) accept('noi', hits[0], 'Current (matches the current cap rate)');
+  }
+}
 if (!accepted.noi) {
   // The only NOI in the memo is called just "NOI". It is shown, and the report says that the period is not stated.
   const forecastPage = page => prep.lines.some(l => l.page === page && /^(pro[- ]?forma|projections?|proforma (income|cash).{0,30})$/i.test(l.text.trim()));
@@ -99,6 +111,20 @@ if (!accepted.noi) {
   const rounded = l => [...l.text.matchAll(/\$ ?(\d+(?:\.(\d+))?) ?(?:m|mm|million)\b/gi)].some(m => Math.abs(Number(m[1]) * 1e6 - v) <= 0.5 * 1e6 / 10 ** (m[2] || '').length);
   const forecast = plain.length && prep.lines.some(l => (near(l) || rounded(l)) && (/year[- ]?(1|one)\b|yr\.? ?1\b|pro[- ]?forma|project|stabili[sz]ed|forecast/i.test(l.text) || (l.tags || []).some(t => sameNumber(toNum(t.text), v) && (/year[- ]?1|pro[- ]?forma|project|stabili/i.test(t.label) || (t.column && ['proj', 'later'].includes(columnClass(t.column)))))));
   if (plain.length && !forecast && !plain.some(x => forecastPage(x.src.page)) && plain.every(x => Math.abs(x.value - v) <= Math.max(1, 0.001 * Math.abs(v)))) accept('noi', { ...plain[0], level: 'Medium' }, 'Period not stated');
+}
+// A portfolio whose price, price per unit and unit count agree prints figures for the whole deal. Its NOI counts when the
+// NOI per unit in the same row divides by that same unit count, and its occupancy when it is a whole number of those units.
+if (portfolioLine && !unstated.length) {
+  const only = (id, label, by) => { const all = taggedFigures(id).filter(x => label.test(x.label.trim()) && (!by || x.src.page === by.src.page) && !(x.column && columnClass(x.column) !== 'hist')); return all.length && all.every(x => sameNumber(x.value, all[0].value)) ? all[0] : null; };
+  const p = only('askingPrice', /^(list|asking|offering|portfolio|total) price:?$/i), u = only('pricePerUnit', /^(list )?price ?(per|\/) ?unit:?$/i, p), n = p && u ? Math.round(p.value / u.value) : 0;
+  const count = n > 1 && Math.abs(p.value - n * u.value) <= n ? prep.lines.flatMap(l => (l.tags || []).filter(t => /^(total |number of )units:?$/i.test(t.label.trim()) && toNum(t.text) === n).map(() => ({ value: n, src: l, level: 'High' })))[0] : null;
+  if (count) {
+    const rows = taggedFigures('noi').filter(x => x.column && columnClass(x.column) === 'hist' && numberTokens(x.src.text).some(t => Math.abs(t.value * n - x.value) <= n));
+    const o = only('occupancy', /^(current |physical |unit |total )*occupancy( rate)?:?$/i), filled = o ? o.value * n / 100 : 0;
+    const found = { askingPrice: p, pricePerUnit: u, units: count, noi: rows.length && rows.every(x => sameNumber(x.value, rows[0].value)) ? rows[0] : null, occupancy: o && Math.abs(filled - Math.round(filled)) <= Math.max(0.01, n * 0.0006) ? o : null };
+    if (found.noi) found.annualDebtService = taggedFigures('annualDebtService').find(x => x.src.page === found.noi.src.page && x.column === found.noi.column);
+    for (const [id, x] of Object.entries(found)) if (x && !accepted[id]) accept(id, x, PERIODS[id] || 'Current');
+  }
 }
 // A portfolio sold as one deal, with one summary for all of it: its price, NOI and cap rate must agree with each other.
 if (portfolioLine && !unstated.length) {
@@ -126,6 +152,8 @@ const byRent = (() => {
 })();
 const roll = sum(byStatus) >= 5 || !byRent ? byStatus : byRent, rows = sum(roll);
 const rollOccupancy = !portfolioLine && rows >= 4 && (typeof accepted.units?.value !== 'number' || rows === accepted.units.value) ? { value: roll.occupied / rows * 100, page: roll.page, quote: roll.quote } : null;
+// Statements print the loan payment in parentheses, because it is subtracted. It is still an amount to cover.
+if (typeof accepted.annualDebtService?.value === 'number') accepted.annualDebtService.value = Math.abs(accepted.annualDebtService.value);
 /** A stated ratio that only works on forecast NOI is shown as a forecast, next to what trailing income gives. The verdict uses the trailing one. */
 const trailingRatio = {};
 const markForecastRatio = (id, calc, tolerance) => {

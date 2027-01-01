@@ -482,6 +482,14 @@ function readOffering(prep) {
   const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   /** A row that runs for five or more years, past today, is a projection from its first year on, even when that year has since gone by. */
   const yearsAhead = src => { const ys = [...new Set((src.tags || []).map(t => Number(/\b(20\d\d)\b/.exec(t.column || '')?.[1])).filter(Boolean))].sort(); return ys.length >= 5 && ys[ys.length - 1] >= new Date().getFullYear() + 2 && ys.every((y, i) => !i || y === ys[i - 1] + 1); };
+  /** "For the period 8/1/2026 - 7/31/2027" above a statement: a period that has not ended is a forecast, even in a column named "Current". */
+  const notOver = src => {
+    for (let i = indexOf.get(src.id) - 1; i >= 0 && prep.lines[i].page === src.page; i--) {
+      const text = prep.lines[i].text, m = text.length < 90 && /\b(?:period|year|months|statement|budget)\b.*?\d{1,2}\/\d{1,2}\/(?:20)?\d\d\s*(?:-|–|—|to|through|thru)\s*(\d{1,2})\/(\d{1,2})\/((?:20)?\d\d)\b/i.exec(text);
+      if (m) return Date.UTC(Number(m[3]) % 100 + 2000, Number(m[1]) - 1, Number(m[2])) > Date.now();
+    }
+    return false;
+  };
   const columnClass = memo(name => {
     const n = String(name).replace(/w\/.*$/i, '');
     if (/\bper\b|\bpsf\b|\/\s?(unit|sf|bed|key|door|site)|^\$ ?\//i.test(n)) return /\b(total|t-?\d+|y(ea)?r)\b/i.test(n) && !/\bper\b|psf|\//i.test(n) ? null : 'per';
@@ -515,6 +523,7 @@ function readOffering(prep) {
       const no = reason => { refused ||= { ok: false, reason, settled: true }; };
       let cls = tag.column ? columnClass(tag.column) : null;
       if (cls !== 'proj' && /\b20\d\d\b/.test(tag.column || '') && !/\bt-?\s?\d{1,2}\b|trailing|actual|historical|in-?place/i.test(tag.column) && yearsAhead(src)) cls = Number(/\b(20\d\d)\b/.exec(tag.column)[1]) === Math.min(...src.tags.map(t => Number(/\b(20\d\d)\b/.exec(t.column || '')?.[1]) || 9999)) ? 'proj' : 'later';
+      if (rule.period && cls !== 'proj' && cls !== 'later' && cls !== 'per' && !/\bt-?\s?\d{1,2}\b|ttm|trailing|historical/i.test(tag.column || '') && notOver(src)) cls = 'proj';
       if (cls === 'per' && id !== 'pricePerUnit') { no('This is the per-unit column'); continue; }
       if (cls === 'later') { no('This column is a later year'); continue; }
       if (rule.period && cls && cls !== 'pct' && cls !== rule.period) { no(rule.period === 'hist' ? 'This is the pro forma column, not trailing NOI' : 'This is the trailing column, not pro forma NOI'); continue; }
@@ -569,6 +578,8 @@ function readOffering(prep) {
     for (let j = i; j >= Math.max(0, i - 40) && prep.lines[j].page === prep.lines[i].page; j--) {
       const x = prep.lines[j].text;
       if (isProse(x)) continue;
+      // "Market" above "Rent" is a column of the rent roll, not a page about the market.
+      if (/^market( rents?\b.{0,8})?$/i.test(x) && (x.length > 6 || /^rent\b/i.test(neighbour(prep.lines[j], 1)))) continue;
       if (NOT_SUBJECT.test(x)) return true;
       if (j < i && /\b(operating statement|financial|income|conveyed|schedule [a-z\d]|properties|offering)\b/i.test(x)) return false;
     }
