@@ -98,6 +98,11 @@ export function realMemoTests(t) {
     assert.equal(good.m('pricePerUnit').raw, 150000)
     assert.equal(other.m('noi').raw, null) // $84,000 is the income of four units, so of one property
   })
+  t('a small portfolio keeps its occupancy, and not the one of the market', () => {
+    const page = ['Linden Duplex Portfolio', '$1,200,000', 'List Price', '$150,000', 'Price Per Unit', '8', 'Total Units', 'Laundry Connections', 'Occupancy 87.50%'].join('\n')
+    const tags = { 1: { 1: [{ text: '$1,200,000', label: 'List Price' }], 3: [{ text: '$150,000', label: 'Price Per Unit' }], 5: [{ text: '8', label: 'Total Units' }] } }
+    assert.equal(memo([page, 'Strong Demand\nApartment Occupancy 94%'], tags).m('occupancy').raw, 87.5)
+  })
   t('the current cap rate shows which NOI is today\'s', () => {
     const pages = plain => [`List Price: $2,000,000\nCap Rate ${plain}%\nPro Forma Cap Rate 7.50%`, 'Annual\nPro Forma\nNet Operating Income: $120,000 $150,000']
     const tags = { 2: { 2: [{ text: '$150,000', label: 'Net Operating Income', column: 'Pro Forma' }] } }, price = ['askingPrice', 2000000, 'List Price']

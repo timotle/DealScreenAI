@@ -120,8 +120,10 @@ if (portfolioLine && !unstated.length) {
   const count = n > 1 && Math.abs(p.value - n * u.value) <= n ? prep.lines.flatMap(l => (l.tags || []).filter(t => /^(total |number of )units:?$/i.test(t.label.trim()) && toNum(t.text) === n).map(() => ({ value: n, src: l, level: 'High' })))[0] : null;
   if (count) {
     const rows = taggedFigures('noi').filter(x => x.column && columnClass(x.column) === 'hist' && numberTokens(x.src.text).some(t => Math.abs(t.value * n - x.value) <= n));
-    const o = only('occupancy', /^(current |physical |unit |total )*occupancy( rate)?:?$/i), filled = o ? o.value * n / 100 : 0;
-    const found = { askingPrice: p, pricePerUnit: u, units: count, noi: rows.length && rows.every(x => sameNumber(x.value, rows[0].value)) ? rows[0] : null, occupancy: o && Math.abs(filled - Math.round(filled)) <= Math.max(0.01, n * 0.0006) ? o : null };
+    // 87.5% of 8 units is 7 units. A market figure on another page rarely lands on a whole number of units.
+    const filled = figuresOf('occupancy').filter(x => Math.abs(x.value * n / 100 - Math.round(x.value * n / 100)) <= Math.max(0.01, n * 0.0006));
+    const o = filled.length && filled.every(x => sameNumber(x.value, filled[0].value)) ? { value: filled[0].value, src: prep.lines.find(l => l.page === filled[0].page && l.text === filled[0].quote), level: 'Medium' } : null;
+    const found = { askingPrice: p, pricePerUnit: u, units: count, noi: rows.length && rows.every(x => sameNumber(x.value, rows[0].value)) ? rows[0] : null, occupancy: o && o.src ? o : null };
     if (found.noi) found.annualDebtService = taggedFigures('annualDebtService').find(x => x.src.page === found.noi.src.page && x.column === found.noi.column);
     for (const [id, x] of Object.entries(found)) if (x && !accepted[id]) accept(id, x, PERIODS[id] || 'Current');
   }
