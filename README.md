@@ -8,7 +8,7 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 |---|---|
 | Live app | https://offering-oracle-scout.lovable.app |
 | App code | [timotle/offering-oracle-scout](https://github.com/timotle/offering-oracle-scout) (React + TypeScript; this repo holds the workflows, number checks and docs) |
-| Accuracy | 94% of the numbers shown were right and 85% of the available numbers were found, on 64 real memos. See [Accuracy on real memos](#accuracy-on-real-memos) |
+| Accuracy | 95% of the numbers shown were right and 85% of the available numbers were found, on 87 real memos. See [Accuracy on real memos](#accuracy-on-real-memos) |
 | Slides | [Google Slides deck](https://docs.google.com/presentation/d/1eaoMWmBzbuSt5mxno-EvatY5eoqNN-QoWgAlQNczXnI/edit?usp=sharing) (PowerPoint copy: [`docs/DealScreen-AI-slides.pptx`](docs/DealScreen-AI-slides.pptx)) |
 | Demo video | [`docs/dealscreen-demo-only.mp4`](docs/dealscreen-demo-only.mp4) (3:10, silent with captions) |
 | Full video (slides + demo) | [`docs/dealscreen-demo-full.mp4`](docs/dealscreen-demo-full.mp4) (4:33) |
@@ -142,16 +142,16 @@ On success the analysis response is `200` with the report JSON (`schemaVersion: 
 
 ## Accuracy on real memos
 
-DealScreen was scored on 64 public offering memorandums from several brokerages. Each set was new to the code and counted only the first time it was scored.
+DealScreen was scored on 87 public offering memorandums from several brokerages. Each set was new to the code and counted only the first time it was scored.
 
-| | Before the changes (20 memos) | After (64 memos) |
+| | Before the changes (20 memos) | After (87 memos) |
 |---|---|---|
-| **Shown and right:** numbers in the report that match the memo | 42 of 44 (95%) | 181 of 192 (94%) |
-| **Found:** numbers available in the memo that the report shows correctly | 42 of 63 (67%) | 181 of 214 (85%) |
+| **Shown and right:** numbers in the report that match the memo | 42 of 44 (95%) | 241 of 255 (95%) |
+| **Found:** numbers available in the memo that the report shows correctly | 42 of 63 (67%) | 241 of 282 (85%) |
 
 - The answer key was written by Claude (an AI) reading each memo before seeing the report. No person has checked it.
 - The "before" memos came from one brokerage, so the two columns are not the same memos.
-- The code was improved between sets. The latest fixes have not been scored on new memos yet.
+- The code was improved between sets. The newest set (23 memos) scored 60 of 63 shown (95%) and 60 of 68 found (88%).
 
 [`docs/accuracy.md`](docs/accuracy.md) has the score for each set, every change and the reason for it, and the verdict rules. The memos and their text are not in this repository.
 

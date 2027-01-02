@@ -20,11 +20,27 @@ Each row is a set of memos the code had not been tuned on, scored once. Every mi
 | 2 | 21, several brokerages | 61 of 62 (98%) | 61 of 75 (81%) |
 | 3 | 25, several brokerages | 67 of 72 (93%) | 67 of 76 (88%) |
 | 4 | 18, several brokerages | 53 of 58 (91%) | 53 of 63 (84%) |
-| **2 to 4 together** | **64** | **181 of 192 (94%)** | **181 of 214 (85%)** |
+| 5 | 23, several brokerages | 60 of 63 (95%) | 60 of 68 (88%) |
+| **2 to 5 together** | **87** | **241 of 255 (95%)** | **241 of 282 (85%)** |
 
-The code was improved between sets, so sets 2 to 4 each measure the version before the next round of fixes.
+The code was improved between sets, so sets 2 to 5 each measure the version before the next round of fixes.
 
-The scores are against the key as it was written beforehand. In set 4 the key left out six numbers that can be worked out from the memo. The report showed three of them correctly, which the table counts as wrong. With those six added, set 4 is 56 of 58 shown (97%) and 56 of 69 found (81%). The fixes made after set 4 have not been scored on new memos yet.
+The scores are against the key as it was written beforehand. In set 4 the key left out six numbers that can be worked out from the memo. The report showed three of them correctly, which the table counts as wrong. With those six added, set 4 is 56 of 58 shown (97%) and 56 of 69 found (81%).
+
+In set 5, 14 numbers were listed before scoring as judgment calls, such as rent that equals NOI only under a net lease, or a full building the memo never calls 100% occupied. They count only when the report shows them, as right or wrong. Four were shown, all right. The small-portfolio occupancy fix below was in the scored version. Without it, set 5 scores the same.
+
+### What set 5 still got wrong
+
+| Result | Cause |
+| --- | --- |
+| 2 wrong | A first-year forecast headed only "NOI" and its stabilized occupancy were taken as current |
+| 1 wrong | Price per unit was worked out from shop suites |
+| 2 missed | A statement headed its annualized column "projected", so NOI was read as a forecast, and the cap rate went with it |
+| 1 missed | A cap rate labelled "implied" on the owner's pro forma was refused |
+| 2 missed | Occupancy could only be counted from a rent roll |
+| 2 missed | The income statement was a picture that the app didn't read |
+
+These have not been fixed.
 
 ## What changed, and why
 
@@ -44,6 +60,7 @@ The scores are against the key as it was written beforehand. In set 4 the key le
 | A loan payment printed in parentheses gave a negative DSCR | Read as the amount to cover |
 | A statement for the coming year named its column "Current" | The dates above it decide: a period that has not ended is a forecast |
 | Today's NOI sat under a bare or misleading heading | Accepted when it equals the price times the current cap rate the memo prints |
+| A small portfolio's occupancy card said "By property" although one figure covered every unit | Shown when the percentage is a whole number of the deal's units |
 | One memo crashed the report (a table row with only an address) | Fixed and tested |
 
 ## Verdict rules
