@@ -8,6 +8,7 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 |---|---|
 | Live app | https://offering-oracle-scout.lovable.app |
 | App code | [timotle/offering-oracle-scout](https://github.com/timotle/offering-oracle-scout) (React + TypeScript; this repo holds the workflows, number checks and docs) |
+| Accuracy | 94% of the numbers shown were right and 85% of the available numbers were found, on 64 real memos. See [Accuracy on real memos](#accuracy-on-real-memos) |
 | Slides | [Google Slides deck](https://docs.google.com/presentation/d/1eaoMWmBzbuSt5mxno-EvatY5eoqNN-QoWgAlQNczXnI/edit?usp=sharing) (PowerPoint copy: [`docs/DealScreen-AI-slides.pptx`](docs/DealScreen-AI-slides.pptx)) |
 | Demo video | [`docs/dealscreen-demo-only.mp4`](docs/dealscreen-demo-only.mp4) (3:10, silent with captions) |
 | Full video (slides + demo) | [`docs/dealscreen-demo-full.mp4`](docs/dealscreen-demo-full.mp4) (4:33) |
@@ -28,7 +29,8 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 - **Cross-checks:** code recalculates the stated cap rate, DSCR, price per unit and IRR from the OM's own numbers, checks that income less expenses equals NOI, and flags a fact printed two different ways. Each check is Pass, Review or Conflict, with its pages.
 - **Property facts:** name, location, asset type, units, year built, asking price, pro forma NOI, average rent, parking, retail area and rent growth.
 - **Risks and opportunities**, ranked High, Medium or Low, each with a supporting quote and page.
-- **Executive summary**, investment thesis, a Buy, Consider or Pass recommendation, and diligence questions for the broker.
+- **Executive summary**, investment thesis and diligence questions for the broker.
+- **Buy, Consider or Pass:** decided by [fixed rules](docs/accuracy.md#verdict-rules) on the verified numbers, not by the AI. The report says which number decided it. It is a screening default, not investment advice.
 - **Underwriting tab:** change the price, loan and growth assumptions and see levered and unlevered IRR, equity multiple, cash-on-cash, DSCR and debt yield, three scenarios, two sensitivity tables, and the highest price that reaches a target IRR. All of it is plain arithmetic in the browser, with no AI. Every assumption says whether it came from the OM, a default or you. Downloads as CSV.
 - **Cited page view:** "Show in PDF" opens the page behind a quote with the line highlighted.
 - **Sample report:** a fictional OM that opens without the backend.
@@ -42,11 +44,11 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 
 ![Architecture](docs/img/architecture.png)
 
-1. The **Lovable app** (React + TypeScript) reads the PDF text in the browser (OCR for scanned pages) and sends the page text to the workflow's webhook. The live app runs the workflow on a small Vercel server. With your own n8n, a file the browser can't read is uploaded as a PDF instead (up to 15 MB).
+1. The **Lovable app** (React + TypeScript) reads the PDF text in the browser (OCR for scanned pages) and sends the page text to the workflow's webhook, with the label and column each number sits under on the page. The live app runs the workflow on a small Vercel server. With your own n8n, a file the browser can't read is uploaded as a PDF instead (up to 15 MB).
 2. The **n8n workflow** splits the text into numbered lines tagged with page numbers (`[L12 p3]`).
 3. **OpenAI** (Responses API, strict JSON schema) returns each value together with the line it came from.
-4. A **Code node validates every value**. A number is accepted only if it is printed on its cited line with the right kind ($, %, x or a count), next to a label that fits the field, and in the right period column (trailing or pro forma). Changes, targets, market averages and per-unit figures are rejected. Cap rate, DSCR, price per unit and IRR are calculated in code from verified inputs only.
-5. The same code **cross-checks the OM against itself** and lists any number in the written summary that the OM doesn't support.
+4. A **Code node validates every value**. A number is accepted only if it is printed on its cited line with the right kind ($, %, x or a count), next to a label that fits the field, and in the right period column (trailing or pro forma). Changes, targets, market averages and per-unit figures are rejected. Cap rate, DSCR, price per unit and IRR are calculated in code from verified inputs only, and occupancy can be counted from a complete rent roll.
+5. The same code **cross-checks the OM against itself** and lists any number in the written summary that the OM doesn't support. Fixed rules then set Buy, Consider or Pass.
 6. The validated report goes back to the app as JSON.
 
 **Key design choice: the model extracts and cites, and code verifies.** The AI never gets the last word on a number.
@@ -64,7 +66,7 @@ Built for the **CBRE AI Fellowship (Project Destined)** hackathon on the require
 | Prepare excerpts | Numbered lines, 60,000-character cap (about 15k tokens), builds the OpenAI request |
 | Text OK? | Stops if the PDF has no usable text (scanned PDFs) |
 | OpenAI analysis | `POST /v1/responses`, `store: false`, max 6,000 output tokens (quota error returns 429, other AI errors 502) |
-| Validate and build report | The trust layer: evidence checks, calculated metrics, confidence, cross-checks, missing-information labels |
+| Validate and build report | The trust layer: evidence checks, calculated metrics, confidence, cross-checks, missing-information labels, the Buy, Consider or Pass rules |
 | Respond | JSON with the right HTTP status |
 
 ### Ask the OM workflow
@@ -85,6 +87,7 @@ n8n/test/sync.mjs                      Checks the workflow JSON still matches n8
 lovable/lovable-prompt.md              Prompt that builds the frontend in a new Lovable project
 lovable/lovable-prompt-large-pdf.md    Follow-up prompt: read PDF text in the browser so 20+ MB OMs work
 samples/                               Four synthetic OMs (twin-mills has two properties) + ground-truth JSON for the first two
+docs/accuracy.md                       Accuracy on real memos: scores, every change made and the verdict rules
 docs/                                  Demo videos, slides (.pptx), screenshots, architecture diagram
 docs/walkthrough/                      Feature walkthrough video and slides
 .agent-swarm/                          Notes from the December 2026 upgrade: roadmap, decisions, bugs, reviews, report
@@ -130,12 +133,29 @@ Content-Type: multipart/form-data   (field "data" = the PDF)
 Content-Type: application/json      { "fileName": "om.pdf", "pages": ["page 1 text", "page 2 text", ...] }
 ```
 
+The app also sends an optional `tags` list with the label and column of each number on the page. Without it the analysis still works, but it finds fewer numbers on memos that print labels apart from their numbers.
+
 Ask the OM: `POST /webhook/dealscreen-chat` with `{ "question": "...", "pages": [...], "fileName": "om.pdf", "history": [...] }`.
 Team pipeline: `POST /webhook/dealscreen-pipeline` with `{ "action": "list" | "save" | "update" | "delete", "teamCode": "...", ... }`.
 
 On success the analysis response is `200` with the report JSON (`schemaVersion: "dealscreen-ai.v3"`). On error it is `{ ok: false, error }` with one of these statuses: 400 (no file), 413 (text too large), 415 (not a PDF), 422 (unreadable or scanned PDF), 429 (daily cap or OpenAI quota) or 502 (AI error).
 
-## Test results
+## Accuracy on real memos
+
+DealScreen was scored on 64 public offering memorandums from several brokerages. Each set was new to the code and counted only the first time it was scored.
+
+| | Before the changes (20 memos) | After (64 memos) |
+|---|---|---|
+| **Shown and right:** numbers in the report that match the memo | 42 of 44 (95%) | 181 of 192 (94%) |
+| **Found:** numbers available in the memo that the report shows correctly | 42 of 63 (67%) | 181 of 214 (85%) |
+
+- The answer key was written by Claude (an AI) reading each memo before seeing the report. No person has checked it.
+- The "before" memos came from one brokerage, so the two columns are not the same memos.
+- The code was improved between sets. The latest fixes have not been scored on new memos yet.
+
+[`docs/accuracy.md`](docs/accuracy.md) has the score for each set, every change and the reason for it, and the verdict rules. The memos and their text are not in this repository.
+
+## First checks (December 2026)
 
 | OM | Pages | Result |
 |---|---|---|
@@ -143,7 +163,7 @@ On success the analysis response is `200` with the report JSON (`schemaVersion: 
 | Stonegate Commons (synthetic, priced) | 3 | 6/6 correct. NOI $1,170,000, cap rate 6.5%, IRR 11% (from 4 cash flows), DSCR 1.5x, occupancy 97.5%, price/unit $187,500 |
 | Real 54-page kickoff-kit OM (confidential, not in this repo) | 54 | 13/13 checked facts match the verified data sheet. 7 of 9 register risks found. Correctly reported as unpriced and debt-free, with page citations |
 
-The live results above were measured with the first version of the verification code (December 9 and 10, 2026). The stricter version has not been run against the live model yet.
+These three were run on December 9 and 10, 2026, with the first version of the verification code. The scores above are newer.
 
 Timing: in the n8n logs, analysis runs take 5 to 14 seconds (median about 10.5 s, measured on 24 production runs). End to end in the live app, from clicking Analyze Deal to the finished report, Cedar Junction took about 12 seconds. A Cedar Junction run used about 1.6k input and 1.2k output tokens.
 
@@ -187,7 +207,7 @@ Every pull request and every push to `main` runs GitHub Actions in both reposito
 ## What's next
 
 - Sign-in and a database for the team pipeline
-- Run the stricter verification against the live model on real OMs
+- Have a person check the accuracy answer key, and keep scoring new memos
 
 ## Screenshots
 
